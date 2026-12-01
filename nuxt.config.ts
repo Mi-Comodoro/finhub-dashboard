@@ -15,7 +15,9 @@ export default defineNuxtConfig({
     '/dashboard/profile': { ssr: false },
     '/dashboard/settings': { ssr: false },
     // El rol y los datos de admin solo existen en el cliente: renderizar en el servidor causaba errores de hidratación
-    '/admin/**': { ssr: false }
+    '/admin/**': { ssr: false, headers: { 'x-robots-tag': 'noindex, nofollow' } },
+    // Las páginas con sesión no deben aparecer en buscadores
+    '/dashboard/**': { headers: { 'x-robots-tag': 'noindex, nofollow' } }
   },
 
   app: {
@@ -26,7 +28,12 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content: 'Control financiero personal inteligente'
-        }
+        },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: 'Mi Comodoro' },
+        { property: 'og:title', content: 'Mi Comodoro' },
+        { property: 'og:description', content: 'Control financiero personal inteligente' },
+        { property: 'og:locale', content: 'es_CO' }
       ],
       link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.png' }]
     }
