@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Form from '@/components/organisms/forms/Form.vue'
   import { useBudgetActions } from '@/composables/application/useBudgetActions'
+  import { useSubmitLock } from '@/composables/useSubmitLock'
   import { replaceUnderscoresWithSpaces } from '@/utils/strings'
 
   import { budgetEditFieldsSchema } from './schema/budget.edit.fields.schema'
@@ -58,6 +59,8 @@
     const { success } = await handleUpdate(props.budgetId, payload)
     if (success) emit('onClose')
   }
+
+  const submitOnce = useSubmitLock(handleSubmit)
 </script>
 
 <template>
@@ -77,7 +80,7 @@
     />
 
     <div class="budget-edit-form__content">
-      <Form v-model="formData" :schema="formSchema" @submit="handleSubmit">
+      <Form v-model="formData" :schema="formSchema" @submit="submitOnce">
         <template #actions>
           <div class="budget-edit-form__actions">
             <Button type="button" variant="ghost" size="sm" @click="emit('onClose')">

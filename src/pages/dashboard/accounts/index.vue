@@ -239,6 +239,7 @@
   }
 
   const handlePayableFormSuccess = async (dto: CreateAccountPayableDto) => {
+    if (isPayableFormLoading.value) return
     isPayableFormLoading.value = true
     try {
       if (selectedPayable.value) {
@@ -247,6 +248,8 @@
         await createPayable(dto)
       }
       showPayableForm.value = false
+    } catch {
+      errorToast('No se pudo guardar la deuda', 'Revisa los datos e inténtalo de nuevo.')
     } finally {
       isPayableFormLoading.value = false
     }

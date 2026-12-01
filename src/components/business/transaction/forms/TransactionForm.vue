@@ -3,6 +3,7 @@
   import type { TransactionData } from '@/composables/api/useTransactionApi'
   import { useCategoryApplication } from '@/composables/application/useCategoryApplication'
   import { useTransactionApplication } from '@/composables/application/useTransactionApplication'
+  import { useSubmitLock } from '@/composables/useSubmitLock'
 
   import { transactionFieldsSchema } from './schema/transaction.fields.schema'
 
@@ -66,6 +67,8 @@
       console.error('Error completo:', error)
     }
   }
+
+  const submitOnce = useSubmitLock(handleSubmit)
 </script>
 
 <template>
@@ -89,7 +92,7 @@
     />
 
     <div class="transaction-form__content">
-      <Form :schema="formSchema" :model-value="initialData" @submit="handleSubmit">
+      <Form :schema="formSchema" :model-value="initialData" @submit="submitOnce">
         <template #actions>
           <div class="transaction-form__actions">
             <Button type="button" variant="ghost" size="sm" @click.stop="close">Cancelar</Button>

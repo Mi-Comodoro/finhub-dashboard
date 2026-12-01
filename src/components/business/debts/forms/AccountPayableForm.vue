@@ -35,7 +35,7 @@
         nextPaymentDate: props.initialData.nextPaymentDate
           ? new Date(props.initialData.nextPaymentDate)
           : null,
-        notes: ''
+        notes: props.initialData.notes ?? ''
       }
     }
     return {
