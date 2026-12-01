@@ -5,6 +5,7 @@
   import Icon from '@/components/atoms/icons/Icon.vue'
   import Form from '@/components/organisms/forms/Form.vue'
   import { useIncomeApplication } from '@/composables/application/useIncomeApplication'
+  import { useSubmitLock } from '@/composables/useSubmitLock'
   import { formatCurrency } from '@/utils/currency'
 
   import { incomeFieldsSchema } from './schema/income.fields.schema'
@@ -99,6 +100,8 @@
       // Error handling is done in the application layer
     }
   }
+
+  const submitOnce = useSubmitLock(handleSubmit)
 </script>
 
 <template>
@@ -123,7 +126,7 @@
 
     <!-- Step 1: Income data -->
     <div v-if="currentStep === 1" class="income-form__content">
-      <Form :schema="formSchema" :initial-data="initialData" @submit="handleSubmit">
+      <Form :schema="formSchema" :initial-data="initialData" @submit="submitOnce">
         <template #actions>
           <div class="income-form__actions">
             <Button type="button" variant="ghost" size="sm" @click.stop="close">Cancelar</Button>

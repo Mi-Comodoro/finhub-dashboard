@@ -3,12 +3,15 @@
   import Form from '@/components/organisms/forms/Form.vue'
   import { useBillsApplication } from '@/composables/application/useBillsApplication'
   import { useCategoryApplication } from '@/composables/application/useCategoryApplication'
+  import { useFeedback } from '@/composables/useFeedBack'
+  import { useSubmitLock } from '@/composables/useSubmitLock'
   import type { Bill, CreateBillDto } from '~/types/bills.types'
 
   import { billFieldsSchema } from './schema/bill.fields.schema'
 
   const { fetchCategories, categories } = useCategoryApplication()
   const { createBill, updateBill } = useBillsApplication()
+  const { error: errorToast } = useFeedback()
 
   const props = withDefaults(
     defineProps<{
@@ -64,7 +67,10 @@
       isEditMode.value && props.bill ? await updateBill(props.bill.id, dto) : await createBill(dto)
 
     if (result.success) emit('success')
+    else errorToast('No se pudo guardar la factura', 'Revisa tu conexión e inténtalo de nuevo.')
   }
+
+  const submitOnce = useSubmitLock(handleSubmit)
 </script>
 
 <template>
@@ -85,7 +91,7 @@
       icon-size="md"
     />
 
-    <Form :schema="formSchema" :initial-data="initialData" @submit="handleSubmit">
+    <Form :schema="formSchema" :initial-data="initialData" @submit="submitOnce">
       <template #actions>
         <div class="bill-form__actions">
           <Button type="button" variant="ghost" size="sm" @click.stop="emit('close')">

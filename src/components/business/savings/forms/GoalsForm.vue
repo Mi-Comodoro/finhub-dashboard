@@ -2,6 +2,7 @@
   import Form from '@/components/organisms/forms/Form.vue'
   import { useAccountSavingsApplication } from '@/composables/application/useAccountSavingsApplication'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
+  import { useFeedback } from '@/composables/useFeedBack'
   import type { GoalsData } from '~/types/api'
 
   import { goalsFieldsSchema, reasonTips } from './schema/goals.fiels.schema'
@@ -75,6 +76,8 @@
     return reasonTips[reason]
   })
   const isSubmitting = ref(false)
+  const { error: errorToast } = useFeedback()
+
   const handleSubmit = async (data: Record<string, unknown>) => {
     if (isSubmitting.value) return
     isSubmitting.value = true
@@ -112,13 +115,15 @@
 
       if (success) {
         emit('onSuccess')
+        emit('onClose')
       } else {
+        // The form stays open so what was typed is not lost
+        errorToast('No se pudo guardar la meta', 'Revisa tu conexión e inténtalo de nuevo.')
         emit('onError')
       }
-      emit('onClose')
     } catch (error) {
+      errorToast('No se pudo guardar la meta', 'Revisa tu conexión e inténtalo de nuevo.')
       emit('onError')
-      emit('onClose')
       console.error('Error in handleSubmit:', error)
     } finally {
       isSubmitting.value = false

@@ -2,6 +2,7 @@
   import AlertBanner from '@/components/atoms/alert-banner/AlertBanner.vue'
   import Form from '@/components/organisms/forms/Form.vue'
   import { useBudgetActions } from '@/composables/application/useBudgetActions'
+  import { useSubmitLock } from '@/composables/useSubmitLock'
   import type { CustomBucket } from '~/types/domain'
 
   import { budgetFieldsSchema } from './schema/budget.fields.schema'
@@ -116,6 +117,8 @@
       emit('onClose')
     }
   }
+
+  const submitOnce = useSubmitLock(handleSubmit)
 </script>
 
 <template>
@@ -139,7 +142,7 @@
     />
 
     <div class="budget-form__content">
-      <Form v-model="formData" :schema="formSchema" @submit="handleSubmit">
+      <Form v-model="formData" :schema="formSchema" @submit="submitOnce">
         <template #actions>
           <CustomBucketsDistribution
             v-if="isCustomStrategy"

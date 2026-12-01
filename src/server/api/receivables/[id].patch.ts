@@ -18,7 +18,8 @@ export default defineEventHandler(async event => {
       headers: { authorization: `Bearer ${token}` },
       method: 'PATCH',
       body,
-      onResponseError: ({ response }) => validateError(event, response.status)
+      onResponseError: ({ response }) =>
+        validateError(event, response.status, (response._data as { message?: string })?.message)
     }
   )
 

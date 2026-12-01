@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Form from '@/components/organisms/forms/Form.vue'
   import { useBudgetActions } from '@/composables/application/useBudgetActions'
+  import { useSubmitLock } from '@/composables/useSubmitLock'
   import { replaceUnderscoresWithSpaces } from '@/utils/strings'
 
   import { budgetCloneFieldsSchema } from './schema/budget-clone.fields.schema'
@@ -59,6 +60,8 @@
       emit('onClose')
     }
   }
+
+  const submitOnce = useSubmitLock(handleSubmit)
 </script>
 
 <template>
@@ -78,7 +81,7 @@
     />
 
     <div class="budget-clone-form__body">
-      <Form :schema="cloneSchema" @submit="handleSubmit">
+      <Form :schema="cloneSchema" @submit="submitOnce">
         <template #actions>
           <div class="budget-clone-form__actions">
             <Button type="button" variant="ghost" size="sm" @click="emit('onClose')">

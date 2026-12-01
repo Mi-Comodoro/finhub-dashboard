@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Form from '@/components/organisms/forms/Form.vue'
   import { useGroupsApplication } from '@/composables/application/useGroupsApplication'
+  import { useFeedback } from '@/composables/useFeedBack'
   import type { CreateGroupDto, GroupType, UpdateGroupDto } from '@/types/groups.types'
 
   import { groupFieldsSchema } from './schema/group.fields.schema'
@@ -35,6 +36,8 @@
 
   const isSubmitting = ref(false)
 
+  const { error: errorToast } = useFeedback()
+
   const handleSubmit = async (data: Record<string, unknown>) => {
     if (isSubmitting.value) return
     isSubmitting.value = true
@@ -48,6 +51,7 @@
         }
         const { success } = await updateGroup(props.groupId, updateDto)
         if (success) emit('onSuccess')
+        else errorToast('No se pudo guardar el grupo', 'Revisa tu conexión e inténtalo de nuevo.')
       } else {
         const dto: CreateGroupDto = {
           name: data.name as string,
@@ -56,6 +60,7 @@
         }
         const { success } = await createGroup(dto)
         if (success) emit('onSuccess')
+        else errorToast('No se pudo guardar el grupo', 'Revisa tu conexión e inténtalo de nuevo.')
       }
     } catch (error) {
       console.error('[GroupForm] Error submitting:', error)

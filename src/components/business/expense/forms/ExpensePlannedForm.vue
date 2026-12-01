@@ -3,6 +3,7 @@
   import { useCategoryApplication } from '@/composables/application/useCategoryApplication'
   import { useExpenseApplication } from '@/composables/application/useExpenseApplication'
   import { useFeedback } from '@/composables/useFeedBack'
+  import { useSubmitLock } from '@/composables/useSubmitLock'
   import { useTimezone } from '@/composables/useTimezone'
   import type { Currency } from '@/utils/currency'
   import { formatCurrency } from '@/utils/currency'
@@ -126,6 +127,8 @@
     wants: 'Opcionales',
     savings: 'Ahorro e Inversiones'
   }
+
+  const submitOnce = useSubmitLock(handleSubmit)
 </script>
 <template>
   <div class="expense-planned-form">
@@ -217,7 +220,7 @@
       </div>
 
       <!-- Create / Edit mode: form -->
-      <Form v-else :schema="formSchema" :initial-data="initialData" @submit="handleSubmit">
+      <Form v-else :schema="formSchema" :initial-data="initialData" @submit="submitOnce">
         <template #actions>
           <div class="expense-planned-form__actions">
             <Button type="button" variant="ghost" size="sm" @click.stop="close">Cancelar</Button>
