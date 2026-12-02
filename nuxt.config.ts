@@ -9,6 +9,15 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-05-26',
 
   routeRules: {
+    // Cabeceras básicas contra clickjacking y sniffing; la política CSP completa queda pendiente (Firebase y fuentes propias)
+    '/**': {
+      headers: {
+        'x-content-type-options': 'nosniff',
+        'x-frame-options': 'DENY',
+        'referrer-policy': 'strict-origin-when-cross-origin',
+        'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()'
+      }
+    },
     '/dashboard/debts': { redirect: '/dashboard/accounts' },
     '/dashboard/receivables': { redirect: '/dashboard/accounts' },
     // Los datos del usuario se cargan en el cliente: renderizar en el servidor pintaba «Usuario» y un avatar vacío
