@@ -9,6 +9,8 @@ export interface AccountPayable {
   dueDate?: string
   nextPaymentDate?: string
   status: 'active' | 'paid' | 'overdue'
+  /** Texto libre; la API lo llama description y el composable lo traduce */
+  notes?: string
   createdAt: string
 }
 
