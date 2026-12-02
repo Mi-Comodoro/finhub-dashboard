@@ -6,6 +6,7 @@ import { validateError } from '../utils/auth.error'
 const extractRoleFromJwt = (token: string): string | undefined => {
   try {
     const payload = token.split('.')[1]
+    if (!payload) return undefined
     const decoded = Buffer.from(payload, 'base64url').toString('utf-8')
     return (JSON.parse(decoded) as Record<string, unknown>).role as string | undefined
   } catch {

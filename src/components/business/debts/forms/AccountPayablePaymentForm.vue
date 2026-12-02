@@ -44,7 +44,7 @@
   }))
 
   const toDateString = (val: unknown): string => {
-    if (val instanceof Date) return val.toISOString().split('T')[0]
+    if (val instanceof Date) return val.toISOString().split('T')[0] ?? ''
     return String(val)
   }
 

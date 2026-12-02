@@ -371,7 +371,7 @@
             :currency="form.currency"
             required
             size="sm"
-            @update:model-value="(val: string) => (form.price = val)"
+            @update:model-value="(val: number) => (form.price = val)"
           />
 
           <Select

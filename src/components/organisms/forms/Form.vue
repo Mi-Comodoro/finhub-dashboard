@@ -50,6 +50,8 @@
     errorMessage?: string
     prefix?: string
     maxlength?: number
+    /** Tope de un slider de porcentaje */
+    max?: number
     options?: FieldOption[]
 
     size?: 'sm' | 'md'
@@ -309,6 +311,7 @@
                 v-else-if="schema.fields[fieldKey]!.type === 'slider-percentage'"
                 v-model="formData[fieldKey] as number"
                 label="Porcentaje de Distribución"
+                :max="schema.fields[fieldKey]!.max"
               />
 
               <template v-else-if="schema.fields[fieldKey]!.type === 'radio-card'">

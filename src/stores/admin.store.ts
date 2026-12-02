@@ -106,7 +106,8 @@ export const useAdminStore = defineStore('admin', {
 
     updateUserRole(userId: string, role: 'admin' | 'user') {
       const idx = this.users.findIndex(u => u.id === userId)
-      if (idx !== -1) this.users[idx] = { ...this.users[idx], role }
+      const current = this.users[idx]
+      if (current) this.users[idx] = { ...current, role }
     },
 
     setLoadingAnnouncements(loading: boolean) {

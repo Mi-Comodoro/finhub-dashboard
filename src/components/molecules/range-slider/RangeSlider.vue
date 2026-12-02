@@ -3,6 +3,8 @@
 
   defineProps({
     modelValue: { type: Number, default: 0 },
+    /** Tope del control; por defecto 100 % */
+    max: { type: Number, default: 100 },
     label: { type: String, default: 'Porcentaje de distribución' }
   })
 
@@ -33,7 +35,7 @@
         :value="modelValue"
         type="range"
         min="0"
-        max="100"
+        :max="max"
         step="1"
         class="range-slider__input"
         @input="onChange"
@@ -42,8 +44,8 @@
       <!-- Etiquetas de rango inferior (0, 50, 100) -->
       <div class="range-slider__ticks">
         <span>0%</span>
-        <span>50%</span>
-        <span>100%</span>
+        <span>{{ Math.round(max / 2) }}%</span>
+        <span>{{ max }}%</span>
       </div>
     </div>
   </div>

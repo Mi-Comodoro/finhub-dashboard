@@ -192,8 +192,7 @@ export const useIncomeApplication = () => {
       await savingsApi.createPlannedSaving({
         amount: savingsAmount,
         budgetId: income.budgetId,
-        plannedIncomeId: income.id,
-        status: 'pending'
+        plannedIncomeId: income.id
       })
 
       await Promise.all([fetchPlannedIncomes(), plannedSavingStore.fetchByBudget(income.budgetId)])
