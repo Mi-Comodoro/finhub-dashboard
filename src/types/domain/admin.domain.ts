@@ -137,6 +137,7 @@ export interface AuditLogResult {
 export interface AuditLogFilters {
   action?: string
   targetType?: string
+  userId?: string
   from?: string
   to?: string
   page?: number

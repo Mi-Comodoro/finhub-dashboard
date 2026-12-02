@@ -14,6 +14,7 @@ export default defineEventHandler(async event => {
   const params = new URLSearchParams()
   if (query.action) params.set('action', String(query.action))
   if (query.targetType) params.set('targetType', String(query.targetType))
+  if (query.userId) params.set('userId', String(query.userId))
   if (query.from) params.set('from', String(query.from))
   if (query.to) params.set('to', String(query.to))
   if (query.page) params.set('page', String(query.page))
