@@ -163,6 +163,7 @@
           :required="required"
           :disabled="disabled"
           :readonly="readonly"
+          :maxlength="maxlength"
           autocomplete="off"
           @input="handleInput"
           @blur="handleBlur"

@@ -49,6 +49,7 @@
     pattern?: RegExp
     errorMessage?: string
     prefix?: string
+    maxlength?: number
     options?: FieldOption[]
 
     size?: 'sm' | 'md'
@@ -247,6 +248,7 @@
                 :required="isFieldRequired(fieldKey)"
                 :pattern="schema.fields[fieldKey]!.pattern"
                 :prefix="schema.fields[fieldKey]!.prefix"
+                :maxlength="schema.fields[fieldKey]!.maxlength"
                 :error="errors[fieldKey]"
               />
 
@@ -298,6 +300,7 @@
                 :label="schema.fields[fieldKey]!.label"
                 :required="isFieldRequired(fieldKey)"
                 :pattern="schema.fields[fieldKey]!.pattern"
+                :maxlength="schema.fields[fieldKey]!.maxlength"
                 :error="errors[fieldKey]"
                 :error-message="schema.fields[fieldKey]!.errorMessage"
                 :placeholder="schema.fields[fieldKey]!.placeholder ?? 'Describe el gasto...'"

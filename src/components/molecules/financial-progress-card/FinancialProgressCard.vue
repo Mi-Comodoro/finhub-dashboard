@@ -15,6 +15,8 @@
   const props = withDefaults(
     defineProps<{
       title?: string
+      /** Líneas máximas del título; las tarjetas de metas usan 1 para que midan igual */
+      titleLines?: 1 | 2
       subtitle?: string
       amount?: number | null
       targetAmount?: number
@@ -47,6 +49,7 @@
     }>(),
     {
       title: '',
+      titleLines: 2,
       subtitle: '',
       iconName: '',
       iconMark: '',
@@ -232,6 +235,7 @@
             level="h3"
             title-size="sm"
             weight="extrabold"
+            :title-lines="titleLines"
             :title="title.toUpperCase()"
             :color="titleColor"
             :sub-title="subtitle"
@@ -347,7 +351,7 @@
 
   .financial-progress-card__header,
   .financial-progress-card__header-inner {
-    @apply flex items-center gap-2;
+    @apply flex min-w-0 items-center gap-2;
   }
 
   .financial-progress-card__amount {

@@ -13,6 +13,7 @@
     disabled?: boolean
     readonly?: boolean
     rows?: number
+    maxlength?: number
     pattern?: RegExp
     error?: string | boolean
     errorMessage?: string
@@ -25,6 +26,7 @@
     disabled: false,
     readonly: false,
     rows: 4,
+    maxlength: undefined,
     pattern: () => /.*/,
     error: '',
     errorMessage: 'Valor inválido',
@@ -96,6 +98,7 @@
         :required="required"
         :disabled="disabled"
         :readonly="readonly"
+        :maxlength="maxlength"
         :class="[
           'textarea',
           size === 'sm' ? 'textarea--sm' : 'textarea--default',
