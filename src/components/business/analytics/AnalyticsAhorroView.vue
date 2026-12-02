@@ -16,6 +16,7 @@
   import { useAnalyticsSavingsTrendApplication } from '@/composables/application/useAnalyticsSavingsTrendApplication'
   import type { useAnalyticsPeriod } from '@/composables/useAnalyticsPeriod'
   import { useTheme } from '@/composables/useTheme'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import { formatCompactCurrency, formatCurrency } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
 
@@ -47,12 +48,15 @@
     grid: { left: '2%', right: '2%', top: 16, bottom: '2%', containLabel: true },
     tooltip: {
       trigger: 'axis',
-      formatter: (params: Array<{ axisValue: string; value: number }>) =>
-        `${params[0].axisValue}: <strong>${formatCurrency(Number(params[0].value ?? 0), currency.value)}</strong>`
+      formatter: tooltipFormatter((params: Array<{ axisValue: string; value: number }>) => {
+        const item = params[0]
+        if (!item) return ''
+        return `${item.axisValue}: <strong>${formatCurrency(Number(item.value ?? 0), currency.value)}</strong>`
+      })
     },
     xAxis: {
       type: 'category',
-      data: savingsByMonth.value.map(m => m.label),
+      data: savingsByMonth.value.map(m => m.label ?? ''),
       axisTick: { show: false },
       axisLine: { lineStyle: { color: chartGridColor.value } },
       axisLabel: { color: chartAxisColor.value, fontSize: 12 }

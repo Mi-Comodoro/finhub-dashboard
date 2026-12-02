@@ -13,6 +13,7 @@
 
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import type { Currency } from '@/utils/currency'
   import { formatCurrency } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
@@ -33,14 +34,17 @@
     currency: 'COP'
   })
 
-  const TYPE_META: Record<TransactionSummary['type'], { label: string; color: string }> = {
+  // Los intereses no tienen su propia porción en esta gráfica
+  type ChartedType = Exclude<TransactionSummary['type'], 'interest'>
+
+  const TYPE_META: Record<ChartedType, { label: string; color: string }> = {
     income: { label: 'Ingresos', color: CHART_COLORS.income },
     expense: { label: 'Gastos', color: CHART_COLORS.expense },
     savings: { label: 'Ahorro', color: CHART_COLORS.savings }
   }
 
   const seriesData = computed(() =>
-    (Object.keys(TYPE_META) as TransactionSummary['type'][]).map(type => ({
+    (Object.keys(TYPE_META) as ChartedType[]).map(type => ({
       name: TYPE_META[type].label,
       color: TYPE_META[type].color,
       value: props.transactions
@@ -59,8 +63,10 @@
   const chartOption = computed<EChartsOption>(() => ({
     tooltip: {
       trigger: 'item',
-      formatter: (params: { name: string; value: number }) =>
-        `${params.name}: <strong>${formatCurrency(Number(params.value || 0), props.currency)}</strong>`
+      formatter: tooltipFormatter(
+        (params: { name: string; value: number }) =>
+          `${params.name}: <strong>${formatCurrency(Number(params.value || 0), props.currency)}</strong>`
+      )
     },
     legend: {
       show: false

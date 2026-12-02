@@ -13,6 +13,7 @@
 
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import { CHART_COLORS } from '@/utils/design-tokens'
   import type { BudgetHistoricalSummaryItem } from '~/types/domain'
 
@@ -58,11 +59,11 @@
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
-      formatter: (params: Array<{ name: string; value: number }>) => {
+      formatter: tooltipFormatter((params: Array<{ name: string; value: number }>) => {
         const item = params[0]
         if (!item) return ''
         return `${item.name}: <strong>${Number(item.value || 0).toFixed(2)}%</strong>`
-      }
+      })
     },
     series: [
       {
