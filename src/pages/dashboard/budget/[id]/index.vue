@@ -15,7 +15,6 @@
   import BudgetInsights from '@/components/business/budget/insight/BudgetInsights.vue'
   import ExpensePlannedSection from '@/components/business/expense/ExpensedPlanedSection.vue'
   import ExpensePlannedForm from '@/components/business/expense/forms/ExpensePlannedForm.vue'
-  import IncomeForm from '@/components/business/income/forms/IncomeForm.vue'
   import SavingDistributionForm from '@/components/business/savings/forms/SavingDistributionForm.vue'
   import PlannedSavingList from '@/components/business/savings/PlannedSavingList.vue'
   import Tips from '@/components/business/tips/Tips.vue'
@@ -173,7 +172,6 @@
   const expectedAmount = computed(() => expectedIncome.value)
 
   const showForm = ref(false)
-  const showIncomeModal = ref(false)
   const showEditModal = ref(false)
   const showDeleteConfirm = ref(false)
   const expenseToDelete = ref<{ id: string; name: string } | null>(null)
@@ -509,17 +507,6 @@
       <SavingDistributionForm
         @on-close="closeSavingDistributionForm"
         @on-success="closeSavingDistributionForm"
-      />
-    </ModalWizard>
-
-    <ModalWizard v-model:show="showIncomeModal">
-      <IncomeForm
-        :budget-id="budgetId"
-        :show-savings-plan-step="true"
-        :savings-plan-required="true"
-        :budget-savings-percentage="plan?.limits?.savings ?? 20"
-        :currency="defaultCurrency"
-        @on-close="showIncomeModal = false"
       />
     </ModalWizard>
 

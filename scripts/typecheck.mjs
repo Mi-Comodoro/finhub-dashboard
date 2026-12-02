@@ -1,6 +1,6 @@
 // Corre vue-tsc y falla si aparece un error que no esté en la lista base.
-// La lista (scripts/typecheck-baseline.txt) recoge los errores que ya existían en código sin
-// ruta de acceso desde la app. Al corregirlos se borran de la lista; nunca debe crecer.
+// La lista (scripts/typecheck-baseline.txt) recoge errores que ya existían y aún no se corrigen.
+// Hoy está vacía: no debe volver a crecer; al corregir una entrada se borra de la lista.
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

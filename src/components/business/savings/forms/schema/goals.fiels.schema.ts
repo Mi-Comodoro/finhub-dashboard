@@ -21,7 +21,7 @@ export const reasonTips: Record<
   emergency: {
     title: 'Fondo de Emergencia',
     description:
-      'Un fondo ideal cubre 3-6 meses de gastos fijos. Asócialo a una cuenta de alta liquidez.',
+      'Como regla práctica común, un fondo cubre de 3 a 6 meses de gastos fijos; la cantidad depende de tu situación. Asócialo a una cuenta de alta liquidez.',
     variant: 'warning'
   },
   elderly: {
