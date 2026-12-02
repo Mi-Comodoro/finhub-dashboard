@@ -44,7 +44,7 @@ if (update) {
 }
 
 const baseline = new Map()
-for (const line of readFileSync(baselinePath, 'utf8').split('\n')) {
+for (const line of readFileSync(baselinePath, 'utf8').split(/\r?\n/)) {
   const match = line.match(/^(.+) x(\d+)$/)
   if (match) baseline.set(match[1], Number(match[2]))
 }
