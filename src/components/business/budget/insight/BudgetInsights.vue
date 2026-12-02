@@ -127,6 +127,6 @@
 
 <style scoped lang="postcss">
   .budget-insights {
-    @apply grid w-full grid-cols-1 gap-4 md:grid-cols-2;
+    @apply grid w-full grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4;
   }
 </style>
