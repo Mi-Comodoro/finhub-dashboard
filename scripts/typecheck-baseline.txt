@@ -1,8 +1,1 @@
-src/components/business/groups/travel-expense/forms/TravelExpenseForm.vue TS2322 x3
-src/components/business/groups/travel-expense/forms/TravelExpenseForm.vue TS2339 x4
-src/components/business/groups/travel-expense/TravelExpenseSection.vue TS2339 x2
-src/components/business/income/forms/IncomeForm.vue TS2739 x1
-src/components/business/income/forms/schema/income.fields.schema.ts TS2353 x3
-src/components/business/income/IncomeHistory.vue TS2322 x2
-src/pages/dashboard/income/index.vue TS2322 x3
-src/pages/dashboard/income/index.vue TS2339 x2
+
