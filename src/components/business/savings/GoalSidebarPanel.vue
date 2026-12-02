@@ -175,7 +175,14 @@
         </div>
         <div class="goal-sidebar-panel__row">
           <Text size="xs" class="goal-sidebar-panel__label">Total Intereses</Text>
-          <Text size="xs" weight="medium" class="goal-sidebar-panel__interest">
+          <Text
+            size="xs"
+            weight="medium"
+            :class="[
+              'goal-sidebar-panel__interest',
+              { 'goal-sidebar-panel__interest--zero': !totalInterest }
+            ]"
+          >
             {{ formatCurrency(totalInterest, currency as Currency) }}
           </Text>
         </div>
@@ -257,6 +264,11 @@
 
   .goal-sidebar-panel__interest {
     @apply text-warning-600 dark:text-warning-400;
+  }
+
+  /* Sin intereses todavía: el valor no se resalta */
+  .goal-sidebar-panel__interest--zero {
+    @apply text-neutral-500 dark:text-neutral-400;
   }
 
   .goal-sidebar-panel__row--highlight {
