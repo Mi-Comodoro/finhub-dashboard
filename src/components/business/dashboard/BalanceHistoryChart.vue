@@ -15,6 +15,7 @@
 
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import type { Currency } from '@/utils/currency'
   import { formatCurrency } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
@@ -50,13 +51,14 @@
     },
     tooltip: {
       trigger: 'axis',
-      formatter: (params: Array<{ seriesName: string; value: number }>) =>
+      formatter: tooltipFormatter((params: Array<{ seriesName: string; value: number }>) =>
         params
           .map(
             param =>
               `${param.seriesName}: <strong>${formatCurrency(Number(param.value || 0), props.currency)}</strong>`
           )
           .join('<br>')
+      )
     },
     xAxis: {
       type: 'category',

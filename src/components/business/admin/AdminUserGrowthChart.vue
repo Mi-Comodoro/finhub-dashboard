@@ -12,6 +12,7 @@
   import VChart from 'vue-echarts'
 
   import { useTimezone } from '@/composables/useTimezone'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import { CHART_COLORS } from '@/utils/design-tokens'
   import type { GrowthPeriod, UserGrowthDataPoint } from '~/types/domain'
 
@@ -71,11 +72,12 @@
     grid: { left: '2%', right: '2%', top: 20, bottom: '2%', containLabel: true },
     tooltip: {
       trigger: 'axis',
-      formatter: (params: Array<{ dataIndex: number; value: number }>) => {
+      formatter: tooltipFormatter((params: Array<{ dataIndex: number; value: number }>) => {
         const p = params[0]
-        const point = props.data[p.dataIndex]
+        const point = p ? props.data[p.dataIndex] : undefined
+        if (!p || !point) return ''
         return `${formatTooltipDate(point.date)}<br><strong>${p.value} nuevos usuarios</strong>`
-      }
+      })
     },
     xAxis: {
       type: 'category',

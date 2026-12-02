@@ -23,8 +23,9 @@ export const useCategoryStore = defineStore('categories', {
 
     updateCategoryData(id: string, data: Partial<CategoriesData>) {
       const index = this.categories.findIndex(c => c.id === id)
-      if (index !== -1) {
-        this.categories[index] = { ...this.categories[index], ...data }
+      const current = this.categories[index]
+      if (current) {
+        this.categories[index] = { ...current, ...data }
       }
     },
 

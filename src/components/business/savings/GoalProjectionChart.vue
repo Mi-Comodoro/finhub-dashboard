@@ -17,6 +17,7 @@
 
   import Text from '@/components/atoms/typography/Text.vue'
   import { useTheme } from '@/composables/useTheme'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import type { Currency } from '@/utils/currency'
   import { formatCompactCurrency, formatCurrency } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
@@ -110,34 +111,36 @@
     ]
     return Array.from({ length: props.periods }, (_, i) => {
       const monthNum = ((start - 1 + i) % 12) + 1
-      return monthNames[monthNum - 1]
+      return monthNames[monthNum - 1] ?? ''
     })
   })
 
   const chartOption = computed<EChartsOption>(() => ({
     tooltip: {
       trigger: 'axis',
-      formatter: (
-        params: Array<{ seriesName: string; value: number; color: string; axisValue: string }>
-      ) => {
-        let html = `<div style="font-weight:600;margin-bottom:6px">${params[0]?.axisValue}</div>`
-        params.forEach(p => {
-          html += `<div style="margin:3px 0">
+      formatter: tooltipFormatter(
+        (
+          params: Array<{ seriesName: string; value: number; color: string; axisValue: string }>
+        ) => {
+          let html = `<div style="font-weight:600;margin-bottom:6px">${params[0]?.axisValue}</div>`
+          params.forEach(p => {
+            html += `<div style="margin:3px 0">
             <span style="display:inline-block;width:8px;height:8px;border-radius:50%;
               background:${p.color};margin-right:6px"></span>
             ${p.seriesName}: <strong>${formatCurrency(p.value, props.currency)}</strong>
           </div>`
-        })
-        if (params.length === 2) {
-          const diff = (params[1]?.value ?? 0) - (params[0]?.value ?? 0)
-          if (diff > 0) {
-            html += `<div style="margin-top:4px;color:#14b8a6;font-size:11px">
+          })
+          if (params.length === 2) {
+            const diff = (params[1]?.value ?? 0) - (params[0]?.value ?? 0)
+            if (diff > 0) {
+              html += `<div style="margin-top:4px;color:#14b8a6;font-size:11px">
               +${formatCurrency(diff, props.currency)} por interés
             </div>`
+            }
           }
+          return html
         }
-        return html
-      }
+      )
     },
     legend: {
       data: ['Solo aportes', 'Con interés compuesto'],

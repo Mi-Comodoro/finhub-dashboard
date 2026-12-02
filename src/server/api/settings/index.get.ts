@@ -10,8 +10,11 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 401, message: 'No autenticado' })
   }
 
-  return await $fetch(`${config.public.apiBase}/settings`, {
+  // El servidor ya responde con la forma que espera el cliente: se devuelve tal cual
+  const result = await $fetch<Record<string, unknown>>(`${config.public.apiBase}/settings`, {
     headers: { authorization: `Bearer ${token}` },
     onResponseError: ({ response }) => validateError(event, response.status)
   })
+
+  return result
 })

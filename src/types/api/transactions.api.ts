@@ -19,7 +19,7 @@ export interface Transaction {
   type: TransactionType
 
   // relaciones enriquecidas opcionales (para vistas)
-  category?: { id: string; name: string }
+  category?: { id: string; name: string; type?: string }
   account?: { id: string; name: string }
   fromAccountId?: string
   fromAccount?: { id: string; name: string }

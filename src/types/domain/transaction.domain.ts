@@ -7,7 +7,7 @@ export interface TransactionSummary {
   type: TransactionType
   source: string
   transactionDate: string
-  category?: { id: string; name: string }
+  category?: { id: string; name: string; type?: string }
   accountId?: string
   account?: { id: string; name: string }
   fromAccountId?: string

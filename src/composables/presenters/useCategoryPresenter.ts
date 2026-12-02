@@ -1,3 +1,4 @@
+import type { BadgeVariant } from '@/components/atoms/badge/types/badge.types'
 export const useCategoryPresenter = () => {
   const getCategoryColorClasses = (type: string) => {
     const map: Record<string, { bg: string; text: string; badge: string }> = {
@@ -35,8 +36,8 @@ export const useCategoryPresenter = () => {
     return map[type] ?? type
   }
 
-  const getCategoryTypeVariant = (type: string) => {
-    const map: Record<string, string> = {
+  const getCategoryTypeVariant = (type: string): BadgeVariant => {
+    const map: Record<string, BadgeVariant> = {
       need: 'primary',
       want: 'secondary',
       saving: 'warning'

@@ -299,7 +299,7 @@
         <div v-for="friend in friends" :key="friend.friendshipId" class="groups-page__friend-item">
           <div class="groups-page__friend-avatar">
             <span class="groups-page__friend-avatar-letter">
-              {{ (friend.displayName ?? friend.handle ?? '?')[0].toUpperCase() }}
+              {{ (friend.displayName ?? friend.handle ?? '?')[0]?.toUpperCase() ?? '?' }}
             </span>
           </div>
           <div class="groups-page__friend-info">
@@ -329,7 +329,9 @@
           <div class="groups-page__friend-avatar">
             <span class="groups-page__friend-avatar-letter">
               {{
-                (request.requester.displayName ?? request.requester.handle ?? '?')[0].toUpperCase()
+                (request.requester.displayName ??
+                  request.requester.handle ??
+                  '?')[0]?.toUpperCase() ?? '?'
               }}
             </span>
           </div>
@@ -364,7 +366,9 @@
           <div class="groups-page__friend-avatar">
             <span class="groups-page__friend-avatar-letter">
               {{
-                (request.addressee.displayName ?? request.addressee.handle ?? '?')[0].toUpperCase()
+                (request.addressee.displayName ??
+                  request.addressee.handle ??
+                  '?')[0]?.toUpperCase() ?? '?'
               }}
             </span>
           </div>

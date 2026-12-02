@@ -47,13 +47,14 @@ export function useAnalyticsSavingsTrendApplication(year: Ref<number>) {
   const savingsByMonth = computed(() => {
     const months = Array.from({ length: 12 }, (_, i) => ({
       month: i + 1,
-      label: MONTH_LABELS[i],
+      label: MONTH_LABELS[i] ?? '',
       actual: 0
     }))
 
     for (const t of rawTransactions.value ?? []) {
       const month = new Date(t.transactionDate).getMonth()
-      months[month].actual += Number(t.amount)
+      const entry = months[month]
+      if (entry) entry.actual += Number(t.amount)
     }
 
     return months
@@ -62,9 +63,9 @@ export function useAnalyticsSavingsTrendApplication(year: Ref<number>) {
   const totalSaved = computed(() => savingsByMonth.value.reduce((acc, m) => acc + m.actual, 0))
 
   const bestMonth = computed(() =>
-    savingsByMonth.value.reduce(
-      (best, m) => (m.actual > best.actual ? m : best),
-      savingsByMonth.value[0]
+    savingsByMonth.value.reduce<(typeof savingsByMonth.value)[number] | undefined>(
+      (best, m) => (!best || m.actual > best.actual ? m : best),
+      undefined
     )
   )
 

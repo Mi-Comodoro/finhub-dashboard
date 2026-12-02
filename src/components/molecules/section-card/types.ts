@@ -1,4 +1,4 @@
-import type { HeadingColor } from '~/components/atoms'
+import type { HeadingColor } from '@/components/atoms/typography/types/heading.types'
 
 export interface SectionCardProps {
   /** Heading text rendered inside the card header. Omit to suppress the header entirely. */

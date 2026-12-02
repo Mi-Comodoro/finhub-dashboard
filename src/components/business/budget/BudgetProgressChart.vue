@@ -15,6 +15,7 @@
 
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import type { Currency } from '@/utils/currency'
   import { formatCompactCurrency, formatCurrency } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
@@ -87,18 +88,20 @@
       axisPointer: {
         type: 'shadow'
       },
-      formatter: (params: Array<{ color: string; seriesName: string; value: number }>) =>
-        params
-          .map(
-            param => `
+      formatter: tooltipFormatter(
+        (params: Array<{ color: string; seriesName: string; value: number }>) =>
+          params
+            .map(
+              param => `
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
                 <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background-color:${param.color};"></span>
                 <span>${param.seriesName}:</span>
                 <strong style="margin-left:auto;">${formatCurrency(param.value, props.currency)}</strong>
               </div>
             `
-          )
-          .join('')
+            )
+            .join('')
+      )
     },
     series: [
       {

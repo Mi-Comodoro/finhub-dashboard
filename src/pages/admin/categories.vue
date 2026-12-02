@@ -2,6 +2,7 @@
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
   import Badge from '@/components/atoms/badge/Badge.vue'
+  import type { BadgeVariant } from '@/components/atoms/badge/types/badge.types'
   import Button from '@/components/atoms/button/Button.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
@@ -90,7 +91,7 @@
   const showDeleteModal = ref(false)
   const categoryToDelete = ref<CategoriesData | null>(null)
 
-  const typeVariantMap: Record<string, string> = {
+  const typeVariantMap: Record<string, BadgeVariant> = {
     income: 'primary',
     expense: 'danger',
     savings: 'warning'
@@ -224,7 +225,7 @@
             name="category-search"
             :model-value="searchQuery"
             placeholder="Buscar por nombre..."
-            @update:model-value="val => (searchQuery = val)"
+            @update:model-value="(val: string) => (searchQuery = val)"
           />
         </div>
         <div class="admin-categories-page__filter-selects">
@@ -232,13 +233,13 @@
             name="filter-type"
             :model-value="filterType"
             :options="typeFilterOptions"
-            @update:model-value="val => (filterType = String(val))"
+            @update:model-value="(val: string) => (filterType = String(val))"
           />
           <Select
             name="filter-status"
             :model-value="filterStatus"
             :options="statusFilterOptions"
-            @update:model-value="val => (filterStatus = String(val))"
+            @update:model-value="(val: string) => (filterStatus = String(val))"
           />
         </div>
       </div>
@@ -351,7 +352,7 @@
             placeholder="Nombre de la categoría"
             :model-value="form.name"
             required
-            @update:model-value="val => (form.name = String(val))"
+            @update:model-value="(val: string) => (form.name = String(val))"
           />
 
           <Select
@@ -360,7 +361,7 @@
             :model-value="form.type"
             :options="typeFormOptions"
             required
-            @update:model-value="val => (form.type = String(val))"
+            @update:model-value="(val: string) => (form.type = String(val))"
           />
 
           <Select
@@ -369,7 +370,7 @@
             label="Cubo"
             :model-value="form.bucket"
             :options="bucketFormOptions"
-            @update:model-value="val => (form.bucket = String(val))"
+            @update:model-value="(val: string) => (form.bucket = String(val))"
           />
 
           <div class="cat-modal__toggle-field">

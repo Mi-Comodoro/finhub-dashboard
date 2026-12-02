@@ -17,6 +17,7 @@
   import { useAnalyticsNetPositionApplication } from '@/composables/application/useAnalyticsNetPositionApplication'
   import { useTheme } from '@/composables/useTheme'
   import { useFinancesStore } from '@/stores/finances.store'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import { formatCompactCurrency, formatCurrency } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
 
@@ -55,13 +56,14 @@
     grid: { left: '2%', right: '2%', top: 16, bottom: '2%', containLabel: true },
     tooltip: {
       trigger: 'axis',
-      formatter: (params: Array<{ seriesName: string; value: number }>) =>
+      formatter: tooltipFormatter((params: Array<{ seriesName: string; value: number }>) =>
         params
           .map(
             p =>
               `${p.seriesName}: <strong>${formatCurrency(Number(p.value ?? 0), currency.value)}</strong>`
           )
           .join('<br/>')
+      )
     },
     xAxis: {
       type: 'category',

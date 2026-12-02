@@ -238,7 +238,7 @@
             name="plan-search"
             :model-value="searchQuery"
             placeholder="Buscar por nombre..."
-            @update:model-value="val => (searchQuery = val)"
+            @update:model-value="(val: string) => (searchQuery = val)"
           />
         </div>
         <div class="admin-plans-page__filter-selects">
@@ -246,13 +246,13 @@
             name="filter-status"
             :model-value="filterStatus"
             :options="statusFilterOptions"
-            @update:model-value="val => (filterStatus = String(val))"
+            @update:model-value="(val: string) => (filterStatus = String(val))"
           />
           <Select
             name="filter-visibility"
             :model-value="filterVisibility"
             :options="visibilityFilterOptions"
-            @update:model-value="val => (filterVisibility = String(val))"
+            @update:model-value="(val: string) => (filterVisibility = String(val))"
           />
         </div>
       </div>
@@ -362,7 +362,7 @@
             placeholder="Nombre del plan"
             :model-value="form.name"
             required
-            @update:model-value="val => (form.name = String(val))"
+            @update:model-value="(val: string) => (form.name = String(val))"
           />
 
           <MoneyInput
@@ -371,7 +371,7 @@
             :currency="form.currency"
             required
             size="sm"
-            @update:model-value="val => (form.price = val)"
+            @update:model-value="(val: number) => (form.price = val)"
           />
 
           <Select
@@ -379,7 +379,7 @@
             label="Moneda"
             :model-value="form.currency"
             :options="currencyOptions"
-            @update:model-value="val => (form.currency = String(val))"
+            @update:model-value="(val: string) => (form.currency = String(val))"
           />
 
           <div class="plans-modal__features">
@@ -390,7 +390,7 @@
                 label=""
                 placeholder="Nueva característica"
                 :model-value="featureInput"
-                @update:model-value="val => (featureInput = String(val))"
+                @update:model-value="(val: string) => (featureInput = String(val))"
               />
               <Button type="button" size="sm" variant="primary" @click="addFeature">Agregar</Button>
             </div>
