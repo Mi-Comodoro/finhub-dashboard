@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 
 import type { BudgetDonutItem } from '@/components/molecules/budget-donut-chart/types/budget-donut-chart.types'
+import { useExpenseApplication } from '@/composables/application/useExpenseApplication'
 import { useBudgetStore } from '@/stores/budget.store'
 import { useExpensesStore } from '@/stores/expense.store'
 import { usePlannedSavingStore } from '@/stores/planned-saving.store'
@@ -14,6 +15,7 @@ export function useBudgetComparisonApplication() {
   const budgetStore = useBudgetStore()
   const expensesStore = useExpensesStore()
   const plannedSavingStore = usePlannedSavingStore()
+  const { fetchExpenses } = useExpenseApplication()
 
   const isLoading = ref(false)
   const error = ref<string | null>(null)
@@ -51,8 +53,7 @@ export function useBudgetComparisonApplication() {
       // Fetch expenses for this budget if not already loaded
       if (expensesStore.filters.budgetId !== budgetId) {
         expensesStore.setBudget(budgetId)
-        const { fetchExpenses } = await import('./useExpenseApplication')
-        await fetchExpenses().fetchExpenses()
+        await fetchExpenses()
       }
 
       // Fetch planned savings for this budget
