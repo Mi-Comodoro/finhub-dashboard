@@ -33,3 +33,4 @@ No hay pruebas automáticas. El CI (`.github/workflows/ci.yaml`) corre `pnpm exe
 - [AGENTS.md](AGENTS.md): convenciones y reglas de trabajo.
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Flujo de autenticación con Google](docs/google-auth-flow.md)
+- [Técnicas financieras y sus fuentes](docs/FINANCIAL-TECHNIQUES.md)
