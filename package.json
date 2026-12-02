@@ -19,6 +19,7 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
+    "typecheck": "node scripts/typecheck.mjs",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{js,ts,vue,json,css,scss}\"",
     "prepare": "husky && node scripts/sync-claude-agents.mjs",

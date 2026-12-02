@@ -9,7 +9,8 @@ Dashboard web de Mi Comodoro: Nuxt 4, Pinia y Tailwind. Incluye un BFF en `src/s
 - `pnpm lint` · `pnpm lint:fix` · `pnpm format`
 - `pnpm agents:check` (espejo `.agents`/`.claude`, frontmatter y tamaño de este archivo; corre en el CI)
 - `pnpm build` (usa `--max-old-space-size=12288`; necesita las variables `FB_*`, aunque sean de relleno: ver `.github/workflows/ci.yaml`)
-- No hay pruebas automáticas. El CI corre `eslint .` y `pnpm build`. El hook pre-commit (husky) corre eslint --fix y prettier sobre lo preparado.
+- `pnpm typecheck` (vue-tsc; falla con cualquier error que no esté en `scripts/typecheck-baseline.txt`, que solo puede encogerse)
+- No hay pruebas automáticas. El CI corre `eslint .`, `pnpm build` y `pnpm typecheck`. El hook pre-commit (husky) corre eslint --fix y prettier sobre lo preparado.
 
 ## Entorno
 
