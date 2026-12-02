@@ -47,7 +47,7 @@
     const baseData = {
       name: '',
       reason: '',
-      accountId: activeAccounts.length === 1 ? activeAccounts[0].value : '',
+      accountId: activeAccounts.length === 1 ? (activeAccounts[0]?.value ?? '') : '',
       targetAmount: '',
       targetDate: null,
       isActive: true

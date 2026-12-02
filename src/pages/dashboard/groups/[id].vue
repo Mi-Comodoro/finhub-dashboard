@@ -1350,7 +1350,7 @@
             class="group-detail__friend-row"
           >
             <div class="group-detail__friend-avatar">
-              {{ (friend.displayName ?? friend.handle ?? '?')[0].toUpperCase() }}
+              {{ (friend.displayName ?? friend.handle ?? '?')[0]?.toUpperCase() ?? '?' }}
             </div>
             <div class="group-detail__friend-info">
               <Text size="sm" weight="medium">
@@ -1477,7 +1477,7 @@
           icon-variant="primary"
         />
         <GroupExpenseForm
-          v-if="expenseToEditId"
+          v-if="expenseToEditId && expenseToEditInitialData"
           :group-id="groupId"
           :members="activeMembers"
           :expense-id="expenseToEditId"
