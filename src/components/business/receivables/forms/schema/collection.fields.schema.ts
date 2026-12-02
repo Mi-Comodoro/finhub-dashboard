@@ -1,3 +1,4 @@
+import { TEXT_LIMITS } from '@/utils/text-limits'
 import type { FormSchema } from '~/components/organisms/forms/Form.vue'
 
 export const collectionFieldsSchema = (
@@ -24,6 +25,7 @@ export const collectionFieldsSchema = (
     },
     notes: {
       type: 'textarea',
+      maxlength: TEXT_LIMITS.notes,
       label: 'Notas (opcional)',
       placeholder: 'Observaciones del cobro...',
       required: false

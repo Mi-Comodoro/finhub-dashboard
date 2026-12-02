@@ -139,7 +139,7 @@
             <span class="material-symbols-outlined">receipt_long</span>
           </div>
           <div class="bill-card__info">
-            <span class="bill-card__name">{{ bill.name }}</span>
+            <span class="bill-card__name" :title="bill.name">{{ bill.name }}</span>
             <div class="bill-card__meta">
               <Badge variant="default" size="xs">{{ FREQUENCY_LABELS[bill.frequency] }}</Badge>
               <Text size="xs" color="muted">Día {{ bill.billingDay }}</Text>
@@ -264,7 +264,7 @@
   }
 
   .bill-card__main {
-    @apply flex items-center gap-3;
+    @apply flex min-w-0 items-center gap-3;
   }
 
   .bill-card__icon {
@@ -273,11 +273,11 @@
   }
 
   .bill-card__info {
-    @apply flex flex-col gap-1;
+    @apply flex min-w-0 flex-col gap-1;
   }
 
   .bill-card__name {
-    @apply text-sm font-semibold text-neutral-900 dark:text-white;
+    @apply truncate text-sm font-semibold text-neutral-900 dark:text-white;
   }
 
   .bill-card__meta {
@@ -285,7 +285,7 @@
   }
 
   .bill-card__right {
-    @apply flex items-center gap-3;
+    @apply flex shrink-0 items-center gap-3;
   }
 
   .bill-card__amount {

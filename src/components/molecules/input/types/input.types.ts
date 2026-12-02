@@ -21,6 +21,7 @@ export interface InputProps {
   name?: string
   modelValue?: string | number
   prefix?: string
+  maxlength?: number
   currency?: string
   isInsideGroup?: boolean
 }

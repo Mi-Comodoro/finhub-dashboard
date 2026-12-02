@@ -398,6 +398,7 @@
       return {
         goal,
         title: goal.name,
+        titleLines: 1 as const,
         subtitle: goal.accountName,
         iconName: getGoalIcon(goal.reason),
         iconTextClass: reasonTextMap[goal.reason],

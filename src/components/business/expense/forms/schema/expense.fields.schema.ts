@@ -1,3 +1,4 @@
+import { TEXT_LIMITS } from '@/utils/text-limits'
 import type { FormSchema } from '~/components/organisms/forms/Form.vue'
 
 export const expensedPlannedFieldsSchema = (
@@ -10,6 +11,7 @@ export const expensedPlannedFieldsSchema = (
     fields: {
       name: {
         type: 'text',
+        maxlength: TEXT_LIMITS.name,
         label: 'Nombre del gasto',
         placeholder: 'Ej. Suscripción a Netflix',
         required: true
@@ -54,6 +56,7 @@ export const expensedPlannedFieldsSchema = (
       },
       notes: {
         type: 'textarea',
+        maxlength: TEXT_LIMITS.notes,
         label: 'Notas',
         placeholder: 'Detalles sobre este gasto...'
       },

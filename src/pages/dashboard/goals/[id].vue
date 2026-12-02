@@ -608,7 +608,13 @@
 
     <!-- Header -->
     <div v-else-if="goal" class="goal-detail__header">
-      <Heading level="h1" size="2xl" weight="extrabold" class="goal-detail__header-name">
+      <Heading
+        level="h1"
+        size="2xl"
+        weight="extrabold"
+        class="goal-detail__header-name"
+        :title="goal.name"
+      >
         {{ goal.name }}
       </Heading>
 
@@ -804,7 +810,7 @@
   }
 
   .goal-detail__header-name {
-    @apply leading-tight text-neutral-900 dark:text-white;
+    @apply line-clamp-2 min-w-0 break-words leading-tight text-neutral-900 dark:text-white;
   }
 
   .goal-detail__header-actions {

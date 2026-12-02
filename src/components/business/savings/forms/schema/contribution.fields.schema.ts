@@ -1,4 +1,5 @@
 import type { FormSchema } from '@/components/organisms/forms/Form.vue'
+import { TEXT_LIMITS } from '@/utils/text-limits'
 
 export interface SelectOption {
   label: string
@@ -27,6 +28,7 @@ export const contributionFieldsSchema = (accountOptions: SelectOption[] = []): F
     },
     note: {
       type: 'textarea',
+      maxlength: TEXT_LIMITS.notes,
       label: 'Nota',
       placeholder: 'Nota opcional (ej. aporte de noviembre)',
       required: false

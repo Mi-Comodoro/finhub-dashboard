@@ -383,7 +383,13 @@
       <div class="budget-detail__header-info">
         <div class="budget-detail__header-content">
           <div class="budget-detail__header-title">
-            <Heading level="h1" size="2xl" weight="extrabold" class="budget-detail__header-name">
+            <Heading
+              level="h1"
+              size="2xl"
+              weight="extrabold"
+              class="budget-detail__header-name"
+              :title="replaceUnderscoresWithSpaces(plan.name)"
+            >
               {{ replaceUnderscoresWithSpaces(plan.name) }}
             </Heading>
 
@@ -601,11 +607,11 @@
   }
 
   .budget-detail__header-info {
-    @apply flex items-center gap-2;
+    @apply flex min-w-0 items-center gap-2;
   }
 
   .budget-detail__header-content {
-    @apply flex flex-col;
+    @apply flex min-w-0 flex-col;
   }
 
   .budget-detail__header-title {
@@ -613,7 +619,7 @@
   }
 
   .budget-detail__header-name {
-    @apply leading-tight;
+    @apply line-clamp-2 min-w-0 max-w-full break-words leading-tight;
   }
 
   .budget-detail__header-badges {

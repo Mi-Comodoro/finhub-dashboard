@@ -1,3 +1,4 @@
+import { TEXT_LIMITS } from '@/utils/text-limits'
 import type { FormSchema } from '~/components/organisms/forms/Form.vue'
 
 const reasonOptions = [
@@ -82,6 +83,7 @@ export const goalsFieldsSchema = (
   fields: {
     name: {
       type: 'text',
+      maxlength: TEXT_LIMITS.name,
       label: 'Nombre',
       placeholder: 'Ej: Mi primer apto',
       required: true,

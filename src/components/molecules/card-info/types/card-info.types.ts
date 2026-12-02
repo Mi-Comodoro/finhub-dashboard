@@ -1,6 +1,15 @@
-import type { HeadingColor, HeadingLevel, HeadingSize, HeadingWeight } from '@/components/atoms/typography/types/heading.types'
+import type {
+  HeadingColor,
+  HeadingLevel,
+  HeadingSize,
+  HeadingWeight
+} from '@/components/atoms/typography/types/heading.types'
 import type { LabelSize, LabelVariant } from '@/components/atoms/typography/types/label.types'
-import type { TextColor, TextSize, TextWeight } from '@/components/atoms/typography/types/text.types'
+import type {
+  TextColor,
+  TextSize,
+  TextWeight
+} from '@/components/atoms/typography/types/text.types'
 
 export type CardInfoProps = {
   title: string
@@ -26,6 +35,8 @@ export type CardInfoProps = {
     | 'custom'
   iconSize?: 'sm' | 'md' | 'lg'
   verticalSpace?: boolean
+  /** Líneas máximas del título antes de cortarlo con «…» (por defecto 2) */
+  titleLines?: 1 | 2
   iconTextClass?: string
   iconBgClass?: string
   currencyTextClass?: string
