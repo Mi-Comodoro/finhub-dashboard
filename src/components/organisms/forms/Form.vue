@@ -29,7 +29,7 @@
     badge?: string
     icon?: string
   }
-  type commonField = string | number | boolean | Date | null
+  type commonField = string | number | boolean | Date | null | readonly unknown[]
   export interface FieldSchema {
     type:
       | 'text'
@@ -69,7 +69,7 @@
     summaryAction?: string
   }
 
-  const props = defineProps<{ schema: FormSchema; modelValue?: Record<string, commonField> }>()
+  const props = defineProps<{ schema: FormSchema; modelValue?: Record<string, unknown> }>()
   const emit = defineEmits(['submit', 'update:modelValue', 'update:isValid'])
   const formData = reactive<Record<string, commonField>>({})
   const errors = reactive<Record<string, string>>({})
@@ -171,7 +171,7 @@
         const incomingValue = newValue?.[key]
 
         if (incomingValue !== undefined) {
-          formData[key] = incomingValue
+          formData[key] = incomingValue as commonField
         } else if (!(key in formData)) {
           // solo si no existe aún
           switch (field.type) {

@@ -202,7 +202,7 @@
     return {
       description: e.description,
       amount: e.amount,
-      dueDate: typeof e.dueDate === 'string' ? e.dueDate.split('T')[0] : String(e.dueDate),
+      dueDate: typeof e.dueDate === 'string' ? (e.dueDate.split('T')[0] ?? '') : String(e.dueDate),
       responsibleUserId: e.responsibleUserId
     }
   })
