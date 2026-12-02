@@ -76,11 +76,11 @@ Comprobado el 2 de diciembre de 2026. Las páginas web cambian: al citar en un t
 
 **Qué es.** Un ahorro aparte para gastos imprevistos.
 
-**Cómo lo aplica la app.** Al crear una meta de fondo de emergencia, un texto de ayuda dice: «Un fondo ideal cubre 3-6 meses de gastos fijos». Está en `components/business/savings/forms/schema/goals.fiels.schema.ts`.
+**Cómo lo aplica la app.** Al crear una meta de fondo de emergencia, un texto de ayuda dice: «Como regla práctica común, un fondo cubre de 3 a 6 meses de gastos fijos; la cantidad depende de tu situación». Está en `components/business/savings/forms/schema/goals.fiels.schema.ts`.
 
 **Qué respalda y qué no.** La guía de la CFPB ([An essential guide to building an emergency fund](https://www.consumerfinance.gov/start-small-save-up/start-saving/an-essential-guide-to-building-an-emergency-fund/)) no da un número de meses: dice que la cantidad «depende de tu situación» y sugiere pensar en los imprevistos más comunes y su costo. El rango de tres a seis meses es una regla práctica muy repetida en sitios financieros, pero no se encontró una fuente primaria que la fije.
 
-**Estado: criterio propio.** Decir que es una regla práctica común, no atribuirla a la CFPB. Pendiente: decidir si se mantiene el texto o se reemplaza por el planteamiento de la CFPB.
+**Estado: criterio propio.** Decidido el 2 de diciembre de 2026: se mantiene como regla práctica común y no se atribuye a la CFPB.
 
 ### Interés compuesto con tasa efectiva anual
 
@@ -100,7 +100,7 @@ Comprobado el 2 de diciembre de 2026. Las páginas web cambian: al citar en un t
 
 **Umbrales.** La app puntúa por tramos (menos de 20, menos de 36, menos de 50 y hasta 75). Los 36 y 43 % que suelen citarse proceden de guías de prestamistas y de la regla de hipotecas calificadas, no de la página de la CFPB. Estos umbrales de la app no tienen una fuente que los respalde.
 
-**Estado.** No citar a la CFPB para este indicador mientras no cambie la fórmula. Decisión pendiente del propietario: pasar a pagos mensuales sobre ingreso bruto mensual (la definición de la fuente) o mantener la fórmula actual declarándola criterio propio.
+**Estado.** No citar a la CFPB para este indicador mientras no cambie la fórmula. La decisión (pasar a pagos mensuales sobre ingreso bruto mensual, o mantener la actual como criterio propio) queda pendiente de investigar.
 
 **Referencia.** Leída: [CFPB, «What is a debt-to-income ratio?»](https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-en-1791/), revisada por la CFPB en noviembre de 2026.
 
@@ -151,8 +151,7 @@ Las columnas de utilidad y necesidad las completa quien revisa, con datos de uso
 
 ## Pendiente
 
-- Decidir la fórmula del indicador de deuda y, según eso, citar o no la CFPB.
-- Decidir el texto del fondo de emergencia (regla práctica o planteamiento de la CFPB).
+- Investigar y decidir la fórmula del indicador de deuda y, según eso, citar o no la CFPB.
 - Declarar en la app los umbrales del puntaje como criterio propio y escribir un texto corto «¿En qué se basa?» junto a cada indicador.
 - Consultar el libro *All Your Worth* para citar la página de la regla 50/30/20.
 - Revisión legal del aviso de «orientación educativa, no asesoría».
