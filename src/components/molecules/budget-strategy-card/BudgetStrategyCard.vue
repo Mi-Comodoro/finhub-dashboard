@@ -11,7 +11,7 @@
 
   import Badge from '@/components/atoms/badge/Badge.vue'
 
-  import type { BudgetAllocation } from '../charts'
+  import type { BudgetAllocation } from '../charts/types/stacked.types'
   import type { BudgetStrategyCardProps } from './types/budget-strategy-card.types'
 
   const props = withDefaults(defineProps<BudgetStrategyCardProps & { totalIncome?: number }>(), {

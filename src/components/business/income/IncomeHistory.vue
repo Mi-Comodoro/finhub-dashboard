@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import type { BadgeVariant } from '@/components/atoms/badge/types/badge.types'
   import type { Column } from '@/components/organisms/datatable/types'
   import type { PlannedIncomeSummary } from '@/types/domain'
   import { formatCurrency } from '@/utils/currency'
@@ -37,8 +38,8 @@
     emit('markReceived', row)
   }
 
-  const getStatusVariant = (status: string) => {
-    const variants: Record<string, string> = {
+  const getStatusVariant = (status: string): BadgeVariant => {
+    const variants: Record<string, BadgeVariant> = {
       PENDING: 'warning',
       RECEIVED: 'success',
       CANCELED: 'danger'

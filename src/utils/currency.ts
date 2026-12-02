@@ -75,8 +75,10 @@ export function subtractAmounts(a: number, b: number, currency: Currency): numbe
  *
  * @param decimals - optional override for displayed decimal places
  */
-export function formatCurrency(amount: number, currency?: Currency, decimals?: number): string {
-  const resolved: Currency = currency && CURRENCY_CONFIG[currency] ? currency : 'COP'
+/** Una moneda desconocida o vacía se formatea como COP */
+export function formatCurrency(amount: number, currency?: string, decimals?: number): string {
+  const known = currency as Currency | undefined
+  const resolved: Currency = known && CURRENCY_CONFIG[known] ? known : 'COP'
   const { locale } = CURRENCY_CONFIG[resolved]
   const d = decimals ?? CURRENCY_CONFIG[resolved].decimals
   const formatted = new Intl.NumberFormat(locale, {

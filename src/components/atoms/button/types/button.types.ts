@@ -1,5 +1,5 @@
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost'
-export type ButtonSize = 'sm' | 'md' | 'lg'
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 export type IconPosition = 'left' | 'right'
 
 export interface ButtonProps {

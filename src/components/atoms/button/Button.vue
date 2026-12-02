@@ -90,6 +90,10 @@
    Sizes
    =======================*/
 
+  .btn--xs {
+    @apply min-h-7 px-2 py-0 text-xs;
+  }
+
   .btn--sm {
     @apply min-h-8 px-3 py-0 text-xs;
   }
@@ -110,6 +114,10 @@
 
   .btn--icon-only {
     @apply gap-0;
+  }
+
+  .btn--icon-only.btn--xs {
+    @apply h-7 w-7;
   }
 
   .btn--icon-only.btn--sm {

@@ -104,7 +104,7 @@
           size === 'sm' ? 'textarea--sm' : 'textarea--default',
           hasError ? 'textarea--error' : 'textarea--normal',
           disabled ? 'textarea--disabled' : '',
-          readonly && !disabled ? 'textarea--readonly' : ''
+          $props.readonly && !disabled ? 'textarea--readonly' : ''
         ]"
         @input="handleInput"
         @blur="emit('blur')"

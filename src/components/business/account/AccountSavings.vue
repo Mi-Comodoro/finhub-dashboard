@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import type { BadgeVariant } from '@/components/atoms/badge/types/badge.types'
   import IconBadge from '@/components/atoms/icons/IconBadge.vue'
   import CardInfo from '@/components/molecules/card-info/CardInfo.vue'
   import { useAccountSavingsApplication } from '@/composables/application/useAccountSavingsApplication'
@@ -7,8 +8,8 @@
   const emit = defineEmits(['open-form'])
   const { frequencyMap, getRateCategory, accounts } = useAccountSavingsApplication()
 
-  function rateVariant(level: string): string {
-    const map: Record<string, string> = {
+  function rateVariant(level: string): BadgeVariant {
+    const map: Record<string, BadgeVariant> = {
       Alta: 'success',
       Media: 'secondary',
       Baja: 'warning',
@@ -17,8 +18,8 @@
     return map[level] ?? 'default'
   }
 
-  function frequencyVariant(frequency: CompoundingFrequency): string {
-    const map: Record<CompoundingFrequency, string> = {
+  function frequencyVariant(frequency: CompoundingFrequency): BadgeVariant {
+    const map: Record<CompoundingFrequency, BadgeVariant> = {
       daily: 'warning',
       monthly: 'secondary',
       annually: 'success'
