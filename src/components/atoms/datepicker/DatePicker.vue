@@ -116,6 +116,13 @@
     viewMode.value = 'calendar'
   }
 
+  // Sin día elegido no hay nada que aplicar: el botón queda deshabilitado en lugar de cerrar en silencio
+  const hasSelection = computed(() => {
+    const value = props.modelValue
+    if (value instanceof Date) return true
+    return Boolean(value && typeof value === 'object' && 'start' in value && value.start)
+  })
+
   function handleApply() {
     emit('apply', props.modelValue)
   }
@@ -221,7 +228,7 @@
     <div class="date-picker__footer">
       <Button variant="ghost" size="sm" @click="handleCancel">Cancelar</Button>
       <Button variant="ghost" size="sm" @click="handleToday">Hoy</Button>
-      <Button size="sm" @click="handleApply">Aplicar</Button>
+      <Button size="sm" :disabled="!hasSelection" @click="handleApply">Aplicar</Button>
     </div>
   </div>
 </template>
