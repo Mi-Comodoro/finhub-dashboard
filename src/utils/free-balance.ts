@@ -36,8 +36,8 @@ const STATUS: Record<FreeBalanceLevel, Omit<FreeBalanceStatus, 'level'>> = {
     icon: 'error'
   },
   overspent: {
-    label: 'Te pasaste del ingreso',
-    hint: 'Tus compromisos superan lo que has recibido.',
+    label: 'Por encima de tu ingreso',
+    hint: 'Lo que has gastado y ahorrado supera lo que recibiste este mes. Revisa tus próximos gastos.',
     icon: 'error'
   },
   unknown: {

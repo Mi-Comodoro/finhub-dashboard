@@ -41,7 +41,7 @@ Se mide como la parte del ingreso que queda disponible. La lógica está en `src
 | 25 % o más | Margen sano | azul cielo | `check_circle` |
 | 10 % a menos de 25 % | Margen ajustado | ámbar | `warning` |
 | Menos de 10 % | Casi sin margen | rojo | `error` |
-| Negativo | Te pasaste del ingreso | rojo | `error` |
+| Negativo | Por encima de tu ingreso | rojo | `error` |
 | Sin ingreso | Sin ingreso para comparar | gris | `info` |
 
 Para mover los umbrales, cambiar solo `FREE_BALANCE_THRESHOLDS`.
@@ -49,6 +49,15 @@ Para mover los umbrales, cambiar solo `FREE_BALANCE_THRESHOLDS`.
 ## Botón primario
 
 `bg-primary-900` con texto blanco (9.5:1). En modo oscuro conserva el mismo estilo del componente `Button`.
+
+## Tono de los mensajes
+
+Los avisos que bloquean o corrigen al usuario se escriben para quien no sabe de finanzas o le cuesta la disciplina:
+
+1. Decir el hecho con números, sin juicio: «Tienes $X disponibles y el monto es $Y», no «te pasaste».
+2. Una sola acción siguiente: «Puedes registrar un monto menor».
+3. Sin emojis ni signos de alarma: el estado lo da el ícono y el color.
+4. Lo que se bloquea se explica como lo que falta («Falta registrar un ingreso»), no como una prohibición («No puedes»).
 
 ## Verificación pixel perfect
 

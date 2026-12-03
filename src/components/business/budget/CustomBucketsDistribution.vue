@@ -36,9 +36,9 @@
     CUSTOM_BUCKET_COLORS[index % CUSTOM_BUCKET_COLORS.length]!
 
   const statusLabel = computed(() => {
-    if (isValid.value) return '100% ✅'
-    if (total.value < 100) return `⚠️ Faltan ${100 - total.value}%`
-    return `⚠️ Te pasaste ${total.value - 100}%`
+    if (isValid.value) return '100% asignado'
+    if (total.value < 100) return `Faltan ${100 - total.value}% por asignar`
+    return `Quita ${total.value - 100}% para llegar a 100%`
   })
 
   const handleAddBucket = (bucket: Omit<CustomBucket, 'id'>) => {

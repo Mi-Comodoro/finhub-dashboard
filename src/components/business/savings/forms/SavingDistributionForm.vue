@@ -196,16 +196,16 @@
 
       <AlertBanner v-if="isOverAllocated" icon="warning" variant="danger">
         <Text size="xs" color="error">
-          La suma supera el 100%. Quita
+          La distribución suma {{ totalPercentage }}%. Resta
           <strong>{{ totalPercentage - 100 }}%</strong>
-          para poder guardar.
+          para llegar a 100% y guardar.
         </Text>
       </AlertBanner>
       <AlertBanner v-else-if="!isComplete" icon="info" variant="warning">
         <Text size="xs" color="warning">
           Te faltan
           <strong>{{ remainingPercentage }}%</strong>
-          por asignar. Debes repartir el 100% para guardar.
+          por asignar. Reparte el 100% para guardar.
         </Text>
       </AlertBanner>
       <AlertBanner v-else icon="check_circle" variant="success">
