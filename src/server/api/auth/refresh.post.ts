@@ -18,7 +18,8 @@ export default defineEventHandler(async event => {
   }>(`${config.public.apiBase}/auth/refresh`, {
     method: 'POST',
     body: { refreshToken: refreshTokenValue },
-    onResponseError: ({ response }) => validateError(event, response.status)
+    onResponseError: ({ response }) =>
+      validateError(event, response.status, (response._data as { message?: string })?.message)
   })
 
   if (response.success && response.data?.token) {

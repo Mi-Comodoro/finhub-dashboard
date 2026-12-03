@@ -9,7 +9,6 @@ import { useSessionWatcher } from '@/composables/useSessionWatcher'
 import { useAuthStore } from '@/stores/auth.store'
 import { useBudgetStore } from '@/stores/budget.store'
 import { useFinancesStore } from '@/stores/finances.store'
-import { useModalStore } from '@/stores/modal.store'
 import { useUserStore } from '@/stores/user.store'
 import type { FirebasePlugin } from '@/types/firebase'
 
@@ -285,24 +284,15 @@ export const useAuth = () => {
     }
   }
 
+  /**
+   * Avisa de que la sesión expiró sin destruir la pantalla actual: el aviso (banner) deja
+   * decidir cuándo volver a iniciar sesión. Se conserva el nombre por compatibilidad.
+   */
   const triggerSessionExpiredModal = () => {
     if (!import.meta.client) return
     stopWatcher()
-    const modalStore = useModalStore()
-    if (modalStore.state.show) return
-    modalStore.showModal('warning', {
-      title: 'Sesión expirada',
-      message: 'Tu sesión ha expirado. Por favor inicia sesión nuevamente.',
-      actionLabel: 'Aceptar',
-      onAction: async () => {
-        await clearAllState()
-        navigateTo('/')
-      },
-      onClose: async () => {
-        await clearAllState()
-        navigateTo('/')
-      }
-    })
+    if (authStore.sessionAlert?.kind === 'expired') return
+    authStore.setSessionAlert({ kind: 'expired', expiresAtMs: Date.now() })
   }
 
   const observeAuth = async (): Promise<void> => {
@@ -327,6 +317,7 @@ export const useAuth = () => {
     observeAuth,
     populateSessionFromServer,
     triggerSessionExpiredModal,
+    clearAllState,
     user,
     error
   }

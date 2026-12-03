@@ -1,5 +1,5 @@
-import { useAuthApi } from '@/composables/api/useAuthApi'
 import { useUserApi } from '@/composables/api/useUserApi'
+import { useSessionWatcher } from '@/composables/useSessionWatcher'
 import { useAuthStore } from '@/stores/auth.store'
 import { useFinancesStore } from '@/stores/finances.store'
 import { useUserStore } from '@/stores/user.store'
@@ -11,7 +11,7 @@ export const useSession = () => {
   const financesStore = useFinancesStore()
   const userStore = useUserStore()
   const userApi = useUserApi()
-  const authApi = useAuthApi()
+  const { refreshSession, startWatcher } = useSessionWatcher()
 
   const resolveSessionExpiresAt = (expiresAt?: number | null) => {
     if (expiresAt) {
@@ -49,12 +49,9 @@ export const useSession = () => {
           (error as Record<string, unknown>)?.statusCode ??
           (error as Record<string, unknown>)?.status
         if (statusCode === 401) {
-          try {
-            const { success } = await authApi.refreshToken()
-            if (success) return fetchUserMe(true)
-          } catch (_e) {
-            /* refresh failed — fall through to original error */
-          }
+          // Misma renovación compartida que el resto de la app (evita rotar el token dos veces)
+          const outcome = await refreshSession({ silent: true, force: true })
+          if (outcome === 'ok') return fetchUserMe(true)
         }
       }
       console.error('❌ Error fetching user:', error)
@@ -102,6 +99,9 @@ export const useSession = () => {
         isCompleted: userData.onboarding === 'COMPLETED'
       })
       authStore.setAccountType(userData.accountType)
+
+      if (userData.expiresAt && import.meta.client)
+        startWatcher(userData.expiresAt, { fresh: false })
     } catch (error) {
       clearSessionState()
       console.error('❌ Error validating token:', error)

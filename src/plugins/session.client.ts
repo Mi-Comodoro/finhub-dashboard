@@ -3,14 +3,18 @@ export default defineNuxtPlugin(async () => {
   const { startWatcher } = useSessionWatcher()
   const authStore = useAuthStore()
 
-  if (!isAuthenticated.value) {
+  // Sesión ya resuelta en el servidor (SSR): solo falta arrancar la renovación en el navegador
+  if (isAuthenticated.value) {
+    const expiresAt = authStore.session?.sessionExpiresAt
+    if (expiresAt) startWatcher(Math.floor(expiresAt.getTime() / 1000), { fresh: false })
+  } else {
     try {
       await populateSessionFromServer()
 
       const expiresAt = authStore.session?.sessionExpiresAt
 
       if (expiresAt) {
-        startWatcher(Math.floor(expiresAt.getTime() / 1000))
+        startWatcher(Math.floor(expiresAt.getTime() / 1000), { fresh: false })
       }
     } catch (error) {
       // Silenciosamente ignorar el error 401 (esperado cuando no hay sesión)
