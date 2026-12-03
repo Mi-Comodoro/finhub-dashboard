@@ -83,6 +83,7 @@
         :class="['notification-center__badge', { 'notification-center__badge--pulse': pulseBadge }]"
       >
         {{ unreadCount > 9 ? '9+' : unreadCount }}
+        <span class="sr-only">sin leer</span>
       </span>
     </span>
 
@@ -172,7 +173,7 @@
   }
 
   .notification-center__badge {
-    @apply absolute -top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-xs font-medium text-white;
+    @apply absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-600 px-1 text-xs font-bold leading-none text-white;
   }
 
   .notification-center__badge--pulse {

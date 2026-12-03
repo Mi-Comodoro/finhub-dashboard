@@ -75,7 +75,9 @@
       <Text size="xs" color="inherit" weight="medium" class="nav-item__label">
         {{ name }}
       </Text>
-      <span v-if="hasBadge" class="nav-item__badge">{{ badgeLabel }}</span>
+      <span v-if="hasBadge" class="nav-item__badge" :aria-label="`${badge} pendientes`">
+        {{ badgeLabel }}
+      </span>
     </Link>
     <button
       v-else
@@ -87,7 +89,9 @@
       <Text size="xs" color="inherit" weight="medium" class="nav-item__label">
         {{ name }}
       </Text>
-      <span v-if="hasBadge" class="nav-item__badge">{{ badgeLabel }}</span>
+      <span v-if="hasBadge" class="nav-item__badge" :aria-label="`${badge} pendientes`">
+        {{ badgeLabel }}
+      </span>
     </button>
   </template>
 </template>
@@ -115,7 +119,7 @@
     @apply pointer-events-none cursor-not-allowed opacity-50;
   }
   .nav-item__badge {
-    @apply ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-500 px-1 text-[10px] font-bold text-white;
+    @apply ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-600 px-1.5 text-xs font-bold leading-none text-white;
   }
   .nav-item--sub {
     @apply ml-3 border-l-2 border-slate-200 pl-3 dark:border-slate-700;
