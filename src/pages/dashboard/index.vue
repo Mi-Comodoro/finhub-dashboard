@@ -14,6 +14,7 @@
   import PlanStatusCard from '@/components/business/dashboard/PlanStatusCard.vue'
   import QuickTransactionForm from '@/components/business/transaction/forms/QuickTransactionForm.vue'
   import FinancialProgressCard from '@/components/molecules/financial-progress-card/FinancialProgressCard.vue'
+  import FreeBalanceStatus from '@/components/molecules/free-balance-status/FreeBalanceStatus.vue'
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import OnboardingWizard from '@/components/organisms/wizard/OnboardingWizard.vue'
   import { useAccountsPayableApplication } from '@/composables/application/useAccountsPayableApplication'
@@ -26,6 +27,7 @@
   import { useCommon } from '@/composables/useCommon'
   import { formatCurrency, percentOf, subtractAmounts } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
+  import { getFreeBalanceStatus } from '@/utils/free-balance'
   import { useAuthStore } from '~/stores/auth.store'
   import { useUserStore } from '~/stores/user.store'
 
@@ -150,6 +152,21 @@
         )
       : realAvailable.value
   )
+
+  // El margen cambia de azul a ámbar y a rojo al bajar de 25 % y de 10 % del ingreso (utils/free-balance.ts)
+  const freeStatus = computed(() => getFreeBalanceStatus(available.value, incomeBase.value))
+
+  // Clases dinámicas del ícono de la tarjeta «Disponible» según el estado del margen
+  const freeIconClass = computed(() => {
+    const map: Record<string, string> = {
+      comfortable: 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300',
+      tight: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
+      critical: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+      overspent: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+      unknown: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+    }
+    return map[freeStatus.value.level]
+  })
 
   const showUnplannedNote = computed(
     () => budgetStatus.value !== 'PLANNED' && unplannedExpenses.value > 0
@@ -381,10 +398,20 @@
             :amount="available"
             icon-name="payments"
             variant="custom"
-            icon-text-class="text-primary-600"
-            icon-bg-class="bg-primary-100"
+            :icon-bg-class="freeIconClass"
             class="dashboard-page__card--free"
-          />
+            :class="`dashboard-page__card--free-${freeStatus.level}`"
+          >
+            <template #body>
+              <FreeBalanceStatus
+                class="dashboard-page__free-status"
+                :level="freeStatus.level"
+                :label="freeStatus.label"
+                :icon="freeStatus.icon"
+                :hint="freeStatus.hint"
+              />
+            </template>
+          </FinancialProgressCard>
         </div>
 
         <section v-if="!isPageLoading && currentBudget">
@@ -604,9 +631,30 @@
   }
 
   .dashboard-page__card--free {
-    border-left: 3px solid theme('colors.primary.500');
-    @apply !bg-primary-50;
+    border-left: 3px solid var(--free-card-border);
+    @apply !bg-white;
     @apply dark:!bg-neutral-800;
+  }
+
+  .dashboard-page__card--free-comfortable {
+    --free-card-border: theme('colors.sky.600');
+  }
+
+  .dashboard-page__card--free-tight {
+    --free-card-border: theme('colors.amber.600');
+  }
+
+  .dashboard-page__card--free-critical,
+  .dashboard-page__card--free-overspent {
+    --free-card-border: theme('colors.red.600');
+  }
+
+  .dashboard-page__card--free-unknown {
+    --free-card-border: theme('colors.slate.400');
+  }
+
+  .dashboard-page__free-status {
+    @apply mt-3;
   }
 
   .dashboard-page__budget-header {

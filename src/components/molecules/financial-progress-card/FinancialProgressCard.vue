@@ -132,8 +132,8 @@
   const variantStyles = {
     primary: {
       icon: 'bg-primary-900 text-primary-100',
-      currency: 'text-primary-600 dark:text-primary-400',
-      alert: 'text-primary-600 dark:text-primary-400',
+      currency: 'text-primary-700 dark:text-primary-300',
+      alert: 'text-primary-700 dark:text-primary-300',
       bgAccent: 'text-primary-200',
       background: ''
     },
@@ -146,29 +146,29 @@
     },
     success: {
       icon: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400',
-      currency: 'text-green-600 dark:text-green-400',
-      alert: 'text-green-600 dark:text-green-400',
+      currency: 'text-success-700 dark:text-success-400',
+      alert: 'text-success-700 dark:text-success-400',
       bgAccent: 'text-green-200',
       background: ''
     },
     warning: {
       icon: 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400',
-      currency: 'text-amber-600 dark:text-amber-400',
-      alert: 'text-amber-600 dark:text-amber-400',
+      currency: 'text-amber-700 dark:text-amber-400',
+      alert: 'text-amber-700 dark:text-amber-400',
       bgAccent: 'text-amber-200',
       background: ''
     },
     danger: {
       icon: 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400',
-      currency: 'text-red-600 dark:text-red-400',
-      alert: 'text-red-600 dark:text-red-400',
+      currency: 'text-red-700 dark:text-red-400',
+      alert: 'text-red-700 dark:text-red-400',
       bgAccent: 'text-red-200',
       background: ''
     },
     gold: {
       icon: 'bg-yellow-100 text-yellow-500 dark:bg-yellow-900/30 dark:text-yellow-400',
-      currency: 'text-yellow-500 dark:text-yellow-400',
-      alert: 'text-yellow-500 dark:text-yellow-400',
+      currency: 'text-amber-700 dark:text-amber-400',
+      alert: 'text-amber-700 dark:text-amber-400',
       bgAccent: 'text-yellow-200',
       background: ''
     },
@@ -187,7 +187,7 @@
       primary: 'var(--color-income)',
       secondary: 'var(--color-expense-fixed)',
       warning: 'var(--color-saving)',
-      success: 'var(--color-free)',
+      success: 'var(--color-success)',
       danger: 'var(--color-danger)',
       gold: 'var(--color-saving)',
       accent: 'var(--color-income)',
@@ -371,11 +371,11 @@
   }
 
   .financial-progress-card__percentage {
-    @apply text-right text-slate-400;
+    @apply text-right text-slate-600 dark:text-slate-400;
   }
 
   .financial-progress-card__muted {
-    @apply text-slate-400;
+    @apply text-slate-600 dark:text-slate-400;
   }
 
   .financial-progress-card__target {
