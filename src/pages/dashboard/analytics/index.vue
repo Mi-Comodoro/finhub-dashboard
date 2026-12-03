@@ -385,7 +385,9 @@
               <span class="analytics-sidebar__section-label">Posición Neta</span>
             </button>
             <p v-if="sidebarHasDebts" class="analytics-sidebar__section-status">
-              Ratio: {{ sidebarRatioPct }}% ·
+              <template v-if="healthScore?.debtRatio?.paymentsRegistered !== false">
+                Carga: {{ sidebarRatioPct }}% ·
+              </template>
               <span
                 :class="[
                   'analytics-sidebar__ratio-badge',

@@ -215,7 +215,7 @@
       <template v-else-if="debtRatio && debtRatio.totalDebt > 0">
         <div class="net-position-view__ratio-card">
           <div class="net-position-view__ratio-header">
-            <Heading level="h3" size="lg" weight="semibold">Ratio deuda / ingreso</Heading>
+            <Heading level="h3" size="lg" weight="semibold">Carga de deuda</Heading>
             <span
               :class="[
                 'net-position-view__ratio-badge',
@@ -226,7 +226,12 @@
             </span>
           </div>
 
-          <div class="net-position-view__ratio-track">
+          <p v-if="debtRatio.paymentsRegistered === false" class="net-position-view__ratio-hint">
+            Registra la cuota mensual de tus deudas para calcular qué parte de tu ingreso se va en
+            pagarlas.
+          </p>
+
+          <div v-if="debtRatio.paymentsRegistered !== false" class="net-position-view__ratio-track">
             <div
               :class="[
                 'net-position-view__ratio-bar',
@@ -236,10 +241,18 @@
             />
           </div>
 
-          <div class="net-position-view__ratio-meta">
-            <Text size="sm" weight="semibold">{{ debtRatio.ratio.toFixed(1) }}%</Text>
-          </div>
-          <p class="net-position-view__ratio-hint">Deuda total sobre ingreso anual estimado.</p>
+          <template v-if="debtRatio.paymentsRegistered !== false">
+            <div class="net-position-view__ratio-meta">
+              <Text size="sm" weight="semibold">{{ debtRatio.ratio.toFixed(1) }}%</Text>
+            </div>
+            <p class="net-position-view__ratio-hint">
+              Cuotas mensuales de tus deudas sobre tu ingreso mensual.
+            </p>
+          </template>
+          <p v-if="debtRatio.debtToAnnualIncome > 0" class="net-position-view__ratio-hint">
+            Tu deuda total equivale al {{ debtRatio.debtToAnnualIncome.toFixed(1) }}% de tu ingreso
+            anual.
+          </p>
         </div>
 
         <!-- Debt projection chart (only when there's actual payment history) -->
