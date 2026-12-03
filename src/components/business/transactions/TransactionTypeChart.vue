@@ -11,6 +11,7 @@
   import { computed } from 'vue'
   import VChart from 'vue-echarts'
 
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { tooltipFormatter } from '@/utils/chart-tooltip'
@@ -123,7 +124,11 @@
       </div>
 
       <div v-else class="transaction-type-chart__empty">
-        <Text size="sm" color="muted">No hay transacciones para mostrar esta gráfica.</Text>
+        <EmptyState
+          size="sm"
+          title="Sin transacciones"
+          description="Registra movimientos para ver cómo se reparten por tipo."
+        />
       </div>
     </div>
   </div>

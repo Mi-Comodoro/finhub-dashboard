@@ -6,6 +6,7 @@
   import VueECharts from 'vue-echarts'
 
   import Badge from '@/components/atoms/badge/Badge.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import IconBadge from '@/components/atoms/icons/IconBadge.vue'
   import ExpensePlannedForm from '@/components/business/expense/forms/ExpensePlannedForm.vue'
   import GroupExpenseForm from '@/components/business/groups/forms/GroupExpenseForm.vue'
@@ -1337,12 +1338,13 @@
           </div>
         </div>
 
-        <div v-if="availableFriends.length === 0" class="group-detail__invite-empty">
-          <span class="material-symbols-outlined group-detail__invite-empty-icon">group</span>
-          <Text size="sm" color="muted">
-            Todos tus amigos ya son miembros o no tienes amigos aún.
-          </Text>
-        </div>
+        <EmptyState
+          v-if="availableFriends.length === 0"
+          size="sm"
+          title="Sin amigos para invitar"
+          description="Todos tus amigos ya son miembros o aún no tienes amigos."
+          class="group-detail__invite-empty"
+        />
         <ul v-else class="group-detail__friends-list">
           <li
             v-for="friend in availableFriends"
@@ -1593,14 +1595,14 @@
             </ul>
 
             <!-- Sin gastos disponibles -->
-            <div v-else class="group-detail__link-empty">
-              <span class="material-symbols-outlined group-detail__link-empty-icon">
-                receipt_long
-              </span>
-              <Text size="sm" color="muted">
-                No tienes gastos planificados disponibles para vincular.
-              </Text>
-            </div>
+            <EmptyState
+              v-else
+              size="sm"
+              illustration="no-budget"
+              title="Sin gastos para vincular"
+              description="No tienes gastos planificados disponibles para vincular."
+              class="group-detail__link-empty"
+            />
           </template>
 
           <div class="group-detail__link-footer">
@@ -1881,12 +1883,8 @@
   }
 
   .group-detail__link-empty {
-    @apply flex flex-col items-center gap-2 rounded-xl border border-neutral-100 py-8 text-center;
+    @apply rounded-xl border border-neutral-100;
     @apply dark:border-neutral-700;
-  }
-
-  .group-detail__link-empty-icon {
-    @apply text-4xl text-neutral-300 dark:text-neutral-400;
   }
 
   .group-detail__link-footer {
@@ -1990,12 +1988,8 @@
   }
 
   .group-detail__invite-empty {
-    @apply flex flex-col items-center gap-2 rounded-xl border border-neutral-100 py-8 text-center;
+    @apply rounded-xl border border-neutral-100;
     @apply dark:border-neutral-700;
-  }
-
-  .group-detail__invite-empty-icon {
-    @apply text-4xl text-neutral-300;
   }
 
   .group-detail__friends-list {

@@ -3,6 +3,7 @@
 
   import Badge from '@/components/atoms/badge/Badge.vue'
   import Button from '@/components/atoms/button/Button.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import Input from '@/components/molecules/input/Input.vue'
@@ -307,13 +308,18 @@
             </tr>
             <tr v-if="paginatedPlans.length === 0">
               <td colspan="7" class="admin-plans-page__td--empty">
-                <Text size="sm" color="muted">
-                  {{
-                    searchQuery || filterStatus !== 'all' || filterVisibility !== 'all'
-                      ? 'Sin resultados para los filtros aplicados'
-                      : 'No hay planes registrados'
-                  }}
-                </Text>
+                <EmptyState
+                  v-if="searchQuery || filterStatus !== 'all' || filterVisibility !== 'all'"
+                  size="sm"
+                  title="Sin resultados"
+                  description="Ningún registro coincide con los filtros aplicados."
+                />
+                <EmptyState
+                  v-else
+                  size="sm"
+                  title="Sin planes registrados"
+                  description="Cuando se creen aparecerán en esta tabla."
+                />
               </td>
             </tr>
           </tbody>
@@ -541,7 +547,7 @@
   }
 
   .admin-plans-page__td--empty {
-    @apply px-5 py-12 text-center;
+    @apply px-5 py-2 text-center;
   }
 
   .admin-plans-page__actions {

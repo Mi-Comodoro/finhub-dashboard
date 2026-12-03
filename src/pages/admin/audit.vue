@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onMounted, ref } from 'vue'
 
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { useAdminApplication } from '@/composables/application/useAdminApplication'
@@ -144,10 +145,12 @@
         <div v-for="n in 8" :key="n" class="audit-page__skeleton-row" />
       </div>
 
-      <div v-else-if="!auditLogs.length" class="audit-page__empty">
-        <span class="material-symbols-outlined audit-page__empty-icon">manage_search</span>
-        <Text size="sm" color="muted">No hay registros de auditoría con los filtros actuales</Text>
-      </div>
+      <EmptyState
+        v-else-if="!auditLogs.length"
+        size="sm"
+        title="Sin registros de auditoría"
+        description="No hay registros que coincidan con los filtros actuales."
+      />
 
       <table v-else class="audit-page__table">
         <thead>
@@ -277,14 +280,6 @@
 
   .audit-page__skeleton-row {
     @apply h-10 w-full animate-pulse rounded-xl bg-slate-100;
-  }
-
-  .audit-page__empty {
-    @apply flex flex-col items-center gap-3 py-12 text-center;
-  }
-
-  .audit-page__empty-icon {
-    @apply text-5xl text-neutral-300;
   }
 
   .audit-page__table {

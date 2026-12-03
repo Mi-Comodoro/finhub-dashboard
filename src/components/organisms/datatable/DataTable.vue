@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import type DataCell from '@/components/organisms/datatable/DataCell.vue'
   import type { Column, RowData } from '@/components/organisms/datatable/types'
 
@@ -70,7 +71,13 @@
           <!-- EMPTY -->
           <tr v-if="!loading && !data.length">
             <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="data-table__empty">
-              <slot name="empty">No hay datos</slot>
+              <slot name="empty">
+                <EmptyState
+                  size="sm"
+                  title="Sin datos"
+                  description="No hay información para mostrar por ahora."
+                />
+              </slot>
             </td>
           </tr>
         </tbody>
@@ -122,6 +129,6 @@
   }
 
   .data-table__empty {
-    @apply p-6 text-center text-gray-600 dark:text-neutral-400;
+    @apply p-2 text-center text-gray-600 dark:text-neutral-400;
   }
 </style>

@@ -3,6 +3,7 @@
 
   import Badge from '@/components/atoms/badge/Badge.vue'
   import Button from '@/components/atoms/button/Button.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import EmptyStateIllustration from '@/components/atoms/empty-state-illustration/EmptyStateIllustration.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
@@ -280,7 +281,11 @@
             </tr>
             <tr v-if="users.length === 0">
               <td colspan="5" class="admin-page__td--empty">
-                <Text size="sm" color="muted">No hay usuarios registrados</Text>
+                <EmptyState
+                  size="sm"
+                  title="Sin usuarios registrados"
+                  description="Cuando se registren usuarios aparecerán en esta tabla."
+                />
               </td>
             </tr>
           </tbody>
@@ -509,7 +514,7 @@
   }
 
   .admin-page__td--empty {
-    @apply px-5 py-12 text-center;
+    @apply px-5 py-2 text-center;
   }
 
   .admin-page__pagination {

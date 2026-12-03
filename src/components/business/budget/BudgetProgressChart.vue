@@ -13,6 +13,7 @@
   import { computed } from 'vue'
   import VChart from 'vue-echarts'
 
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { tooltipFormatter } from '@/utils/chart-tooltip'
@@ -166,7 +167,11 @@
       </ClientOnly>
 
       <div v-else class="budget-progress-chart__empty">
-        <Text size="sm" color="muted">No hay gastos suficientes para mostrar esta gráfica.</Text>
+        <EmptyState
+          size="sm"
+          title="Sin gastos suficientes"
+          description="Registra gastos en tus categorías para ver el progreso del presupuesto."
+        />
       </div>
     </div>
   </div>

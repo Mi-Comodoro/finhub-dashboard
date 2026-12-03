@@ -4,6 +4,7 @@
   import Badge from '@/components/atoms/badge/Badge.vue'
   import type { BadgeVariant } from '@/components/atoms/badge/types/badge.types'
   import Button from '@/components/atoms/button/Button.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import Input from '@/components/molecules/input/Input.vue'
@@ -297,13 +298,18 @@
             </tr>
             <tr v-if="paginatedCategories.length === 0">
               <td colspan="6" class="admin-categories-page__td--empty">
-                <Text size="sm" color="muted">
-                  {{
-                    searchQuery || filterType !== 'all' || filterStatus !== 'all'
-                      ? 'Sin resultados para los filtros aplicados'
-                      : 'No hay categorías registradas'
-                  }}
-                </Text>
+                <EmptyState
+                  v-if="searchQuery || filterType !== 'all' || filterStatus !== 'all'"
+                  size="sm"
+                  title="Sin resultados"
+                  description="Ningún registro coincide con los filtros aplicados."
+                />
+                <EmptyState
+                  v-else
+                  size="sm"
+                  title="Sin categorías registrados"
+                  description="Cuando se creen aparecerán en esta tabla."
+                />
               </td>
             </tr>
           </tbody>
@@ -480,7 +486,7 @@
   }
 
   .admin-categories-page__td--empty {
-    @apply px-5 py-12 text-center;
+    @apply px-5 py-2 text-center;
   }
 
   .admin-categories-page__actions {

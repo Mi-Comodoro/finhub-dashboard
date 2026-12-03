@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { onMounted, ref, watch } from 'vue'
 
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { useToast } from '@/components/organisms/toast/useToast'
@@ -171,10 +172,12 @@
           <div v-for="n in 4" :key="n" class="comms-page__skeleton-row" />
         </div>
 
-        <div v-else-if="!announcements.length" class="comms-page__empty">
-          <span class="material-symbols-outlined comms-page__empty-icon">campaign</span>
-          <Text size="sm" color="muted">Aún no hay anuncios enviados</Text>
-        </div>
+        <EmptyState
+          v-else-if="!announcements.length"
+          size="sm"
+          title="Aún no hay anuncios enviados"
+          description="Los anuncios que envíes aparecerán en este historial."
+        />
 
         <table v-else class="comms-page__table">
           <thead>
@@ -292,14 +295,6 @@
 
   .comms-page__skeleton-row {
     @apply h-10 w-full animate-pulse rounded-xl bg-slate-100;
-  }
-
-  .comms-page__empty {
-    @apply flex flex-col items-center gap-3 py-12 text-center;
-  }
-
-  .comms-page__empty-icon {
-    @apply text-5xl text-neutral-300;
   }
 
   .comms-page__table {

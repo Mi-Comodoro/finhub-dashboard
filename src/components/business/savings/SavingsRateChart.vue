@@ -11,6 +11,7 @@
   import { computed } from 'vue'
   import VChart from 'vue-echarts'
 
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { tooltipFormatter } from '@/utils/chart-tooltip'
@@ -97,7 +98,11 @@
       </ClientOnly>
 
       <div v-else class="savings-rate-chart__empty">
-        <Text size="sm" color="muted">No hay tasa de ahorro historica para mostrar.</Text>
+        <EmptyState
+          size="sm"
+          title="Sin tasa de ahorro"
+          description="Cuando registres ingresos y ahorros verás aquí tu tasa histórica."
+        />
       </div>
     </div>
   </div>
