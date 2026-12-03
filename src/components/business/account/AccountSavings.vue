@@ -48,7 +48,7 @@
           <IconBadge icon="list_alt_add" />
           <Heading level="h3" size="lg" weight="semibold">Metas de Ahorro</Heading>
           <Text color="muted" size="sm" class="account-savings__empty-description">
-            Aun no haz creado tus metas de Ahorro
+            Aún no has creado tus metas de Ahorro
           </Text>
         </div>
         <Button size="sm" @click="emit('open-form')">Crear</Button>

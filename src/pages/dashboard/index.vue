@@ -303,7 +303,7 @@
                 ? 'Planificado'
                 : budgetStatus === 'CLOSED'
                   ? 'Cerrado'
-                  : 'En Ejecucion'
+                  : 'En Ejecución'
             }}
           </Badge>
         </div>

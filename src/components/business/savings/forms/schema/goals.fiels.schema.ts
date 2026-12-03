@@ -114,7 +114,7 @@ export const goalsFieldsSchema = (
     reason: {
       type: 'select',
       label: 'Motivo de ahorro',
-      placeholder: 'Selecciona una categoria',
+      placeholder: 'Selecciona una categoría',
       options: reasonOptions,
       required: true
     },

@@ -77,7 +77,7 @@
 </script>
 
 <template>
-  <SectionCard icon="swap_vertical_circle" icon-variant="primary" title="Ultimas Transacciones">
+  <SectionCard icon="swap_vertical_circle" icon-variant="primary" title="Últimas Transacciones">
     <template v-if="isLoading">
       <div class="transaction-list__loading">
         <div v-for="index in 4" :key="index" class="transaction-list__skeleton">

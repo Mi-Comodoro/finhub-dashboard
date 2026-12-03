@@ -115,7 +115,7 @@
 <template>
   <div class="transaction-category-chart">
     <div class="transaction-category-chart__header">
-      <Heading level="h3" size="lg" weight="semibold">Gastos por categoria</Heading>
+      <Heading level="h3" size="lg" weight="semibold">Gastos por categoría</Heading>
       <Text size="sm" color="muted" class="transaction-category-chart__subtitle">
         Muestra en que categorias se concentra la mayor parte del gasto registrado.
       </Text>
@@ -130,7 +130,7 @@
       </ClientOnly>
 
       <div v-else class="transaction-category-chart__empty">
-        <Text size="sm" color="muted">No hay gastos para mostrar esta grafica.</Text>
+        <Text size="sm" color="muted">No hay gastos para mostrar esta gráfica.</Text>
       </div>
     </div>
   </div>

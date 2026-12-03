@@ -763,7 +763,7 @@
                 </Heading>
 
                 <Text size="xs" color="muted" class="goals-page__accounts-empty-text">
-                  A continuacion crea las cuentas que vas a asociar a tus metas de ahorro
+                  A continuación crea las cuentas que vas a asociar a tus metas de ahorro
                 </Text>
                 <Button type="submit" size="sm" variant="ghost" @click="createAccountSavings">
                   Agregar

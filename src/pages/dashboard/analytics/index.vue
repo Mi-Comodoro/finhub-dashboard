@@ -64,8 +64,18 @@
 
   // ── Sidebar computed state ──
 
+  // Sin ingresos, gastos ni ahorros no hay puntaje real: el backend devuelve 50 por defecto
+  const sidebarHealthEmpty = computed(() => {
+    const totals = healthScore.value?.totals
+    return (
+      !healthScore.value ||
+      ((totals?.income ?? 0) === 0 && (totals?.expenses ?? 0) === 0 && (totals?.savings ?? 0) === 0)
+    )
+  })
   const sidebarHealthScore = computed(() => healthScore.value?.score.total ?? 0)
-  const sidebarHealthLevel = computed(() => healthScore.value?.score.label ?? '—')
+  const sidebarHealthLevel = computed(() =>
+    sidebarHealthEmpty.value ? 'Sin datos suficientes' : (healthScore.value?.score.label ?? '—')
+  )
 
   const sidebarNetFlow = computed(() => {
     const txs = cashflowTxs.value ?? []
@@ -92,6 +102,7 @@
   const sidebarRatioPct = computed(() => (healthScore.value?.debtRatio?.ratio ?? 0).toFixed(1))
 
   const sidebarHealthColor = computed(() => {
+    if (sidebarHealthEmpty.value) return 'muted'
     const total = healthScore.value?.score.total ?? 0
     if (total < 20) return 'danger'
     if (total < 60) return 'warning'
@@ -100,7 +111,7 @@
   })
 
   const sidebarHealthNeedsAttention = computed(
-    () => sidebarHealthScore.value > 0 && sidebarHealthScore.value < 60
+    () => !sidebarHealthEmpty.value && sidebarHealthScore.value > 0 && sidebarHealthScore.value < 60
   )
 
   // ── Navigation ──
@@ -257,7 +268,7 @@
                   `analytics-sidebar__score-value--${sidebarHealthColor}`
                 ]"
               >
-                {{ sidebarHealthScore }}/100
+                {{ sidebarHealthEmpty ? '—' : `${sidebarHealthScore}/100` }}
               </span>
               · {{ sidebarHealthLevel }}
             </p>
@@ -569,6 +580,10 @@
 
   .analytics-sidebar__score-value--warning {
     @apply text-warning-700 dark:text-warning-400;
+  }
+
+  .analytics-sidebar__score-value--muted {
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   .analytics-sidebar__score-value--primary {

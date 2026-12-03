@@ -179,7 +179,7 @@
             v-model="personalForm.displayName"
             name="displayName"
             label="Nombre para mostrar"
-            placeholder="Como quieres que te llamemos"
+            placeholder="Cómo quieres que te llamemos"
           />
           <Input
             v-model="personalForm.email"

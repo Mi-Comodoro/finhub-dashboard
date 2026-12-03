@@ -123,7 +123,7 @@
       </div>
 
       <div v-else class="transaction-type-chart__empty">
-        <Text size="sm" color="muted">No hay transacciones para mostrar esta grafica.</Text>
+        <Text size="sm" color="muted">No hay transacciones para mostrar esta gráfica.</Text>
       </div>
     </div>
   </div>
