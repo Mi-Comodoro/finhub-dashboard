@@ -329,7 +329,10 @@
     </div>
 
     <!-- Icon Background -->
-    <div class="financial-progress-card__bg-icon">
+    <div
+      class="financial-progress-card__bg-icon"
+      :class="{ 'financial-progress-card__bg-icon--accent': variant === 'accent' }"
+    >
       <Icon
         :name="iconName || iconMark"
         :class="styles.bgAccent"
@@ -394,7 +397,13 @@
     @apply truncate;
   }
 
+  /* En oscuro la marca de agua es más tenue para no restar contraste al texto que cubre */
   .financial-progress-card__bg-icon {
-    @apply pointer-events-none absolute -bottom-8 -right-8 opacity-[0.08] dark:opacity-20;
+    @apply pointer-events-none absolute -bottom-8 -right-8 opacity-[0.08] dark:opacity-[0.06];
+  }
+
+  /* Las tarjetas oscuras de variante accent conservan su marca de agua visible */
+  .financial-progress-card__bg-icon--accent {
+    @apply dark:opacity-20;
   }
 </style>
