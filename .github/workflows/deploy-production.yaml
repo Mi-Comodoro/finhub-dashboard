@@ -1,9 +1,10 @@
 name: Deploy Nuxt SSR — Production
 
+# Hoy no hay entorno productivo: un push a master NO despliega. El flujo queda solo manual
+# (Actions > Deploy Nuxt SSR — Production > Run workflow) para cuando exista. Para volver a desplegar
+# con cada push a master, restaurar el bloque `push` con `branches: [master]`.
 on:
-  push:
-    branches:
-      - master
+  workflow_dispatch:
 
 # El despliegue solo necesita leer el código: sin esto el token hereda los permisos por defecto
 permissions:

@@ -25,7 +25,7 @@ No hay pruebas automáticas. El CI (`.github/workflows/ci.yaml`) corre `pnpm exe
 ## Desplegar
 
 - Un push a `develop` despliega la instancia de desarrollo (`deploy-develop.yaml`).
-- Un push a `master` despliega producción (`deploy-production.yaml`).
+- Producción no se despliega sola: hoy no hay entorno productivo, así que `deploy-production.yaml` solo se ejecuta a mano (`workflow_dispatch`). Un push a `master` no despliega.
 - Ambos corren en un runner propio, copian `.output` al servidor y reinician el proceso con PM2.
 
 ## Más información
