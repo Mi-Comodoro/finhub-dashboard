@@ -263,7 +263,7 @@
   }
 
   .goal-sidebar-panel__interest {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   /* Sin intereses todavía: el valor no se resalta */

@@ -166,7 +166,7 @@
   }
 
   .surplus-modal__option--selected .surplus-modal__option-icon {
-    @apply text-primary-600;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .surplus-modal__option-content {

@@ -232,7 +232,7 @@
   }
 
   .plan-modal__card-check {
-    @apply text-base text-primary-600;
+    @apply text-base text-primary-700 dark:text-primary-400;
   }
 
   .plan-modal__price {

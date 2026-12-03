@@ -152,7 +152,7 @@
     @apply truncate text-sm text-slate-700 dark:text-slate-300;
   }
   .budget-donut-chart__legend-percent {
-    @apply text-slate-400;
+    @apply text-slate-600 dark:text-slate-400;
   }
   .budget-donut-chart__legend-amount {
     @apply shrink-0 text-sm font-semibold text-slate-800 dark:text-slate-100;

@@ -217,7 +217,7 @@
   }
 
   .radio-card-icon {
-    @apply flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-white text-neutral-500;
+    @apply flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-white text-neutral-600 dark:text-neutral-400;
   }
 
   .radio-card-option--selected .radio-card-icon {
@@ -239,7 +239,7 @@
   }
 
   .radio-card-description {
-    @apply text-xs text-neutral-500;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 

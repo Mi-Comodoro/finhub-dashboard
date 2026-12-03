@@ -52,7 +52,7 @@
   }
 
   .public-layout__login-link {
-    @apply text-sm font-medium text-primary-600 underline underline-offset-2;
+    @apply text-sm font-medium text-primary-700 underline underline-offset-2 dark:text-primary-400;
     @apply hover:text-primary-700;
     @apply dark:text-primary-400 dark:hover:text-primary-300;
   }
@@ -71,7 +71,7 @@
   }
 
   .public-layout__footer-text {
-    @apply text-center text-xs text-neutral-500;
+    @apply text-center text-xs text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 </style>

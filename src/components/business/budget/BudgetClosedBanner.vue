@@ -84,7 +84,7 @@
   }
 
   .budget-closed-banner__icon {
-    @apply shrink-0 text-2xl text-primary-600;
+    @apply shrink-0 text-2xl text-primary-700 dark:text-primary-400;
   }
 
   .budget-closed-banner__title {

@@ -483,11 +483,11 @@
   }
 
   .analytics-sidebar__period-icon {
-    @apply shrink-0 text-xs leading-none text-primary-600 dark:text-primary-400;
+    @apply shrink-0 text-xs leading-none text-primary-700 dark:text-primary-400;
   }
 
   .analytics-sidebar__period-text {
-    @apply text-[11px] font-semibold text-primary-700 dark:text-primary-300;
+    @apply text-xs font-semibold text-primary-700 dark:text-primary-300;
   }
 
   /* Section cards */
@@ -506,11 +506,11 @@
   }
 
   .analytics-sidebar__section-icon {
-    @apply shrink-0 text-sm leading-none text-neutral-400 transition-colors;
+    @apply shrink-0 text-sm leading-none text-neutral-600 transition-colors dark:text-neutral-400;
   }
 
   .analytics-sidebar__section--active .analytics-sidebar__section-icon {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .analytics-sidebar__section-label {
@@ -523,24 +523,24 @@
   }
 
   .analytics-sidebar__section-status {
-    @apply text-[11px] text-neutral-500;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .analytics-sidebar__section-status--empty {
-    @apply italic text-neutral-400;
+    @apply italic text-neutral-600 dark:text-neutral-400;
   }
 
   .analytics-sidebar__section-status--ok {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .analytics-sidebar__section-cta {
-    @apply text-[11px] font-medium text-primary-600 underline underline-offset-2;
+    @apply text-xs font-medium text-primary-700 underline underline-offset-2 dark:text-primary-400;
     @apply hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300;
   }
 
   .analytics-sidebar__ratio-badge {
-    @apply inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold;
+    @apply inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-semibold;
   }
 
   .analytics-sidebar__ratio-badge--primary {
@@ -568,20 +568,20 @@
   }
 
   .analytics-sidebar__score-value--warning {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .analytics-sidebar__score-value--primary {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .analytics-sidebar__score-value--success {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   /* Net flow color */
   .analytics-sidebar__val--ok {
-    @apply font-medium text-primary-600 dark:text-primary-400;
+    @apply font-medium text-primary-700 dark:text-primary-400;
   }
 
   .analytics-sidebar__val--bad {

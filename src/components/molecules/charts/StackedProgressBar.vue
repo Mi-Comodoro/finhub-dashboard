@@ -196,10 +196,10 @@
     @apply text-xs font-semibold;
   }
   .allocation-amounts__item--needs {
-    @apply text-primary-600;
+    @apply text-primary-700 dark:text-primary-400;
   }
   .allocation-amounts__item--wants {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
   .allocation-amounts__item--savings {
     @apply text-secondary-700;

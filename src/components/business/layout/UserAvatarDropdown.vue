@@ -133,7 +133,7 @@
   }
 
   .user-avatar-dropdown__user-email {
-    @apply mt-0.5 text-xs text-neutral-500;
+    @apply mt-0.5 text-xs text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 

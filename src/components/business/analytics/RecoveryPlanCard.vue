@@ -368,7 +368,7 @@
   }
 
   .recovery-plan__icon {
-    @apply text-3xl text-amber-600 dark:text-amber-400;
+    @apply text-3xl text-amber-700 dark:text-amber-400;
   }
 
   .recovery-plan__title {

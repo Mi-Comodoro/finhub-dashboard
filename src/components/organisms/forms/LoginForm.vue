@@ -288,12 +288,12 @@
   }
 
   .login-form__consent {
-    @apply text-center text-xs leading-relaxed text-neutral-500;
+    @apply text-center text-xs leading-relaxed text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
   .login-form__consent-link {
-    @apply text-primary-600 underline underline-offset-2;
+    @apply text-primary-700 underline underline-offset-2 dark:text-primary-400;
     @apply hover:text-primary-700;
     @apply dark:text-primary-400;
   }

@@ -137,11 +137,11 @@
   }
 
   .step-counter {
-    @apply text-sm font-semibold uppercase text-neutral-500 dark:text-neutral-400;
+    @apply text-sm font-semibold uppercase text-neutral-600 dark:text-neutral-400;
   }
 
   .percentage-label {
-    @apply text-sm font-medium text-neutral-500 dark:text-neutral-400;
+    @apply text-sm font-medium text-neutral-600 dark:text-neutral-400;
   }
 
   /* Progress Bar Track */
@@ -187,7 +187,7 @@
 
   /* Step Name */
   .step-name {
-    @apply text-sm font-semibold uppercase text-neutral-500;
+    @apply text-sm font-semibold uppercase text-neutral-600 dark:text-neutral-400;
   }
 
   /*   .progress-bar--sm .step-name {

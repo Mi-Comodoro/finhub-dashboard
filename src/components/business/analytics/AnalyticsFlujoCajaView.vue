@@ -410,7 +410,7 @@
   }
 
   .cashflow-view__kpi-icon--income .cashflow-view__kpi-icon-svg {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .cashflow-view__kpi-icon--expense .cashflow-view__kpi-icon-svg {
@@ -453,12 +453,12 @@
   }
 
   .analytics-view__empty-description {
-    @apply max-w-xs text-sm text-neutral-500;
+    @apply max-w-xs text-sm text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
   .analytics-view__empty-cta {
-    @apply text-sm font-medium text-primary-600 underline dark:text-primary-400;
+    @apply text-sm font-medium text-primary-700 underline dark:text-primary-400;
   }
 
   .cashflow-view__chart-fallback {
@@ -481,7 +481,7 @@
   }
 
   .cashflow-view__forecast-banner-icon {
-    @apply shrink-0 text-lg leading-none text-warning-600;
+    @apply shrink-0 text-lg leading-none text-warning-700 dark:text-warning-400;
   }
 
   .cashflow-view__forecast-kpis {
@@ -528,7 +528,7 @@
   }
 
   .cashflow-view__forecast-icon--positive .cashflow-view__forecast-icon-svg {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .cashflow-view__forecast-icon--negative .cashflow-view__forecast-icon-svg {
@@ -559,7 +559,7 @@
   }
 
   .cashflow-view__forecast-detail-income {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .cashflow-view__forecast-detail-expense {
@@ -567,7 +567,7 @@
   }
 
   .cashflow-view__forecast-note {
-    @apply text-[11px] italic text-neutral-400;
+    @apply text-xs italic text-neutral-600 dark:text-neutral-400;
   }
 
   .cashflow-view__pill-summary {
@@ -576,7 +576,7 @@
   }
 
   .cashflow-view__pill-sep {
-    @apply text-neutral-300 dark:text-neutral-600;
+    @apply text-neutral-300 dark:text-neutral-400;
   }
 
   .cashflow-view__pill--positive {

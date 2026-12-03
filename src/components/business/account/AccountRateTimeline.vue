@@ -134,7 +134,7 @@
   }
 
   .rate-timeline__change--up {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .rate-timeline__change--down {

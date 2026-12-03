@@ -61,7 +61,7 @@
   }
 
   .range-slider__label {
-    @apply text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400;
+    @apply text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400;
   }
 
   .range-slider__value {
@@ -77,7 +77,7 @@
   }
 
   .range-slider__ticks {
-    @apply mt-4 flex justify-between px-1 text-[10px] font-medium text-neutral-400 dark:text-neutral-500;
+    @apply mt-4 flex justify-between px-1 text-xs font-medium text-neutral-600 dark:text-neutral-400;
   }
 
   /* Fallback thumb for browsers that don't support accent-color */

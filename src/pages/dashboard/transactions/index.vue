@@ -693,11 +693,11 @@
   }
 
   .transactions-page__endpoint-detail {
-    @apply max-w-36 truncate text-xs text-slate-500 dark:text-neutral-400;
+    @apply max-w-36 truncate text-xs text-slate-600 dark:text-neutral-400;
   }
 
   .transactions-page__flow-icon {
-    @apply text-base text-slate-400 dark:text-neutral-500;
+    @apply text-base text-slate-600 dark:text-neutral-400;
   }
 
   .transactions-page__footer {
@@ -733,7 +733,7 @@
   }
 
   .transaction-detail__flow-icon {
-    @apply text-xl text-slate-400 dark:text-neutral-500;
+    @apply text-xl text-slate-600 dark:text-neutral-400;
   }
 
   .transaction-detail__grid {

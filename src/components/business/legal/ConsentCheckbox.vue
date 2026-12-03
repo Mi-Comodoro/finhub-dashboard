@@ -54,7 +54,7 @@
   }
 
   .consent-checkbox__input {
-    @apply mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-neutral-300 text-primary-600;
+    @apply mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-neutral-300 text-primary-700 dark:text-primary-400;
     @apply focus:ring-2 focus:ring-primary-500;
   }
 
@@ -64,7 +64,7 @@
   }
 
   .consent-checkbox__link {
-    @apply font-semibold text-primary-600 underline underline-offset-2;
+    @apply font-semibold text-primary-700 underline underline-offset-2 dark:text-primary-400;
     @apply hover:text-primary-700;
     @apply dark:text-primary-400;
   }

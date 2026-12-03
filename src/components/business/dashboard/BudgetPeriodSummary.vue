@@ -194,7 +194,7 @@
   }
 
   .budget-summary__metric-value--good {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .budget-summary__metric-value--warn {

@@ -377,15 +377,15 @@
   }
 
   .dashboard-sidebar__score--optimal {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .dashboard-sidebar__score--healthy {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .dashboard-sidebar__score--regular {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .dashboard-sidebar__score--critical {
@@ -512,7 +512,7 @@
   }
 
   .dashboard-sidebar__bill-days--soon {
-    @apply text-warning-600;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .dashboard-sidebar__bill-days--ok {
@@ -521,7 +521,7 @@
 
   /* Link */
   .dashboard-sidebar__link {
-    @apply flex items-center gap-1 text-xs font-medium text-primary-600 transition-colors hover:text-primary-800;
+    @apply flex items-center gap-1 text-xs font-medium text-primary-700 transition-colors hover:text-primary-800 dark:text-primary-400;
     @apply dark:text-primary-400 dark:hover:text-primary-300;
   }
 
@@ -544,11 +544,11 @@
   }
 
   .dashboard-sidebar__savings-real--success {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .dashboard-sidebar__savings-real--warning {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .dashboard-sidebar__savings-real--danger {

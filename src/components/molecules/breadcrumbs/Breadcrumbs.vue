@@ -92,7 +92,7 @@
   }
 
   .breadcrumbs__separator {
-    @apply mx-1 text-slate-400 dark:text-slate-500;
+    @apply mx-1 text-slate-600 dark:text-slate-400;
   }
 
   .breadcrumbs__icon {

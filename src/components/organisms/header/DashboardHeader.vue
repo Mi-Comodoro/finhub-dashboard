@@ -79,7 +79,7 @@
   }
 
   .dashboard-header__back {
-    @apply cursor-pointer text-neutral-500 transition-colors hover:text-primary-500;
+    @apply cursor-pointer text-neutral-600 transition-colors hover:text-primary-500 dark:text-neutral-400;
   }
 
   .dashboard-header__breadcrumbs {

@@ -155,7 +155,7 @@
   }
 
   .config-page__th {
-    @apply border-b border-neutral-200 bg-neutral-50 px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:border-neutral-700 dark:bg-neutral-700 dark:text-neutral-400;
+    @apply border-b border-neutral-200 bg-neutral-50 px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:border-neutral-700 dark:bg-neutral-700 dark:text-neutral-400;
   }
 
   .config-page__th--action {
@@ -211,11 +211,11 @@
   }
 
   .config-page__btn--edit {
-    @apply text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200;
+    @apply text-neutral-600 hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-200;
   }
 
   .config-page__btn--save {
-    @apply text-success-600 hover:bg-success-50 dark:hover:bg-success-900;
+    @apply text-success-700 hover:bg-success-50 dark:text-success-400 dark:hover:bg-success-900;
   }
 
   .config-page__btn--cancel {

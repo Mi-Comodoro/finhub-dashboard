@@ -968,17 +968,17 @@
   }
 
   .settings-panel__nav-soon {
-    @apply ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-medium;
-    @apply bg-neutral-200 text-neutral-500;
+    @apply ml-auto rounded-full px-1.5 py-0.5 text-xs font-medium;
+    @apply bg-neutral-200 text-neutral-600 dark:text-neutral-400;
     @apply dark:bg-neutral-700 dark:text-neutral-400;
   }
 
   .settings-panel__nav-icon {
-    @apply shrink-0 text-xl text-neutral-400 transition-colors;
+    @apply shrink-0 text-xl text-neutral-600 transition-colors dark:text-neutral-400;
   }
 
   .settings-panel__nav-icon--active {
-    @apply text-primary-600;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   /* Right content */
@@ -1000,15 +1000,15 @@
   }
 
   .settings-section__icon {
-    @apply shrink-0 text-xl text-neutral-400;
+    @apply shrink-0 text-xl text-neutral-600 dark:text-neutral-400;
   }
 
   .settings-section__icon--primary {
-    @apply text-primary-600;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .settings-section__icon--warning {
-    @apply text-warning-600;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .settings-section__body {
@@ -1086,7 +1086,7 @@
   }
 
   .settings-card__phone-status-icon--unverified {
-    @apply text-neutral-400;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   .settings-card__toggle-row {
@@ -1177,7 +1177,7 @@
   }
 
   .plan-partner__icon {
-    @apply text-2xl text-success-600;
+    @apply text-2xl text-success-700 dark:text-success-400;
   }
 
   /* Plan comparison cards */
@@ -1244,7 +1244,7 @@
   }
 
   .settings-card__input--handle {
-    @apply flex-1 bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-400;
+    @apply flex-1 bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-500;
     @apply dark:text-neutral-100;
     border: none;
     padding: 0;
@@ -1255,7 +1255,7 @@
   }
 
   .settings-card__handle-icon--checking {
-    @apply animate-spin text-neutral-400;
+    @apply animate-spin text-neutral-600 dark:text-neutral-400;
   }
 
   .settings-card__handle-icon--ok {

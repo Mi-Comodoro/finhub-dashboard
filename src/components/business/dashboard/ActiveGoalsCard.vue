@@ -110,11 +110,11 @@
   }
 
   .goals-card__goal-pct--mid {
-    @apply text-warning-600;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .goals-card__goal-pct--done {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .goals-card__goal-name {

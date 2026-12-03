@@ -66,7 +66,7 @@
   }
 
   .budget-category-row__percentage {
-    @apply text-slate-400;
+    @apply text-slate-600 dark:text-slate-400;
   }
 
   .budget-category-row__amount {

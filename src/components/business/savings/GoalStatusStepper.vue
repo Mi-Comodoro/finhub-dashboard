@@ -136,7 +136,7 @@
   }
 
   .goal-stepper__step--active .goal-stepper__icon-wrapper {
-    @apply border-warning-500 bg-warning-50 text-warning-600;
+    @apply border-warning-500 bg-warning-50 text-warning-700 dark:text-warning-400;
     @apply dark:bg-warning-900/20 dark:text-warning-400;
   }
 
@@ -174,7 +174,7 @@
   }
 
   .goal-stepper__step--done .goal-stepper__label {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .goal-stepper__step--active .goal-stepper__label {

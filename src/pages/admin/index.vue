@@ -400,7 +400,7 @@
   }
 
   .admin-page__metric-icon {
-    @apply text-base text-primary-600;
+    @apply text-base text-primary-700 dark:text-primary-400;
     font-size: 18px;
   }
 
@@ -413,7 +413,7 @@
   }
 
   .admin-page__metric-delta--up {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .admin-page__metric-delta--down {
@@ -421,7 +421,7 @@
   }
 
   .admin-page__metric-delta--neutral {
-    @apply text-neutral-400;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   /* Growth Chart */
@@ -442,7 +442,7 @@
   }
 
   .admin-page__period-btn {
-    @apply rounded-md px-3 py-1 text-xs font-medium text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white;
+    @apply rounded-md px-3 py-1 text-xs font-medium text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white;
   }
 
   .admin-page__period-btn--active {
@@ -497,7 +497,7 @@
   }
 
   .admin-page__th {
-    @apply border-b border-neutral-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:border-neutral-700 dark:text-neutral-400;
+    @apply border-b border-neutral-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:border-neutral-700 dark:text-neutral-400;
   }
 
   .admin-page__tr {

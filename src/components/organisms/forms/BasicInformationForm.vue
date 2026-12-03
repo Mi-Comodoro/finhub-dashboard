@@ -340,7 +340,7 @@
 
   .handle-input__at {
     @apply flex items-center border-r border-neutral-300 bg-neutral-50 px-3;
-    @apply select-none font-mono text-sm font-bold text-primary-600;
+    @apply select-none font-mono text-sm font-bold text-primary-700 dark:text-primary-400;
     @apply dark:border-neutral-600 dark:bg-neutral-700 dark:text-primary-400;
   }
 
@@ -359,12 +359,12 @@
   }
 
   .handle-info__icon {
-    @apply mt-px flex-shrink-0 text-sm text-neutral-400;
+    @apply mt-px flex-shrink-0 text-sm text-neutral-600 dark:text-neutral-400;
     font-size: 14px;
   }
 
   .handle-info__text {
-    @apply text-xs leading-relaxed text-neutral-500;
+    @apply text-xs leading-relaxed text-neutral-600 dark:text-neutral-400;
   }
 
   .basic-information-form__phone-row {
@@ -393,6 +393,6 @@
   }
 
   .phone-status__icon--ok {
-    @apply text-base text-success-600;
+    @apply text-base text-success-700 dark:text-success-400;
   }
 </style>

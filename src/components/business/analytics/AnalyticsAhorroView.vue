@@ -240,11 +240,11 @@
   }
 
   .ahorro-view__kpi-icon--warning .ahorro-view__kpi-icon-svg {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .ahorro-view__kpi-icon--success .ahorro-view__kpi-icon-svg {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .ahorro-view__kpi-content {
@@ -312,12 +312,12 @@
   }
 
   .analytics-view__empty-description {
-    @apply max-w-xs text-sm text-neutral-500;
+    @apply max-w-xs text-sm text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
   .analytics-view__empty-cta {
-    @apply text-sm font-medium text-primary-600 underline dark:text-primary-400;
+    @apply text-sm font-medium text-primary-700 underline dark:text-primary-400;
   }
 
   .ahorro-insight {
@@ -326,6 +326,6 @@
   }
 
   .ahorro-insight__icon {
-    @apply shrink-0 text-base leading-none text-warning-600;
+    @apply shrink-0 text-base leading-none text-warning-700 dark:text-warning-400;
   }
 </style>

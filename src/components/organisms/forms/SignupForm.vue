@@ -361,7 +361,7 @@
   }
 
   .signup-form__login-link {
-    @apply font-semibold text-teal-600 transition-colors duration-200;
+    @apply font-semibold text-primary-700 transition-colors duration-200 dark:text-primary-400;
     @apply hover:text-teal-700;
     @apply dark:text-teal-400 dark:hover:text-teal-300;
   }

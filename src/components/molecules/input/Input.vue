@@ -187,8 +187,8 @@
 
 <style lang="postcss" scoped>
   .input {
-    @apply w-full rounded-md border bg-white text-neutral-900 transition-all duration-200 placeholder:text-neutral-400 focus:outline-none;
-    @apply dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-500;
+    @apply w-full rounded-md border bg-white text-neutral-900 transition-all duration-200 placeholder:text-neutral-500 focus:outline-none;
+    @apply dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-400;
   }
 
   /* tamaños */
@@ -230,11 +230,11 @@
   /* estados */
   .input--disabled {
     @apply cursor-not-allowed bg-neutral-100 text-neutral-400;
-    @apply dark:bg-neutral-800 dark:text-neutral-500;
+    @apply dark:bg-neutral-800 dark:text-neutral-400;
   }
 
   .input--readonly {
-    @apply cursor-default text-slate-500;
+    @apply cursor-default text-slate-600 dark:text-slate-400;
   }
 
   /* error */
@@ -255,7 +255,7 @@
   }
 
   .input-hint {
-    @apply mt-1 text-xs text-neutral-400;
+    @apply mt-1 text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .input-field {
@@ -263,7 +263,7 @@
   }
 
   .input-prefix {
-    @apply absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500;
+    @apply absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 

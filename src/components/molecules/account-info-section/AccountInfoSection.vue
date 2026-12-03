@@ -125,7 +125,7 @@
   }
 
   .account-info-section__field-label {
-    @apply text-sm font-bold text-neutral-500;
+    @apply text-sm font-bold text-neutral-600 dark:text-neutral-400;
   }
 
   .account-info-section__field-value {
