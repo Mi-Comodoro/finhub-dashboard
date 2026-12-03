@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import { useFriendshipsApi } from '@/composables/api/useFriendshipsApi'
   import { useGroupsApplication } from '@/composables/application/useGroupsApplication'
   import { useNotificationsApplication } from '@/composables/application/useNotificationsApplication'
@@ -226,13 +227,11 @@
     </div>
 
     <!-- Empty -->
-    <div v-else-if="!items.length" class="notifications-page__empty">
-      <span class="material-symbols-outlined notifications-page__empty-icon">
-        notifications_none
-      </span>
-      <Heading level="h3" size="lg" weight="semibold">Sin notificaciones</Heading>
-      <Text size="sm" color="muted">Aquí aparecerán tus alertas, anuncios y solicitudes</Text>
-    </div>
+    <EmptyState
+      v-else-if="!items.length"
+      title="Sin notificaciones"
+      description="Aquí aparecerán tus alertas, anuncios y solicitudes."
+    />
 
     <!-- List -->
     <div v-else class="notifications-page__list">
@@ -500,14 +499,6 @@
 
   .notifications-page__skeleton {
     @apply h-14 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-neutral-800;
-  }
-
-  .notifications-page__empty {
-    @apply flex flex-col items-center gap-3 py-20 text-center;
-  }
-
-  .notifications-page__empty-icon {
-    @apply text-6xl text-neutral-300 dark:text-neutral-400;
   }
 
   /* Compact item */

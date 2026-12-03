@@ -4,6 +4,7 @@
   import Badge from '@/components/atoms/badge/Badge.vue'
   import Button from '@/components/atoms/button/Button.vue'
   import type { ButtonSize, ButtonVariant } from '@/components/atoms/button/types/button.types'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Icon from '@/components/atoms/icons/Icon.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
@@ -64,9 +65,11 @@
   const { setDefaultBudget } = useBudgetActions()
 
   const budgetId = route.params['id'] as string
+  const isLoadingDetail = ref(true)
 
   onMounted(async () => {
     const { success, error } = await loadBudgetDetail(budgetId)
+    isLoadingDetail.value = false
     if (!success && error) handleError(error)
 
     if (budgetId) {
@@ -568,20 +571,21 @@
       </div>
     </ModalWizard>
   </div>
-  <div v-else class="budget-detail__empty">
-    <Icon name="search_off" class="budget-detail__empty-icon" size="2xl" />
-    <Heading level="h3" color="muted">Presupuesto no encontrado</Heading>
-    <Text size="sm" color="muted">No se encontró un presupuesto con el ID indicado.</Text>
-    <Button
-      variant="ghost"
-      size="sm"
-      icon="arrow_back"
-      class="budget-detail__empty-button"
-      @click="router.push('/dashboard/budget')"
-    >
+  <div v-else-if="isLoadingDetail" class="budget-detail__loading">
+    <div class="budget-detail__skeleton budget-detail__skeleton--header" />
+    <div class="budget-detail__skeleton budget-detail__skeleton--body" />
+    <div class="budget-detail__skeleton budget-detail__skeleton--body" />
+  </div>
+  <EmptyState
+    v-else
+    illustration="no-budget"
+    title="Presupuesto no encontrado"
+    description="No se encontró un presupuesto con el ID indicado."
+  >
+    <Button variant="ghost" size="sm" icon="arrow_back" @click="router.push('/dashboard/budget')">
       Volver a Presupuestos
     </Button>
-  </div>
+  </EmptyState>
 </template>
 
 <style lang="postcss" scoped>
@@ -659,16 +663,20 @@
     @apply p-3;
   }
 
-  .budget-detail__empty {
-    @apply flex flex-col items-center gap-4 py-20 text-center;
+  .budget-detail__loading {
+    @apply space-y-4;
   }
 
-  .budget-detail__empty-icon {
-    @apply text-slate-600 dark:text-neutral-400;
+  .budget-detail__skeleton {
+    @apply animate-pulse rounded-xl bg-slate-100 dark:bg-slate-700;
   }
 
-  .budget-detail__empty-button {
-    @apply mt-2;
+  .budget-detail__skeleton--header {
+    @apply h-24;
+  }
+
+  .budget-detail__skeleton--body {
+    @apply h-64;
   }
 
   .coming-soon-card {

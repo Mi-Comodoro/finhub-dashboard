@@ -13,6 +13,7 @@
   import { computed } from 'vue'
   import VChart from 'vue-echarts'
 
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { tooltipFormatter } from '@/utils/chart-tooltip'
@@ -113,7 +114,11 @@
       </ClientOnly>
 
       <div v-else class="incomes-trend-chart__empty">
-        <Text size="sm" color="muted">No hay datos historicos de ingresos para mostrar.</Text>
+        <EmptyState
+          size="sm"
+          title="Sin ingresos históricos"
+          description="Registra ingresos en tus presupuestos para ver su tendencia."
+        />
       </div>
     </div>
   </div>

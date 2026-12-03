@@ -2,6 +2,7 @@
   import { useDebounceFn } from '@vueuse/core'
 
   import Badge from '@/components/atoms/badge/Badge.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import GroupForm from '@/components/business/groups/forms/GroupForm.vue'
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import { useFriendshipsApplication } from '@/composables/application/useFriendshipsApplication'
@@ -212,11 +213,15 @@
         <div v-for="n in 3" :key="n" class="groups-page__skeleton" />
       </div>
 
-      <div v-else-if="groups.length === 0" class="groups-page__empty">
-        <span class="material-symbols-outlined groups-page__empty-icon">group</span>
-        <Heading level="h3" size="lg" weight="semibold">Sin grupos</Heading>
-        <Text size="sm" color="muted">Crea tu primer grupo para colaborar con otros.</Text>
-      </div>
+      <EmptyState
+        v-else-if="groups.length === 0"
+        title="Sin grupos"
+        description="Crea tu primer grupo para colaborar con otros."
+      >
+        <Button variant="primary" size="sm" icon="add" @click="showCreateModal = true">
+          Crear mi primer grupo
+        </Button>
+      </EmptyState>
 
       <div v-else class="groups-page__grid">
         <button
@@ -291,11 +296,12 @@
 
       <!-- Mis amigos -->
       <div v-else-if="activeFriendTab === 'friends'" class="groups-page__friend-list">
-        <div v-if="friends.length === 0" class="groups-page__empty">
-          <span class="material-symbols-outlined groups-page__empty-icon">group</span>
-          <Heading level="h3" size="lg" weight="semibold">Sin amigos aún</Heading>
-          <Text size="sm" color="muted">Agrega amigos usando su handle para empezar.</Text>
-        </div>
+        <EmptyState
+          v-if="friends.length === 0"
+          size="sm"
+          title="Aún no tienes amigos"
+          description="Agrega amigos usando su handle para empezar."
+        />
         <div v-for="friend in friends" :key="friend.friendshipId" class="groups-page__friend-item">
           <div class="groups-page__friend-avatar">
             <span class="groups-page__friend-avatar-letter">
@@ -316,11 +322,12 @@
 
       <!-- Solicitudes recibidas -->
       <div v-else-if="activeFriendTab === 'received'" class="groups-page__friend-list">
-        <div v-if="receivedRequests.length === 0" class="groups-page__empty">
-          <span class="material-symbols-outlined groups-page__empty-icon">inbox</span>
-          <Heading level="h3" size="lg" weight="semibold">Sin solicitudes</Heading>
-          <Text size="sm" color="muted">No tienes solicitudes de amistad pendientes.</Text>
-        </div>
+        <EmptyState
+          v-if="receivedRequests.length === 0"
+          size="sm"
+          title="Sin solicitudes"
+          description="No tienes solicitudes de amistad pendientes."
+        />
         <div
           v-for="request in receivedRequests"
           :key="request.friendshipId"
@@ -353,11 +360,12 @@
 
       <!-- Solicitudes enviadas -->
       <div v-else class="groups-page__friend-list">
-        <div v-if="sentRequests.length === 0" class="groups-page__empty">
-          <span class="material-symbols-outlined groups-page__empty-icon">send</span>
-          <Heading level="h3" size="lg" weight="semibold">Sin solicitudes enviadas</Heading>
-          <Text size="sm" color="muted">No has enviado solicitudes pendientes.</Text>
-        </div>
+        <EmptyState
+          v-if="sentRequests.length === 0"
+          size="sm"
+          title="Sin solicitudes enviadas"
+          description="No has enviado solicitudes pendientes."
+        />
         <div
           v-for="request in sentRequests"
           :key="request.friendshipId"
@@ -505,14 +513,6 @@
 
   .groups-page__skeleton {
     @apply h-28 w-full animate-pulse rounded-xl bg-slate-100;
-  }
-
-  .groups-page__empty {
-    @apply flex flex-col items-center gap-3 py-12 text-center;
-  }
-
-  .groups-page__empty-icon {
-    @apply text-5xl text-neutral-300;
   }
 
   .groups-page__grid {

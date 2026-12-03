@@ -13,6 +13,7 @@
   import { computed } from 'vue'
   import VChart from 'vue-echarts'
 
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { tooltipFormatter } from '@/utils/chart-tooltip'
@@ -121,7 +122,11 @@
       </ClientOnly>
 
       <div v-else class="balance-history-chart__empty">
-        <Text size="sm" color="muted">No hay balance historico para mostrar.</Text>
+        <EmptyState
+          size="sm"
+          title="Sin balance histórico"
+          description="Cuando tengas movimientos verás aquí cómo evoluciona tu balance."
+        />
       </div>
     </div>
   </div>

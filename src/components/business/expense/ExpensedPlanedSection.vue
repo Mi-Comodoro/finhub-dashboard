@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { useDebounceFn } from '@vueuse/core'
 
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import type { Column, RowData } from '@/components/organisms/datatable/types'
   import { useExpenseApplication } from '@/composables/application/useExpenseApplication'
   import { useExpenseSectionApplication } from '@/composables/application/useExpenseSectionApplication'
@@ -274,7 +275,14 @@
             </div>
           </template>
 
-          <template #empty>No hay gastos aún 🚀</template>
+          <template #empty>
+            <EmptyState
+              size="sm"
+              illustration="no-budget"
+              title="Aún no hay gastos planificados"
+              description="Agrega tu primer gasto para empezar a planificar este presupuesto."
+            />
+          </template>
         </DataTable>
       </div>
     </template>
