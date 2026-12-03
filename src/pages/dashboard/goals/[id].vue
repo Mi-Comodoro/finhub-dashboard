@@ -909,7 +909,7 @@
 
   .goal-detail__horizon-btn--active {
     @apply bg-primary-900 text-white hover:bg-primary-900 focus:ring-primary-500;
-    @apply dark:bg-primary-600 dark:hover:bg-primary-600;
+    @apply dark:bg-primary-700 dark:text-white dark:hover:bg-primary-700;
   }
 
   /* Skeleton */

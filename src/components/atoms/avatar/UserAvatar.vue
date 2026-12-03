@@ -64,7 +64,7 @@
   }
 
   .user-avatar--initials {
-    @apply bg-primary-500 font-medium text-white;
+    @apply bg-primary-700 font-medium text-white;
   }
 
   .user-avatar__image {

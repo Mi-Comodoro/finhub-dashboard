@@ -921,7 +921,7 @@
   }
 
   .goals-page__filter-chip--active {
-    @apply border-primary-500 bg-primary-500 text-white hover:bg-primary-600;
+    @apply border-primary-700 bg-primary-700 text-white hover:bg-primary-800;
   }
 
   /* Toggle vista */

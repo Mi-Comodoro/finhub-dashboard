@@ -101,7 +101,7 @@
 
 <style lang="postcss" scoped>
   .account-info-section__header {
-    @apply flex items-center justify-between border-b border-neutral-100 p-6;
+    @apply flex items-center justify-between border-b border-neutral-100 p-6 dark:border-neutral-700;
   }
 
   .account-info-section__header-main {
@@ -109,7 +109,7 @@
   }
 
   .account-info-section__title {
-    @apply text-neutral-900;
+    @apply text-neutral-900 dark:text-neutral-100;
   }
 
   .account-info-section__content {
@@ -145,7 +145,7 @@
   }
 
   .account-info-section__expiration {
-    @apply flex items-center gap-1 font-bold text-neutral-900;
+    @apply flex items-center gap-1 font-bold text-neutral-900 dark:text-neutral-100;
   }
 
   .account-info-section__status {
@@ -161,6 +161,6 @@
   }
 
   .account-info-section__progress-text {
-    @apply text-sm text-neutral-900;
+    @apply text-sm text-neutral-900 dark:text-neutral-100;
   }
 </style>

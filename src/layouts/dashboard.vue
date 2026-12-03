@@ -1,6 +1,7 @@
 <!-- layouts/dashboard.vue -->
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, provide } from 'vue'
+  import { THEME_KEY } from 'vue-echarts'
 
   import PolicyUpdateModal from '@/components/business/legal/PolicyUpdateModal.vue'
   import DeletionBanner from '@/components/business/privacy/DeletionBanner.vue'
@@ -9,9 +10,17 @@
   import { useNotificationsApplication } from '@/composables/application/useNotificationsApplication'
   import { useNotificationsSocket } from '@/composables/useNotificationsSocket'
   import { useSidebar } from '@/composables/useSidebar'
+  import { useTheme } from '@/composables/useTheme'
   import { useTimezone } from '@/composables/useTimezone'
+  import { CHART_DARK_THEME, CHART_LIGHT_THEME } from '@/utils/chart-theme'
 
   const sidebar = useSidebar()
+  // Todas las gráficas (ECharts) siguen el modo claro u oscuro de la app
+  const { isDark } = useTheme()
+  provide(
+    THEME_KEY,
+    computed(() => (isDark.value ? CHART_DARK_THEME : CHART_LIGHT_THEME))
+  )
   // Sincroniza la zona horaria del usuario con DateUtils
   useTimezone()
 
