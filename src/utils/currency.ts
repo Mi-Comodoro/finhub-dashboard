@@ -110,20 +110,35 @@ export function formatNumber(
 }
 
 /**
- * Format an amount in compact notation for tight spaces (chart axes, badges).
- *   COP 5_000_000 → "$5.00M COP"
- *   COP   750_000 → "$750.00K COP"
- *   USD     1_500 → "$1.50K USD"
+ * Compact numbers follow Spanish conventions whatever the currency: the interface is in Spanish, so the
+ * decimal separator is a comma and units are "k" (miles) and "M" (millones). Intl gives the right unit
+ * for each magnitude; note that in Spanish "B" is a billón (10^12), not a thousand million.
+ */
+const COMPACT_LOCALE = 'es-CO'
+const compactFormatter = new Intl.NumberFormat(COMPACT_LOCALE, {
+  notation: 'compact',
+  compactDisplay: 'short',
+  maximumFractionDigits: 2
+})
+
+/**
+ * Format an amount in compact notation for tight spaces (chart axes, badges). Trailing zeros are dropped,
+ * unlike formatCurrency, which always shows 2 decimals.
+ *   COP 5_000_000 → "$5 M COP"
+ *   COP 4_500_000 → "$4,5 M COP"
+ *   COP   750_000 → "$750 k COP"
+ *   COP     1_500 → "$1,5 k COP"
+ *   COP     1_000 → "$1 k COP"
  */
 export function formatCompactCurrency(amount: number, currency: Currency): string {
   const resolved: Currency = currency && CURRENCY_CONFIG[currency] ? currency : 'COP'
   const { symbol } = CURRENCY_CONFIG[resolved]
   const abs = Math.abs(amount)
+  if (abs < 1_000) return formatCurrency(amount, resolved)
   const sign = amount < 0 ? '-' : ''
-  if (abs >= 1_000_000)
-    return `${sign}${symbol}${round(abs / 1_000_000, 2).toFixed(2)}M ${resolved}`
-  if (abs >= 1_000) return `${sign}${symbol}${round(abs / 1_000, 2).toFixed(2)}K ${resolved}`
-  return formatCurrency(amount, resolved)
+  // Intl writes "1,5 K" below 10 000 and "12,5 k" above: one lowercase form for both
+  const compact = compactFormatter.format(round(abs, 2)).replace(/K$/, 'k')
+  return `${sign}${symbol}${compact} ${resolved}`
 }
 
 /** Human-readable label for a currency code, e.g. "Peso colombiano". */
