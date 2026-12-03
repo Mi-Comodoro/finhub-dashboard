@@ -253,7 +253,7 @@
   }
 
   .goal-sidebar-panel__label {
-    @apply text-neutral-500;
+    @apply text-neutral-600;
     @apply dark:text-neutral-400;
   }
 
@@ -268,7 +268,7 @@
 
   /* Sin intereses todavía: el valor no se resalta */
   .goal-sidebar-panel__interest--zero {
-    @apply text-neutral-500 dark:text-neutral-400;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   .goal-sidebar-panel__row--highlight {
@@ -293,7 +293,7 @@
   }
 
   .goal-sidebar-panel__history-date {
-    @apply text-[10px] text-neutral-400 dark:text-neutral-500;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .goal-sidebar-panel__history-text {

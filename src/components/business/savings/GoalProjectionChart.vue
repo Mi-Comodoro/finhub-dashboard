@@ -133,7 +133,7 @@
           if (params.length === 2) {
             const diff = (params[1]?.value ?? 0) - (params[0]?.value ?? 0)
             if (diff > 0) {
-              html += `<div style="margin-top:4px;color:#14b8a6;font-size:11px">
+              html += `<div style="margin-top:4px;color:#0f766e;font-size:12px">
               +${formatCurrency(diff, props.currency)} por interés
             </div>`
             }

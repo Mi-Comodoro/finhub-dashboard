@@ -111,7 +111,7 @@
       case 'wants':
         return '!bg-secondary-100 !text-secondary-600'
       case 'savings':
-        return '!bg-green-100 !text-green-600'
+        return '!bg-green-100 !text-green-700'
       default:
         return ''
     }
