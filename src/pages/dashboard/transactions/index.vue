@@ -364,7 +364,11 @@
         title="No hay presupuesto activo"
         description="Crea un presupuesto para este mes para comenzar a registrar tus movimientos"
         illustration="no-transactions"
-      />
+      >
+        <Button variant="primary" size="sm" @click="navigateTo('/dashboard/budget')">
+          Ir a Presupuestos
+        </Button>
+      </EmptyState>
     </div>
 
     <template v-else>

@@ -128,7 +128,9 @@
         title="Sin facturas"
         description="Agrega tus facturas recurrentes para mantener un control de tus compromisos fijos."
         illustration="no-transactions"
-      />
+      >
+        <Button variant="primary" size="sm" icon="add" @click="openCreate">Nueva Factura</Button>
+      </EmptyState>
     </div>
 
     <!-- BILL LIST -->
