@@ -926,17 +926,18 @@
     @apply flex shrink-0 flex-wrap items-center gap-2;
   }
 
+  /* En pantallas angostas el selector de vista pasa a la línea de abajo en vez de salirse */
   .goals-page__header-controls {
-    @apply flex items-center justify-between gap-2;
+    @apply flex flex-wrap items-center justify-between gap-2;
   }
 
   /* Filtros */
   .goals-page__filters {
-    @apply flex gap-2;
+    @apply flex min-w-0 flex-wrap gap-2;
   }
 
   .goals-page__filter-chip {
-    @apply rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-all hover:border-primary-500 hover:bg-primary-50;
+    @apply rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-all hover:border-primary-500 hover:bg-primary-50 max-md:min-h-11;
     @apply dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:border-primary-500 dark:hover:bg-primary-900/20;
   }
 
@@ -946,7 +947,7 @@
 
   /* Toggle vista */
   .goals-page__view-toggle {
-    @apply flex gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-1;
+    @apply ml-auto flex shrink-0 gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-1;
     @apply dark:border-neutral-700 dark:bg-neutral-800;
   }
 
