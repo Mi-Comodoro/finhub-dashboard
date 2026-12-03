@@ -4,11 +4,17 @@
   import EmptyStateIllustration from '@/components/atoms/empty-state-illustration/EmptyStateIllustration.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
+  import RecoveryPlanCard from '@/components/business/analytics/RecoveryPlanCard.vue'
   import { useAnalyticsApplication } from '@/composables/application/useAnalyticsApplication'
+  import { useAnalyticsCashFlowApplication } from '@/composables/application/useAnalyticsCashFlowApplication'
+  import { useRecoveryPlanApplication } from '@/composables/application/useRecoveryPlanApplication'
   import { useTheme } from '@/composables/useTheme'
 
   const { healthScore, healthScorePending, healthScoreError, refreshHealthScore } =
     useAnalyticsApplication()
+
+  const { recoveryPlan } = useRecoveryPlanApplication()
+  const { currency } = useAnalyticsCashFlowApplication()
 
   const { isDark } = useTheme()
   const svgScoreColor = computed(() => (isDark.value ? '#F1F5F9' : '#0F172A'))
@@ -275,6 +281,9 @@
         <span class="material-symbols-outlined salud-insight__icon">tips_and_updates</span>
         <Text size="sm" color="muted">{{ insightText }}</Text>
       </div>
+
+      <!-- Plan de recuperación: solo con carga de deuda alta o crítica -->
+      <RecoveryPlanCard v-if="recoveryPlan?.eligible" :plan="recoveryPlan" :currency="currency" />
     </div>
   </div>
 </template>

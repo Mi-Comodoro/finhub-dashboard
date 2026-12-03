@@ -26,6 +26,8 @@ export interface FinancialHealthScoreResponse {
     ratio: number
     label: string
     badge: string
+    /** Nivel de la carga; none sin deudas y unknown si faltan las cuotas */
+    level: 'none' | 'unknown' | 'low' | 'manageable' | 'moderate' | 'high' | 'critical'
     totalDebt: number
     annualIncomeEstimate: number
     /** Cuotas mensuales de las deudas registradas */
@@ -65,6 +67,30 @@ export interface CashFlowForecastResponse {
   }
 }
 
+export interface RecoveryPlanResponse {
+  level: FinancialHealthScoreResponse['debtRatio']['level']
+  /** Alto riesgo o crítico: se muestra el plan */
+  eligible: boolean
+  /** Solo crítico: habilitará pausar el ahorro y usar el fondo de emergencia */
+  actionsEnabled: boolean
+  budgetId: string | null
+  monthlyIncome: number
+  debtPayments: number
+  essentialExpenses: number
+  /** Gastos esenciales más cuotas de deuda */
+  survivalMinimum: number
+  /** Ingreso menos el mínimo; negativo es lo que falta */
+  incomeAfterMinimum: number
+  nonEssentialExpenses: number
+  cuttableExpenses: { id: string; name: string; amount: number; dueDate: string | null }[]
+  emergencyFund: {
+    balance: number
+    coverageMonths: number | null
+    shortfallMonths: number | null
+    goals: { id: string; name: string; balance: number }[]
+  }
+}
+
 export function useAnalyticsApi() {
   // En SSR reenvia la cookie de sesion del request entrante (sin esto el BFF responde 401 al recargar)
   const requestFetch = import.meta.server ? useRequestFetch() : $fetch
@@ -73,6 +99,9 @@ export function useAnalyticsApi() {
     requestFetch<{ success: boolean; result: FinancialHealthScoreResponse }>(
       '/api/analytics/financial-health-score'
     )
+
+  const getRecoveryPlan = () =>
+    requestFetch<{ success: boolean; result: RecoveryPlanResponse }>('/api/analytics/recovery-plan')
 
   const getSavingsTrend = (year: number) =>
     requestFetch<{ success: boolean; result: SavingsTrendItem[] }>(
@@ -94,6 +123,7 @@ export function useAnalyticsApi() {
 
   return {
     getFinancialHealthScore,
+    getRecoveryPlan,
     getSavingsTrend,
     getCashFlowForecast,
     getNetPosition,
