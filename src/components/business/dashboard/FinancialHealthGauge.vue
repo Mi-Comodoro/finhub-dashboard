@@ -105,9 +105,9 @@
         >
           <defs>
             <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#EF4444" />
-              <stop offset="50%" stop-color="#F59E0B" />
-              <stop offset="100%" stop-color="#14B8A6" />
+              <stop offset="0%" stop-color="#dc2626" />
+              <stop offset="50%" stop-color="#d97706" />
+              <stop offset="100%" stop-color="#0d9488" />
             </linearGradient>
           </defs>
 
@@ -115,7 +115,7 @@
           <path
             :d="`M ${CX - R},${CY} A ${R},${R} 0 0,1 ${CX + R},${CY}`"
             fill="none"
-            stroke="#E2E8F0"
+            class="gauge__track"
             :stroke-width="STROKE_WIDTH"
             stroke-linecap="round"
           />
@@ -136,11 +136,11 @@
             :y1="CY"
             :x2="needleX"
             :y2="needleY"
-            stroke="#1E293B"
+            class="gauge__needle"
             stroke-width="3.5"
             stroke-linecap="round"
           />
-          <circle :cx="CX" :cy="CY" r="5" fill="#1E293B" />
+          <circle :cx="CX" :cy="CY" r="5" class="gauge__needle-hub" />
 
           <!-- Score text más grande -->
           <text
@@ -149,15 +149,21 @@
             text-anchor="middle"
             font-size="28"
             font-weight="800"
-            fill="#0F172A"
+            class="gauge__score"
           >
             {{ clampedScore }}
           </text>
 
           <!-- Bottom labels (reubicados para que no queden fuera) -->
-          <text x="22" y="120" text-anchor="middle" font-size="9" fill="#94A3B8">Crítico</text>
-          <text :x="CX" y="120" text-anchor="middle" font-size="9" fill="#94A3B8">Regular</text>
-          <text x="178" y="120" text-anchor="middle" font-size="9" fill="#94A3B8">Óptimo</text>
+          <text x="22" y="120" text-anchor="middle" font-size="10" class="gauge__scale-label">
+            Crítico
+          </text>
+          <text :x="CX" y="120" text-anchor="middle" font-size="10" class="gauge__scale-label">
+            Regular
+          </text>
+          <text x="178" y="120" text-anchor="middle" font-size="10" class="gauge__scale-label">
+            Óptimo
+          </text>
         </svg>
 
         <!-- Level label below SVG -->
@@ -211,6 +217,26 @@
     @apply flex shrink-0 flex-col items-center;
   }
 
+  .gauge__track {
+    stroke: var(--surface-3);
+  }
+
+  .gauge__needle {
+    stroke: var(--text-primary);
+  }
+
+  .gauge__needle-hub {
+    fill: var(--text-primary);
+  }
+
+  .gauge__score {
+    fill: var(--text-primary);
+  }
+
+  .gauge__scale-label {
+    fill: var(--text-tertiary);
+  }
+
   .gauge__svg {
     @apply w-64; /* antes w-44, ahora más grande para apreciar detalles */
   }
@@ -248,7 +274,7 @@
   }
 
   .gauge__pillars-col {
-    @apply text-sm font-semibold text-neutral-400; /* antes text-xs */
+    @apply text-sm font-semibold text-neutral-600 dark:text-neutral-400;
   }
 
   .gauge__pillars-col--label {
@@ -280,11 +306,11 @@
   }
 
   .gauge__pillar-pending {
-    @apply flex-1 text-sm text-neutral-400;
+    @apply flex-1 text-sm text-neutral-600 dark:text-neutral-400;
   }
 
   .gauge__pillar-max {
-    @apply w-8 text-right text-sm text-neutral-400;
+    @apply w-8 text-right text-sm text-neutral-600 dark:text-neutral-400;
   }
 
   .gauge__pillar-track {

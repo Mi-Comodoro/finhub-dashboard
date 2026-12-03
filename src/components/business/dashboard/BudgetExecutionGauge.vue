@@ -5,6 +5,7 @@
   import Card from '@/components/atoms/card/Card.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
+  import { CHART_COLORS } from '@/utils/design-tokens'
 
   interface Props {
     incomeReceived?: number
@@ -38,9 +39,9 @@
   )
 
   const scoreColor = computed(() => {
-    if (periodScore.value >= 70) return '#22c55e'
-    if (periodScore.value >= 40) return '#f59e0b'
-    return '#ef4444'
+    if (periodScore.value >= 70) return CHART_COLORS.health.good
+    if (periodScore.value >= 40) return CHART_COLORS.health.warning
+    return CHART_COLORS.health.danger
   })
 
   const scoreLabel = computed(() => {

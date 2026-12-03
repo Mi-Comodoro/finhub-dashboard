@@ -301,7 +301,7 @@
   }
 
   .bills-card__item-days--ok {
-    @apply text-slate-500;
+    @apply text-slate-600 dark:text-slate-400;
   }
 
   .bills-card__item-actions {
@@ -315,7 +315,7 @@
   }
 
   .bills-card__legend-title {
-    @apply mb-2 text-xs font-semibold text-slate-500;
+    @apply mb-2 text-xs font-semibold text-slate-600 dark:text-slate-400;
   }
 
   .bills-card__legend-body {
@@ -327,7 +327,7 @@
   }
 
   .bills-card__legend-item {
-    @apply flex items-center gap-1.5 text-xs text-slate-500;
+    @apply flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400;
   }
 
   .bills-card__legend-dot {

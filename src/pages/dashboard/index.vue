@@ -235,7 +235,7 @@
           type: 'pie',
           radius: ['45%', '70%'],
           data: [
-            { value: needs, name: 'Gastos Fijos', itemStyle: { color: '#14b8a6' } },
+            { value: needs, name: 'Gastos Fijos', itemStyle: { color: CHART_COLORS.income } },
             {
               value: wants,
               name: 'Gastos Variables',
