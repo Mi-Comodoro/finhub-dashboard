@@ -10,12 +10,14 @@
   import PasswordInput from '@/components/molecules/input/PasswordInput.vue'
   import { useLegalApplication } from '@/composables/application/useLegalApplication'
   import { useAuth } from '@/composables/useAuth'
+  import { resolvePostLoginPath } from '@/utils/post-login-redirect'
 
   import type { LoginFormState } from './types/login-form.types'
 
   const email = ref<LoginFormState['email']>('')
   const password = ref<LoginFormState['password']>('')
 
+  const route = useRoute()
   const { login, loginWithGoogle, error: authError } = useAuth()
   const isLoading = ref(false)
   const error = ref<string | null>(null)
@@ -48,7 +50,7 @@
         return
       }
 
-      await navigateTo('/dashboard')
+      await navigateTo(resolvePostLoginPath(route.query.redirect))
     } finally {
       isLoading.value = false
     }
@@ -71,7 +73,7 @@
         return
       }
 
-      await navigateTo('/dashboard')
+      await navigateTo(resolvePostLoginPath(route.query.redirect))
     } finally {
       isLoading.value = false
     }
@@ -91,7 +93,7 @@
     if (!success) {
       error.value = authError.value || 'Error desconocido durante la autenticacion'
     } else {
-      const destination = '/dashboard'
+      const destination = resolvePostLoginPath(route.query.redirect)
       await navigateTo(destination)
 
       email.value = ''

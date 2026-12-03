@@ -32,8 +32,16 @@ export type OnboardingStep = 'personal-info' | 'finances-config' | 'budget-strat
 
 export type AccountType = 'TRIAL' | 'FREE' | 'PLUS' | 'PRO' | 'PARTNER'
 
+/** Aviso de sesión: por expirar (no se pudo renovar), ya expirada o sin conexión para renovarla */
+export interface SessionAlert {
+  kind: 'expiring' | 'expired' | 'offline'
+  /** Instante (ms) en que caduca el token de acceso actual */
+  expiresAtMs: number
+}
+
 export interface AuthState {
   session: AuthSession | null
+  sessionAlert: SessionAlert | null
   onboarding: OnboardingStatus | null
   accountType: AccountType | null
   isInitialized: boolean
