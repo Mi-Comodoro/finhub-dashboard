@@ -41,9 +41,7 @@
 
   // Form model
   const formModel = ref<FinancesData>({
-    ...props.modelValue,
-    accountName: '',
-    interestRate: 0
+    ...props.modelValue
   })
 
   // Emit model changes
@@ -61,6 +59,8 @@
   // Emit initial default values when component mounts
   // This ensures the wizard knows about the default selections
   onMounted(() => {
+    // Con datos ya guardados (volver atrás o recargar) el formulario debe habilitar «Siguiente»
+    updateFormValidity()
     emit('update:modelValue', {
       ...formModel.value
     })

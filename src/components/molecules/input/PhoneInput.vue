@@ -173,7 +173,7 @@
           <ul v-if="isOpen" class="phone-input__list">
             <li
               v-for="option in countryCodes"
-              :key="option.value"
+              :key="option.flagCode"
               class="phone-input__option"
               :class="{
                 'bg-primary-50 font-medium text-primary-700': option.value === selectedCode

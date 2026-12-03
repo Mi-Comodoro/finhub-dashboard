@@ -56,7 +56,8 @@ export default defineEventHandler(async event => {
         authorization: `Bearer ${token}`
       },
       onResponseError: ({ response }) => {
-        validateError(event, response.status)
+        const raw = (response._data as { message?: string | string[] } | null)?.message
+        validateError(event, response.status, Array.isArray(raw) ? raw.join('. ') : raw)
       }
     }
   )

@@ -4,6 +4,7 @@
  */
 
 import type { CustomBucket } from '~/types/domain'
+import type { Currency } from '~/utils/currency'
 
 export interface WizardProps {
   readonly currentStep: number
@@ -21,8 +22,10 @@ export interface WizardEmits {
 }
 
 export type OnBoardingFinances = {
-  currency: string
+  currency: Currency
   profile: 'employee' | 'freelancer' | 'business_owner'
+  accountName?: string
+  interestRate?: number
 }
 export type OnboardingFormData = {
   personalInfo: {
@@ -30,7 +33,7 @@ export type OnboardingFormData = {
     handle: string
     phone: string
     email: string
-    gender: string
+    gender: 'male' | 'female' | 'prefer_not_to_say'
     timezone?: string
   }
   finances: OnBoardingFinances

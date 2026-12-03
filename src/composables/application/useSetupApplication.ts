@@ -5,6 +5,7 @@ import { useSession } from '@/composables/useSession'
 import { useAuthStore } from '@/stores/auth.store'
 import { useBudgetStore } from '@/stores/budget.store'
 import { useModalStore } from '@/stores/modal.store'
+import { ONBOARDING_DRAFT_KEY } from '~/common/constants'
 import type { OnboardingFormData } from '~/types/ui'
 export const useSetupApplication = () => {
   const authStore = useAuthStore()
@@ -98,9 +99,9 @@ export const useSetupApplication = () => {
   }
   const handleCompleteSetup = async (data: OnboardingFormData) => {
     const success = await completeOnboarding(data)
-    openOnboarding.value = false
 
     if (!success) {
+      // El wizard sigue abierto con lo que la persona ya llenó, para reintentar
       showModal('error', {
         title: 'Error al Completar Onboarding',
         message:
@@ -109,6 +110,13 @@ export const useSetupApplication = () => {
         actionLabel: undefined
       })
       return
+    }
+
+    openOnboarding.value = false
+    try {
+      sessionStorage.removeItem(ONBOARDING_DRAFT_KEY)
+    } catch {
+      // sessionStorage bloqueado: no hay borrador que limpiar
     }
 
     showModal('success', {

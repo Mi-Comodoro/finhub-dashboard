@@ -7,11 +7,10 @@
   import CardInfo from '@/components/molecules/card-info/CardInfo.vue'
   import SidebarPage from '@/components/templates/SidebarPage.vue'
   import type { AccountData, GoalHistory, GoalsData } from '@/types/api'
-  import { formatCurrency } from '@/utils/currency'
+  import { type Currency, formatCurrency } from '@/utils/currency'
   import DateUtils from '@/utils/date'
   import { getEffectiveGoalStatus, hasTargetAmount } from '@/utils/goal-formatters'
   import { GOAL_STATUS_LABELS, type GoalStatus } from '@/utils/goals.utils'
-  import type { Currency } from '~/components/organisms/forms/types'
 
   interface GoalSidebarPanelProps {
     goal?: GoalsData
