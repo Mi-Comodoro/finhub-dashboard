@@ -9,6 +9,7 @@
   import { useFinancesStore } from '@/stores/finances.store'
   import type { AccountReceivable } from '@/types/accounts-receivable.types'
   import { formatCurrency } from '@/utils/currency'
+  import DateUtils from '@/utils/date'
 
   import { collectionFieldsSchema } from './schema/collection.fields.schema'
 
@@ -39,7 +40,7 @@
   const initialData = { collectionDate: new Date(), categoryId: '' }
 
   const toDateString = (val: unknown): string => {
-    if (val instanceof Date) return val.toISOString().split('T')[0] ?? ''
+    if (val instanceof Date) return DateUtils.toDateOnly(val)
     return String(val)
   }
 

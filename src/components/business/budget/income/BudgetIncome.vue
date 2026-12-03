@@ -10,7 +10,11 @@
   })
 
   const { markAsReceived, error, summary, processingIncomeId } = usePlannedIncomeApplication()
-  const { fetchByBudget: fetchTransactions, transactions } = useTransactionApplication()
+  const {
+    fetchByBudget: fetchTransactions,
+    fetchTotals,
+    transactions
+  } = useTransactionApplication()
   const { fetchByBudget: fetchPlannedSavings } = usePlannedSavingApplication()
   const { currency, receivedIncome } = useBudgetInsightsPresenter()
   const { success: successToast } = useFeedback()
@@ -30,7 +34,11 @@
     if (success) {
       successToast('Ingreso recibido', 'El ingreso planificado se actualizó correctamente.')
       // Recargar en paralelo para actualizar contadores y transacciones
-      await Promise.all([fetchTransactions(props.budgetId), fetchPlannedSavings(props.budgetId)])
+      await Promise.all([
+        fetchTransactions(props.budgetId),
+        fetchTotals(props.budgetId),
+        fetchPlannedSavings(props.budgetId)
+      ])
       return
     }
     if (error.value && error.value.status) {

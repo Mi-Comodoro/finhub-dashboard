@@ -39,6 +39,20 @@ class DateUtils {
     if (timeZone) DateUtils.defaultTimeZone = timeZone
   }
 
+  /**
+   * Fecha sin hora (YYYY-MM-DD) tal como la eligió el usuario. Un Date del selector es medianoche local:
+   * toISOString() la convierte a UTC y en husos al este de UTC la corre un día atrás, así que se leen
+   * los componentes locales. Un texto YYYY-MM-DD ya es una fecha pura y se devuelve igual.
+   */
+  static toDateOnly(value: Date | string): string {
+    if (typeof value === 'string') {
+      if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10)
+      value = new Date(value)
+    }
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`
+  }
+
   static isPureDate(date: Date | string | number): boolean {
     if (typeof date === 'string') {
       return /^\d{4}-\d{2}-\d{2}$/.test(date) || /T00:00:00(\.0+)?(Z|\+00:00)$/.test(date)
