@@ -2,6 +2,7 @@ import type {
   AdminMetricsSummary,
   AdminStats,
   AdminUserDetail,
+  AdminUsersExportFilters,
   AdminUsersResult,
   AnnouncementItem,
   AnnouncementSegment,
@@ -78,6 +79,16 @@ export function useAdminApi() {
     return $fetch<{ success: boolean; result: AuditLogResult }>(`/api/admin/audit-logs${qs}`)
   }
 
+  // Descarga el CSV como Blob: así se conserva el BOM que Excel necesita
+  const exportUsersCsv = async (filters: AdminUsersExportFilters = {}) => {
+    const params = new URLSearchParams()
+    if (filters.search) params.set('search', filters.search)
+    if (filters.role) params.set('role', filters.role)
+    if (filters.status) params.set('status', filters.status)
+    const qs = params.toString() ? `?${params.toString()}` : ''
+    return $fetch<Blob>(`/api/admin/export/users${qs}`, { responseType: 'blob' })
+  }
+
   return {
     getStats,
     getMetricsSummary,
@@ -91,6 +102,7 @@ export function useAdminApi() {
     getAnnouncements,
     sendAnnouncement,
     previewAnnouncementCount,
-    getAuditLogs
+    getAuditLogs,
+    exportUsersCsv
   }
 }

@@ -3,11 +3,26 @@ import { storeToRefs } from 'pinia'
 import { useAdminApi } from '~/composables/api/useAdminApi'
 import { useAdminStore } from '~/stores/admin.store'
 import type {
+  AdminUsersExportFilters,
   AnnouncementSegment,
   AnnouncementSendPayload,
   AuditLogFilters,
   GrowthPeriod
 } from '~/types/domain'
+
+const EXPORT_ERROR_FALLBACK = 'No se pudo exportar el archivo. Inténtalo de nuevo en un momento.'
+
+// Con responseType blob el cuerpo del error también llega como Blob: se lee para sacar el motivo
+const getExportErrorReason = async (error: unknown): Promise<string> => {
+  const data = (error as { data?: unknown })?.data
+  try {
+    const body = data instanceof Blob ? JSON.parse(await data.text()) : data
+    const message = (body as { message?: unknown } | null)?.message
+    return typeof message === 'string' && message ? message : EXPORT_ERROR_FALLBACK
+  } catch {
+    return EXPORT_ERROR_FALLBACK
+  }
+}
 
 export const useAdminApplication = () => {
   const adminStore = useAdminStore()
@@ -194,6 +209,21 @@ export const useAdminApplication = () => {
     }
   }
 
+  const exportUsersCsv = async (filters: AdminUsersExportFilters = {}) => {
+    try {
+      const blob = await adminApi.exportUsersCsv(filters)
+      const day = new Date().toISOString().slice(0, 10)
+      return {
+        success: true,
+        message: undefined as string | undefined,
+        fileName: `usuarios-${day}.csv`,
+        blob
+      }
+    } catch (err) {
+      return { success: false, message: await getExportErrorReason(err), fileName: '', blob: null }
+    }
+  }
+
   return {
     stats,
     metricsSummary,
@@ -226,6 +256,7 @@ export const useAdminApplication = () => {
     fetchAnnouncements,
     sendAnnouncement,
     previewAnnouncementCount,
-    fetchAuditLogs
+    fetchAuditLogs,
+    exportUsersCsv
   }
 }

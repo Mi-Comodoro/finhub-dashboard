@@ -63,6 +63,12 @@ export interface AdminUserDetail extends AdminUser {
   accountType: string
 }
 
+export interface AdminUsersExportFilters {
+  search?: string
+  role?: UserRole
+  status?: 'active' | 'inactive'
+}
+
 export interface AdminPagination {
   total: number
   page: number
