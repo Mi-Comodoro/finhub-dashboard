@@ -11,5 +11,9 @@ export const INDICATOR_HINTS = {
     'El dinero que has recibido este mes. Si el mes aún no empieza, es lo que planeas recibir.',
   suggestedSavings:
     'Lo que te conviene apartar este mes según el porcentaje de ahorro de tu presupuesto. Ahorrar primero hace más fácil cumplir tus metas.',
-  available: `Lo que te queda por usar este mes: lo que has recibido menos lo que ya gastaste y ahorraste. Si es menos del ${pct(FREE_BALANCE_THRESHOLDS.comfortable)} de tu ingreso lo marcamos en ámbar, y si es menos del ${pct(FREE_BALANCE_THRESHOLDS.tight)}, en rojo.`
+  available: `Lo que te queda por usar este mes: lo que has recibido menos lo que ya gastaste y ahorraste. Si es menos del ${pct(FREE_BALANCE_THRESHOLDS.comfortable)} de tu ingreso lo marcamos en ámbar, y si es menos del ${pct(FREE_BALANCE_THRESHOLDS.tight)}, en rojo.`,
+  healthScore:
+    'Un número de 0 a 100 que resume cómo vas con tu plan este mes. Mezcla cuatro aspectos: flujo de caja, ahorro y metas, control de gastos y deudas. Entre más alto, mejor.',
+  savings:
+    'Planificado es lo que decidiste ahorrar este mes. Sugerido es lo que recomienda tu presupuesto según tu ingreso. Real es lo que ya apartaste.'
 } as const
