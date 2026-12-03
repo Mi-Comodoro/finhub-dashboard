@@ -226,12 +226,12 @@
             </span>
           </div>
 
-          <p v-if="!debtRatio.paymentsRegistered" class="net-position-view__ratio-hint">
+          <p v-if="debtRatio.paymentsRegistered === false" class="net-position-view__ratio-hint">
             Registra la cuota mensual de tus deudas para calcular qué parte de tu ingreso se va en
             pagarlas.
           </p>
 
-          <div v-if="debtRatio.paymentsRegistered" class="net-position-view__ratio-track">
+          <div v-if="debtRatio.paymentsRegistered !== false" class="net-position-view__ratio-track">
             <div
               :class="[
                 'net-position-view__ratio-bar',
@@ -241,7 +241,7 @@
             />
           </div>
 
-          <template v-if="debtRatio.paymentsRegistered">
+          <template v-if="debtRatio.paymentsRegistered !== false">
             <div class="net-position-view__ratio-meta">
               <Text size="sm" weight="semibold">{{ debtRatio.ratio.toFixed(1) }}%</Text>
             </div>

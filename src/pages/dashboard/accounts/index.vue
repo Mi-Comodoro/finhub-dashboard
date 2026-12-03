@@ -573,7 +573,7 @@
         <div class="accounts-page__kpi-box" :class="`accounts-page__kpi-box--${debtBurdenColor}`">
           <Text size="xs" color="muted">Carga de deuda</Text>
           <div v-if="healthScorePending" class="accounts-page__kpi-skeleton" />
-          <template v-else-if="debtBurden && !debtBurden.paymentsRegistered">
+          <template v-else-if="debtBurden?.paymentsRegistered === false">
             <Heading level="h2" size="xl" weight="extrabold">—</Heading>
             <Badge variant="warning">Faltan las cuotas</Badge>
           </template>
