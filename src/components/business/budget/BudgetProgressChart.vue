@@ -132,7 +132,7 @@
   <div class="budget-progress-chart">
     <div class="budget-progress-chart__header">
       <div>
-        <Heading level="h3" size="lg" weight="semibold">Progreso por categoria</Heading>
+        <Heading level="h3" size="lg" weight="semibold">Progreso por categoría</Heading>
         <Text size="sm" color="muted" class="budget-progress-chart__subtitle">
           Compara lo planificado frente a lo pagado para cada categoria de gasto.
         </Text>
@@ -166,7 +166,7 @@
       </ClientOnly>
 
       <div v-else class="budget-progress-chart__empty">
-        <Text size="sm" color="muted">No hay gastos suficientes para mostrar esta grafica.</Text>
+        <Text size="sm" color="muted">No hay gastos suficientes para mostrar esta gráfica.</Text>
       </div>
     </div>
   </div>

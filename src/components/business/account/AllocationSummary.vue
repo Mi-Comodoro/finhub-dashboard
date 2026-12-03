@@ -33,7 +33,7 @@
   <div class="allocation-summary">
     <FinancialProgressCard
       :title="'Ahorro esperado'"
-      :subtitle="'Basado en tu seleccion'"
+      :subtitle="'Basado en tu selección'"
       :amount="savingsAmount"
       icon-name="account_balance"
       icon-text-class="text-primary-100"

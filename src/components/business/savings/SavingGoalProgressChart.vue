@@ -164,7 +164,7 @@
       </ClientOnly>
 
       <div v-else class="saving-goal-progress-chart__empty">
-        <Text size="sm" color="muted">No hay metas suficientes para mostrar esta grafica.</Text>
+        <Text size="sm" color="muted">No hay metas suficientes para mostrar esta gráfica.</Text>
       </div>
     </div>
   </div>

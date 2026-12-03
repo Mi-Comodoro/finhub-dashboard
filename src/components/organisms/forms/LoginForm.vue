@@ -116,7 +116,7 @@
           title="Bienvenido"
           color="black"
           weight="extrabold"
-          sub-title="Inicia sesion en tu panel de Mi Comodoro"
+          sub-title="Inicia sesión en tu panel de Mi Comodoro"
           sub-title-size="sm"
           sub-title-color="muted"
         />
@@ -140,7 +140,7 @@
       >
         <GoogleIcon class="login-form__google-icon" :size="18" />
         <span>
-          {{ isLoading ? 'Conectando...' : 'Iniciar sesion con Google' }}
+          {{ isLoading ? 'Conectando...' : 'Iniciar sesión con Google' }}
         </span>
       </Button>
 
@@ -190,7 +190,7 @@
           id="email"
           v-model="email"
           name="email"
-          label="Correo electronico"
+          label="Correo electrónico"
           required
           placeholder="nombre@empresa.com"
           error-message="Correo invalido"
@@ -200,7 +200,7 @@
           id="password"
           v-model="password"
           name="password"
-          placeholder="Ingresa tu contrasena"
+          placeholder="Ingresa tu contraseña"
           required
           label="Contraseña"
           error-message="La contrasena debe tener al menos 6 caracteres"

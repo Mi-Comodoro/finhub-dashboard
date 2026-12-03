@@ -477,7 +477,7 @@
           <Tips
             v-if="planStatus === 'PLANNED' && !hasReceivedIncome"
             icon="show_chart"
-            title="Optimizacion Inteligente"
+            title="Optimización Inteligente"
           >
             El ahorro del {{ plan?.limits?.savings || 0 }}% del
             <strong>({{ formatCurrency(expectedAmount!, defaultCurrency, 2) }})</strong>
