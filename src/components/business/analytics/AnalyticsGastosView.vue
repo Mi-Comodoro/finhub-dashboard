@@ -184,12 +184,12 @@
   }
 
   .analytics-view__empty-description {
-    @apply max-w-xs text-sm text-neutral-500;
+    @apply max-w-xs text-sm text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
   .analytics-view__empty-cta {
-    @apply text-sm font-medium text-primary-600 underline;
+    @apply text-sm font-medium text-primary-700 underline dark:text-primary-400;
   }
 
   .gastos-view__card {
@@ -206,7 +206,7 @@
   }
 
   .gastos-toggle__btn {
-    @apply rounded-md px-3 py-1.5 text-sm font-medium text-neutral-500 transition-all duration-150;
+    @apply rounded-md px-3 py-1.5 text-sm font-medium text-neutral-600 transition-all duration-150 dark:text-neutral-400;
     @apply hover:bg-white hover:text-neutral-700 hover:shadow-sm;
     @apply dark:hover:bg-neutral-800 dark:hover:text-neutral-200;
   }

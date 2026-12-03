@@ -135,7 +135,7 @@
     @apply w-full text-left text-sm;
   }
   .budget-table__th {
-    @apply px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400;
+    @apply px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400;
   }
   .budget-table__row {
     @apply border-t border-slate-100 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/50;

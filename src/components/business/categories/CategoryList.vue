@@ -88,7 +88,7 @@
   }
 
   .category-list__empty-icon {
-    @apply text-slate-400;
+    @apply text-slate-600 dark:text-slate-400;
   }
 
   .category-list__items {

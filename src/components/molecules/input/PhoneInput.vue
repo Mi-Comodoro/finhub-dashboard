@@ -224,13 +224,13 @@
     @apply relative flex items-center pl-3 pr-2;
   }
   .phone-input__toggle {
-    @apply flex items-center gap-2 text-sm text-gray-500 focus:outline-none dark:text-neutral-400;
+    @apply flex items-center gap-2 text-sm text-gray-600 focus:outline-none dark:text-neutral-400;
   }
   .phone-input__code {
-    @apply text-gray-500;
+    @apply text-gray-600 dark:text-gray-400;
   }
   .phone-input__chevron {
-    @apply h-3 w-3 text-gray-400 transition-transform duration-200;
+    @apply h-3 w-3 text-gray-600 transition-transform duration-200 dark:text-gray-400;
   }
   .phone-input__list {
     @apply absolute left-0 z-20 mt-1 max-h-60 min-w-[220px] overflow-auto rounded-md border border-gray-300 bg-white py-1 shadow-lg dark:border-neutral-600 dark:bg-neutral-800;

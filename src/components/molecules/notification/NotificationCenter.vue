@@ -210,15 +210,15 @@
   }
 
   .notification-center__mark-all {
-    @apply text-xs text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200;
+    @apply text-xs text-neutral-600 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200;
   }
 
   .notification-center__see-all {
-    @apply text-xs font-medium text-primary-600 hover:text-primary-800 dark:text-primary-400;
+    @apply text-xs font-medium text-primary-700 hover:text-primary-800 dark:text-primary-400;
   }
 
   .notification-center__see-all-bottom {
-    @apply w-full py-2.5 text-center text-xs font-medium text-primary-600 hover:bg-neutral-50 dark:text-primary-400 dark:hover:bg-neutral-600;
+    @apply w-full py-2.5 text-center text-xs font-medium text-primary-700 hover:bg-neutral-50 dark:text-primary-400 dark:hover:bg-neutral-600;
   }
 
   .notification-center__dropdown-list {
@@ -226,7 +226,7 @@
   }
 
   .notification-center__dropdown-empty {
-    @apply flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-neutral-500 dark:text-neutral-400;
+    @apply flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-neutral-600 dark:text-neutral-400;
   }
 
   .notification-center__dropdown-item {
@@ -247,14 +247,14 @@
   }
 
   .notification-center__dropdown-item-time {
-    @apply text-xs text-neutral-400 dark:text-neutral-500;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .notification-center__dropdown-item-message {
-    @apply mt-0.5 line-clamp-2 text-left text-xs text-neutral-500 dark:text-neutral-400;
+    @apply mt-0.5 line-clamp-2 text-left text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .notification-center__empty-icon {
-    @apply text-3xl text-neutral-300 dark:text-neutral-600;
+    @apply text-3xl text-neutral-300 dark:text-neutral-400;
   }
 </style>

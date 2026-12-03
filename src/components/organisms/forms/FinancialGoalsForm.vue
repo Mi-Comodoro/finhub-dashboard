@@ -138,6 +138,6 @@
   }
 
   .form-helper {
-    @apply text-sm leading-relaxed text-neutral-500;
+    @apply text-sm leading-relaxed text-neutral-600 dark:text-neutral-400;
   }
 </style>

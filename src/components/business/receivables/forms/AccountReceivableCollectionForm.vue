@@ -158,7 +158,7 @@
   }
 
   .collection-form__budget-icon {
-    @apply text-sm text-primary-600 dark:text-primary-400;
+    @apply text-sm text-primary-700 dark:text-primary-400;
   }
 
   .collection-form__actions {

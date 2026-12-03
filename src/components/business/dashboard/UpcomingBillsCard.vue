@@ -297,7 +297,7 @@
   }
 
   .bills-card__item-days--soon {
-    @apply text-warning-600;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .bills-card__item-days--ok {

@@ -271,7 +271,7 @@
   }
 
   .strategy-step__info-label {
-    @apply text-xs text-neutral-500 dark:text-neutral-400;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .strategy-step__info-value {
@@ -279,7 +279,7 @@
   }
 
   .strategy-step__info-money {
-    @apply font-normal text-neutral-500 dark:text-neutral-400;
+    @apply font-normal text-neutral-600 dark:text-neutral-400;
   }
 
   /* Botón actions */

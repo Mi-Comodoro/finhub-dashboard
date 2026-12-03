@@ -820,11 +820,11 @@
   }
 
   .accounts-page__kpi-icon {
-    @apply text-2xl text-primary-600;
+    @apply text-2xl text-primary-700 dark:text-primary-400;
   }
 
   .accounts-page__kpi-icon--warning {
-    @apply text-2xl text-warning-600 dark:text-warning-400;
+    @apply text-2xl text-warning-700 dark:text-warning-400;
   }
 
   .accounts-page__kpi-icon--danger {

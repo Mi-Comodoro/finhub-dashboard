@@ -507,7 +507,7 @@
   }
 
   .notifications-page__empty-icon {
-    @apply text-6xl text-neutral-300 dark:text-neutral-600;
+    @apply text-6xl text-neutral-300 dark:text-neutral-400;
   }
 
   /* Compact item */
@@ -546,11 +546,11 @@
   }
 
   .notifications-page__icon-wrap--friend .notifications-page__icon {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .notifications-page__icon-wrap--group .notifications-page__icon {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   /* Content */
@@ -563,7 +563,7 @@
   }
 
   .notifications-page__type {
-    @apply text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400;
+    @apply text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400;
   }
 
   .notifications-page__unread-dot {
@@ -580,12 +580,12 @@
   }
 
   .notifications-page__date {
-    @apply whitespace-nowrap text-xs text-neutral-400 dark:text-neutral-500;
+    @apply whitespace-nowrap text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .notifications-page__delete-btn {
     @apply flex h-6 w-6 items-center justify-center rounded text-neutral-300 transition-colors hover:bg-danger-50 hover:text-danger-500;
-    @apply dark:text-neutral-600 dark:hover:bg-danger-900/20 dark:hover:text-danger-400;
+    @apply dark:text-neutral-400 dark:hover:bg-danger-900/20 dark:hover:text-danger-400;
   }
 
   .notifications-page__delete-btn .material-symbols-outlined {
@@ -598,7 +598,7 @@
   }
 
   .notifications-page__page-info {
-    @apply text-sm text-neutral-500 dark:text-neutral-400;
+    @apply text-sm text-neutral-600 dark:text-neutral-400;
   }
 
   /* Detail modal — header y footer fijos, body con scroll */
@@ -637,11 +637,11 @@
   }
 
   .notif-modal__icon-wrap--friend .notif-modal__icon {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .notif-modal__icon-wrap--group .notif-modal__icon {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .notif-modal__trip-context {
@@ -653,7 +653,7 @@
   }
 
   .notif-modal__trip-icon {
-    @apply text-base text-warning-600 dark:text-warning-400;
+    @apply text-base text-warning-700 dark:text-warning-400;
   }
 
   .notif-modal__trip-actions {
@@ -665,11 +665,11 @@
   }
 
   .notif-modal__type {
-    @apply text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400;
+    @apply text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400;
   }
 
   .notif-modal__date {
-    @apply text-xs text-neutral-400 dark:text-neutral-500;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .notif-modal__body-area {

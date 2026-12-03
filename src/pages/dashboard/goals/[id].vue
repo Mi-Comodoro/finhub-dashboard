@@ -836,7 +836,7 @@
   }
 
   .goal-detail__deadline-banner-icon {
-    @apply mt-0.5 shrink-0 text-warning-600 dark:text-warning-400;
+    @apply mt-0.5 shrink-0 text-warning-700 dark:text-warning-400;
   }
 
   .goal-detail__deadline-banner-title {
@@ -858,7 +858,7 @@
   }
 
   .goal-detail__due-icon {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   /* Interest banner */

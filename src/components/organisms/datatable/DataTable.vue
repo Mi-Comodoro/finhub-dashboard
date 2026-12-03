@@ -122,6 +122,6 @@
   }
 
   .data-table__empty {
-    @apply p-6 text-center text-gray-400 dark:text-neutral-500;
+    @apply p-6 text-center text-gray-600 dark:text-neutral-400;
   }
 </style>

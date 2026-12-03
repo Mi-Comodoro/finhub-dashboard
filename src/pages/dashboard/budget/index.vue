@@ -628,7 +628,7 @@
   }
 
   .budget-index__metric-value--savings {
-    @apply text-warning-600;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .budget-index__card-progress {

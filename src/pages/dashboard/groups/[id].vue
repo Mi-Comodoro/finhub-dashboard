@@ -1762,7 +1762,7 @@
   }
 
   .group-detail__progress-percent {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .group-detail__progress-bar {
@@ -1830,7 +1830,7 @@
   }
 
   .group-detail__budget-set-goal-btn {
-    @apply font-medium text-primary-600 underline hover:text-primary-700;
+    @apply font-medium text-primary-700 underline hover:text-primary-700 dark:text-primary-400;
     @apply dark:text-primary-400 dark:hover:text-primary-300;
   }
 
@@ -1843,7 +1843,7 @@
   }
 
   .group-detail__budget-expense-icon {
-    @apply shrink-0 text-base text-neutral-400;
+    @apply shrink-0 text-base text-neutral-600 dark:text-neutral-400;
   }
 
   .group-detail__budget-expense-name {
@@ -1886,7 +1886,7 @@
   }
 
   .group-detail__link-empty-icon {
-    @apply text-4xl text-neutral-300 dark:text-neutral-600;
+    @apply text-4xl text-neutral-300 dark:text-neutral-400;
   }
 
   .group-detail__link-footer {
@@ -1899,11 +1899,11 @@
   }
 
   .group-detail__expense-metric--paid :last-child {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .group-detail__expense-metric--pending :last-child {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .group-detail__expense-metrics-footer {
@@ -1953,7 +1953,7 @@
   }
 
   .group-detail__expense-icon-btn {
-    @apply flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400;
+    @apply flex h-8 w-8 items-center justify-center rounded-lg text-neutral-600 dark:text-neutral-400;
     @apply hover:bg-neutral-100 hover:text-neutral-600;
     @apply dark:hover:bg-neutral-700 dark:hover:text-neutral-300;
   }
@@ -2027,7 +2027,7 @@
   }
 
   .group-detail__invite-trip-icon {
-    @apply shrink-0 text-xl text-warning-600 dark:text-warning-400;
+    @apply shrink-0 text-xl text-warning-700 dark:text-warning-400;
   }
 
   .group-detail__invite-trip-info {
@@ -2151,11 +2151,11 @@
   }
 
   .group-detail__trip-info-icon {
-    @apply shrink-0 text-base text-neutral-400 dark:text-neutral-500;
+    @apply shrink-0 text-base text-neutral-600 dark:text-neutral-400;
   }
 
   .group-detail__trip-info-label {
-    @apply flex-1 text-xs text-neutral-500 dark:text-neutral-400;
+    @apply flex-1 text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .group-detail__trip-info-value {

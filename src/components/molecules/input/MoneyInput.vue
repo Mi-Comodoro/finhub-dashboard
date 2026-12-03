@@ -222,7 +222,7 @@
   }
 
   .money-input__prefix {
-    @apply mr-2 shrink-0 select-none font-medium text-neutral-500 dark:text-neutral-400;
+    @apply mr-2 shrink-0 select-none font-medium text-neutral-600 dark:text-neutral-400;
   }
   .money-input__input {
     @apply flex-1 border-none bg-transparent text-right font-mono text-neutral-900 outline-none dark:text-neutral-100;

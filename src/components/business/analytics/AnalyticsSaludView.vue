@@ -331,7 +331,7 @@
   }
 
   .analytics-view__empty-description {
-    @apply max-w-xs text-sm text-neutral-500;
+    @apply max-w-xs text-sm text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
@@ -366,7 +366,7 @@
   }
 
   .salud-gauge__hint {
-    @apply max-w-[140px] text-center text-[11px] leading-tight text-neutral-500;
+    @apply max-w-[140px] text-center text-xs leading-tight text-neutral-600 dark:text-neutral-400;
   }
 
   .salud-score__level--danger {
@@ -378,7 +378,7 @@
   }
 
   .salud-score__level--warning {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .salud-score__level--lime {
@@ -386,11 +386,11 @@
   }
 
   .salud-score__level--primary {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .salud-score__level--success {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .salud-view__score-info {
@@ -417,7 +417,7 @@
   }
 
   .pillar-card__icon {
-    @apply text-base leading-none text-primary-600;
+    @apply text-base leading-none text-primary-700 dark:text-primary-400;
   }
 
   .pillar-card__label {
@@ -426,7 +426,7 @@
   }
 
   .pillar-card__info-icon {
-    @apply cursor-help text-base leading-none text-neutral-400;
+    @apply cursor-help text-base leading-none text-neutral-600 dark:text-neutral-400;
   }
 
   .pillar-card__score-row {
@@ -439,7 +439,7 @@
   }
 
   .pillar-card__score-max {
-    @apply text-sm text-neutral-400;
+    @apply text-sm text-neutral-600 dark:text-neutral-400;
   }
 
   .pillar-card__pillar-label {
@@ -447,7 +447,7 @@
   }
 
   .pillar-card__hint {
-    @apply text-xs leading-tight text-neutral-500;
+    @apply text-xs leading-tight text-neutral-600 dark:text-neutral-400;
   }
 
   .pillar-card__track {
@@ -472,11 +472,11 @@
   }
 
   .pillar-card__improvement {
-    @apply text-[11px] leading-snug text-neutral-500 dark:text-neutral-400;
+    @apply text-xs leading-snug text-neutral-600 dark:text-neutral-400;
   }
 
   .pillar-card__ok-note {
-    @apply text-[11px] font-medium text-success-600 dark:text-success-400;
+    @apply text-xs font-medium text-success-700 dark:text-success-400;
   }
 
   .salud-scale {
@@ -492,7 +492,7 @@
   }
 
   .salud-scale__label {
-    @apply text-xs text-neutral-500 dark:text-neutral-400;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .salud-insight {
@@ -501,6 +501,6 @@
   }
 
   .salud-insight__icon {
-    @apply shrink-0 text-base leading-none text-neutral-400;
+    @apply shrink-0 text-base leading-none text-neutral-600 dark:text-neutral-400;
   }
 </style>

@@ -537,7 +537,7 @@
   }
 
   .groups-page__member-icon {
-    @apply text-base text-neutral-400;
+    @apply text-base text-neutral-600 dark:text-neutral-400;
   }
 
   /* Friends sub-tabs */
@@ -548,7 +548,7 @@
   }
 
   .groups-page__friend-tab {
-    @apply flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-neutral-500 transition-colors;
+    @apply flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-neutral-600 transition-colors dark:text-neutral-400;
     @apply hover:bg-white hover:text-neutral-900;
     @apply dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-white;
   }
@@ -600,7 +600,7 @@
   }
 
   .groups-page__modal-close {
-    @apply flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition-colors;
+    @apply flex h-8 w-8 items-center justify-center rounded-full text-neutral-600 transition-colors dark:text-neutral-400;
     @apply hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200;
   }
 
@@ -615,7 +615,7 @@
   }
 
   .groups-page__search-input {
-    @apply flex-1 bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-400;
+    @apply flex-1 bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-500;
     @apply dark:text-neutral-100;
   }
 

@@ -172,11 +172,11 @@
   }
 
   .execution-gauge__score-label--healthy {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .execution-gauge__score-label--regular {
-    @apply text-warning-600;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .execution-gauge__score-label--critical {

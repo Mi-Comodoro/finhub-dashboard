@@ -169,8 +169,8 @@
   }
 
   .password-input__input {
-    @apply flex-1 border-none bg-transparent text-neutral-900 outline-none placeholder:text-neutral-400;
-    @apply dark:text-neutral-100 dark:placeholder:text-neutral-500;
+    @apply flex-1 border-none bg-transparent text-neutral-900 outline-none placeholder:text-neutral-500;
+    @apply dark:text-neutral-100 dark:placeholder:text-neutral-400;
   }
 
   .password-input__input--sm {
@@ -190,13 +190,13 @@
   }
 
   .password-input__icon {
-    @apply flex items-center justify-center border-none bg-transparent pr-3 text-neutral-400 outline-none transition-colors hover:text-neutral-600 focus:outline-none;
-    @apply dark:text-neutral-500 dark:hover:text-neutral-300;
+    @apply flex items-center justify-center border-none bg-transparent pr-3 text-neutral-600 outline-none transition-colors hover:text-neutral-600 focus:outline-none dark:text-neutral-400;
+    @apply dark:text-neutral-400 dark:hover:text-neutral-300;
   }
 
   .password-input__icon.outline {
-    @apply text-neutral-400;
-    @apply dark:text-neutral-500;
+    @apply text-neutral-600 dark:text-neutral-400;
+    @apply dark:text-neutral-400;
   }
 
   .password-input__icon.filled {

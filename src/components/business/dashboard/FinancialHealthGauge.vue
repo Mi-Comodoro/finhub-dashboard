@@ -254,15 +254,15 @@
   }
 
   .gauge__score-level--warning {
-    @apply text-warning-600;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .gauge__score-level--healthy {
-    @apply text-primary-600;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .gauge__score-level--optimal {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .gauge__pillars {

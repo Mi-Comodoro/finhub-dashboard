@@ -292,7 +292,7 @@
   }
 
   .audit-page__th {
-    @apply border-b border-neutral-200 bg-neutral-50 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:border-neutral-700 dark:bg-neutral-700 dark:text-neutral-400;
+    @apply border-b border-neutral-200 bg-neutral-50 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:border-neutral-700 dark:bg-neutral-700 dark:text-neutral-400;
   }
 
   .audit-page__th--icon {
@@ -312,7 +312,7 @@
   }
 
   .audit-page__td--date {
-    @apply whitespace-nowrap text-xs text-neutral-500;
+    @apply whitespace-nowrap text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .audit-page__td--mono {
@@ -328,7 +328,7 @@
   }
 
   .audit-page__chevron {
-    @apply text-base text-neutral-400;
+    @apply text-base text-neutral-600 dark:text-neutral-400;
   }
 
   .audit-page__action-badge {

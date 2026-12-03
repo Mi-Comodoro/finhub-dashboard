@@ -130,7 +130,7 @@
   }
 
   .budget-strategy-card__icon {
-    @apply flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-500;
+    @apply flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-600 dark:text-neutral-400;
   }
   .budget-strategy-card__icon--selected {
     @apply bg-primary-500 text-white;

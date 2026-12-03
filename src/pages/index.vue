@@ -259,7 +259,7 @@
   }
 
   .login-page__signup-link {
-    @apply font-semibold text-teal-600 transition-colors duration-200;
+    @apply font-semibold text-primary-700 transition-colors duration-200 dark:text-primary-400;
     @apply text-sm;
     @apply hover:text-teal-700;
     @apply dark:text-teal-400 dark:hover:text-teal-300;
@@ -276,7 +276,7 @@
 
   .login-page__footer-text {
     @apply flex items-center justify-center;
-    @apply text-sm text-neutral-500;
+    @apply text-sm text-neutral-600 dark:text-neutral-400;
 
     @apply dark:text-neutral-400;
   }

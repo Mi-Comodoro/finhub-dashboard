@@ -297,7 +297,7 @@
   }
 
   .expense-section__notice-icon {
-    @apply text-warning-600;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .expense-section__filters {

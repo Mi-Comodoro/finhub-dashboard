@@ -285,12 +285,12 @@
   }
 
   .profile-modal__user-email {
-    @apply text-xs text-neutral-500;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
   .profile-modal__close {
-    @apply flex items-center justify-center rounded-lg p-1.5 text-neutral-400 transition-colors;
+    @apply flex items-center justify-center rounded-lg p-1.5 text-neutral-600 transition-colors dark:text-neutral-400;
     @apply hover:bg-neutral-100 hover:text-neutral-600;
     @apply dark:hover:bg-neutral-700 dark:hover:text-neutral-200;
   }

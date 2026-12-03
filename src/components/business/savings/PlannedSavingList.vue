@@ -500,7 +500,7 @@
   }
 
   .planned-saving-list__assign-btn {
-    @apply mt-1 flex items-center gap-1 text-xs font-medium text-primary-600 transition-colors hover:text-primary-800;
+    @apply mt-1 flex items-center gap-1 text-xs font-medium text-primary-700 transition-colors hover:text-primary-800 dark:text-primary-400;
   }
 
   .planned-saving-list__assign-icon {

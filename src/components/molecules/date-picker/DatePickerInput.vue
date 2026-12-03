@@ -132,7 +132,7 @@
   }
 
   .date-input__input {
-    @apply flex-1 cursor-pointer border-none bg-transparent text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100;
+    @apply flex-1 cursor-pointer border-none bg-transparent text-neutral-900 outline-none placeholder:text-neutral-500 dark:text-neutral-100;
   }
 
   .date-input__input--sm {
@@ -148,7 +148,7 @@
   }
 
   .date-input__icon {
-    @apply flex items-center justify-center pr-3 text-neutral-400 transition;
+    @apply flex items-center justify-center pr-3 text-neutral-600 transition dark:text-neutral-400;
   }
   .date-picker-input__overlay {
     @apply fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm;

@@ -467,7 +467,7 @@
   }
 
   .quick-transaction-form__balance {
-    @apply mb-3 text-xs text-neutral-500 dark:text-neutral-400;
+    @apply mb-3 text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .quick-transaction-form__actions {
@@ -491,7 +491,7 @@
   }
 
   .quick-transaction-form__toggle-btn {
-    @apply px-4 py-1.5 text-sm font-medium text-neutral-500 transition-colors;
+    @apply px-4 py-1.5 text-sm font-medium text-neutral-600 transition-colors dark:text-neutral-400;
   }
 
   .quick-transaction-form__toggle-btn--active {
@@ -503,7 +503,7 @@
   }
 
   .quick-transaction-form__savings-icon {
-    @apply mt-0.5 shrink-0 text-primary-600;
+    @apply mt-0.5 shrink-0 text-primary-700 dark:text-primary-400;
   }
 
   .quick-transaction-form__savings-text {

@@ -335,7 +335,7 @@
   }
 
   .analytics-view__empty-description {
-    @apply max-w-xs text-sm text-neutral-500;
+    @apply max-w-xs text-sm text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
@@ -398,7 +398,7 @@
   }
 
   .net-position-view__kpi-icon--primary .net-position-view__kpi-icon-svg {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .net-position-view__kpi-icon--danger .net-position-view__kpi-icon-svg {
@@ -406,11 +406,11 @@
   }
 
   .net-position-view__kpi-icon--warning .net-position-view__kpi-icon-svg {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .net-position-view__kpi-icon--success .net-position-view__kpi-icon-svg {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .net-position-view__kpi-body {
@@ -432,7 +432,7 @@
   }
 
   .net-position-view__kpi-hint {
-    @apply text-[11px] leading-tight text-neutral-400;
+    @apply text-xs leading-tight text-neutral-600 dark:text-neutral-400;
   }
 
   /* Ratio card */
@@ -499,7 +499,7 @@
   }
 
   .net-position-view__ratio-hint {
-    @apply text-xs text-neutral-500 dark:text-neutral-400;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   /* Chart card */
@@ -519,7 +519,7 @@
   }
 
   .net-position-view__simplified-icon {
-    @apply text-sm leading-none text-neutral-400;
+    @apply text-sm leading-none text-neutral-600 dark:text-neutral-400;
   }
 
   .net-position-view__chart-body {
@@ -549,6 +549,6 @@
   }
 
   .net-position-view__no-debts-icon {
-    @apply shrink-0 text-base leading-none text-success-600;
+    @apply shrink-0 text-base leading-none text-success-700 dark:text-success-400;
   }
 </style>

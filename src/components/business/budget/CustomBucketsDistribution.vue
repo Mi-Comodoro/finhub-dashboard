@@ -253,7 +253,7 @@
     @apply text-right text-sm font-semibold;
   }
   .custom-dist__total--valid {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
   .custom-dist__total--invalid {
     @apply text-danger-600;
