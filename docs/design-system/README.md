@@ -23,7 +23,7 @@ Un color de marca no sirve igual para pintar una barra que para escribir con él
 | Ingresos, marca, acciones primarias | `--color-income` (teal) | `--text-income` | flecha hacia arriba |
 | Gastos, errores, alertas | `--color-danger` (rojo) | `--text-expense` | signo menos, flecha hacia abajo |
 | Ahorro, avisos | `--color-saving` (ámbar) | `--text-saving`, `--text-warning` | ícono de alerta en los avisos |
-| Libre sin comprometer | `--color-free` (azul cielo) | `--text-free` | ícono y etiqueta de estado |
+| Disponible | `--color-free` (azul cielo) | `--text-free` | ícono y etiqueta de estado |
 | Éxito, metas cumplidas | `--color-success` (verde) | `--text-success` | ícono de check |
 | Gastos variables / fijos | `--color-expense-variable`, `--color-expense-fixed` | — | nombre de la categoría |
 
@@ -32,7 +32,7 @@ Un color de marca no sirve igual para pintar una barra que para escribir con él
 - Un solo color por significado: no hay dos verdes para «bien».
 - Ámbar sobre blanco no lleva texto blanco; usar `amber-800` sobre `amber-50`.
 
-## Libre sin comprometer: umbrales
+## Disponible: umbrales
 
 Se mide como la parte del ingreso que queda disponible. La lógica está en `src/utils/free-balance.ts` (`FREE_BALANCE_THRESHOLDS`) y los colores en los tokens `--free-*`.
 

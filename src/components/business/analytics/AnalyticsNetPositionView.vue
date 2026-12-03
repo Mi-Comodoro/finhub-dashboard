@@ -125,7 +125,7 @@
     <div v-else class="net-position-view__content">
       <!-- KPI cards -->
       <div class="net-position-view__kpis">
-        <!-- Activos libres -->
+        <!-- Ingreso menos gastos planificados -->
         <div class="net-position-view__kpi-card net-position-view__kpi-card--primary">
           <div class="net-position-view__kpi-icon net-position-view__kpi-icon--primary">
             <span class="material-symbols-outlined net-position-view__kpi-icon-svg">
@@ -133,7 +133,7 @@
             </span>
           </div>
           <div class="net-position-view__kpi-body">
-            <Text size="xs" color="muted">Libre del presupuesto</Text>
+            <Text size="xs" color="muted">Ingreso menos gastos planificados</Text>
             <p
               :class="['net-position-view__kpi-value', kpiValueClass(netPosition.totalAssets)]"
               :title="`${formatCurrency(netPosition.totalAssets, currency)} · Ingreso planificado menos gastos planificados del presupuesto activo`"
@@ -201,7 +201,9 @@
             >
               {{ formatCompactCurrency(netPosition.netPosition, currency) }}
             </p>
-            <p class="net-position-view__kpi-hint">Libre del presupuesto + Por cobrar − Deudas</p>
+            <p class="net-position-view__kpi-hint">
+              Ingreso menos gastos planificados + Por cobrar − Deudas
+            </p>
           </div>
         </div>
       </div>

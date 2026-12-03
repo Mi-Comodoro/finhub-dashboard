@@ -1,5 +1,5 @@
 /**
- * Estado del "Libre sin comprometer" según qué parte del ingreso queda disponible.
+ * Estado del «Disponible» según qué parte del ingreso queda disponible.
  * Función pura: la interfaz decide cómo pintarlo con los tokens `--free-*` de tokens.css.
  */
 
@@ -22,7 +22,7 @@ export interface FreeBalanceStatus {
 const STATUS: Record<FreeBalanceLevel, Omit<FreeBalanceStatus, 'level'>> = {
   comfortable: {
     label: 'Margen sano',
-    hint: 'Te queda una buena parte de tu ingreso libre.',
+    hint: 'Te queda una buena parte de tu ingreso disponible.',
     icon: 'check_circle'
   },
   tight: {
@@ -32,7 +32,7 @@ const STATUS: Record<FreeBalanceLevel, Omit<FreeBalanceStatus, 'level'>> = {
   },
   critical: {
     label: 'Casi sin margen',
-    hint: 'Te queda muy poco libre este mes.',
+    hint: 'Te queda muy poco disponible este mes.',
     icon: 'error'
   },
   overspent: {

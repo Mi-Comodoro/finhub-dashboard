@@ -23,7 +23,7 @@
   --color-saving: #d97706; /* Ahorro — amber-600 */
   --color-expense-fixed: #4f46e5; /* Gastos fijos — indigo-600 */
   --color-expense-variable: #7c3aed; /* Gastos variables — violet-600 */
-  --color-free: #0284c7; /* Libre sin comprometer — sky-600 (margen sano) */
+  --color-free: #0284c7; /* Disponible — sky-600 (margen sano) */
   --color-success: #16a34a; /* Éxito, metas cumplidas — green-600 */
   --color-warning: #d97706;
   --color-danger: #dc2626;
@@ -36,7 +36,7 @@
   --text-success: #15803d; /* green-700, 5.0:1 */
   --text-warning: #92400e; /* amber-800, sobre fondos amber-50 6.8:1 */
 
-  /* --- LIBRE SIN COMPROMETER: cambia al disminuir el margen (ver utils/free-balance.ts) --- */
+  /* --- DISPONIBLE: cambia al disminuir el margen (ver utils/free-balance.ts) --- */
   --free-comfortable: var(--text-free); /* ≥ 25 % del ingreso */
   --free-tight: var(--text-saving); /* 10 % a 25 % */
   --free-critical: var(--text-expense); /* < 10 % o negativo */

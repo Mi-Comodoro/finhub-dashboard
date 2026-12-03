@@ -49,10 +49,10 @@
     </template>
 
     <template v-else-if="cardState === 'active-free'">
-      <div class="action-card__label">Tienes saldo libre</div>
+      <div class="action-card__label">Tienes saldo disponible</div>
       <p class="action-card__message">
         <strong>{{ formattedAmount }}</strong>
-        sin comprometer — ¿qué haces con ellos?
+        disponibles — ¿qué haces con ellos?
       </p>
       <div class="action-card__actions">
         <Button size="sm" variant="secondary" @click="emit('add-to-goal')">Abonar</Button>
@@ -65,7 +65,7 @@
       <p class="action-card__message">
         Quedaron
         <strong>{{ formattedAmount }}</strong>
-        libres — ¿qué haces con el saldo?
+        disponibles — ¿qué haces con el saldo?
       </p>
       <div class="action-card__actions">
         <Button size="sm" variant="ghost" @click="emit('carry-forward')">Pasar al siguiente</Button>
