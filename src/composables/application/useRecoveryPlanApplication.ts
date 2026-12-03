@@ -33,5 +33,28 @@ export function useRecoveryPlanApplication() {
     }
   }
 
-  return { recoveryPlan, recoveryPlanPending, refreshRecoveryPlan, setSavingsPaused }
+  /** Usa el fondo de emergencia; devuelve el motivo si el servidor lo rechaza */
+  const withdrawFromEmergencyFund = async (body: {
+    budgetId: string
+    goalId: string
+    amount: number
+    reason: string
+  }) => {
+    try {
+      const { result } = await analyticsApi.withdrawFromEmergencyFund(body)
+      await Promise.all([refreshRecoveryPlan(), refreshHealthScore()])
+      return { success: true as const, result }
+    } catch (err) {
+      const message = (err as FetchError).data?.message ?? (err as FetchError).statusMessage
+      return { success: false as const, message: message as string | undefined }
+    }
+  }
+
+  return {
+    recoveryPlan,
+    recoveryPlanPending,
+    refreshRecoveryPlan,
+    setSavingsPaused,
+    withdrawFromEmergencyFund
+  }
 }

@@ -90,8 +90,20 @@ export interface RecoveryPlanResponse {
     balance: number
     coverageMonths: number | null
     shortfallMonths: number | null
-    goals: { id: string; name: string; balance: number }[]
+    /** Ya retirado del fondo este mes en este presupuesto */
+    withdrawnThisMonth: number
+    /** Lo máximo que se puede retirar ahora: 0 si no está habilitado o no hay faltante */
+    maxWithdrawal: number
+    goals: { id: string; name: string; balance: number; maxWithdrawal: number }[]
   }
+}
+
+export interface EmergencyWithdrawalResult {
+  withdrawn: number
+  /** Saldo de la meta después del retiro */
+  balanceAfter: number
+  /** Lo que todavía se puede retirar este mes */
+  remainingThisMonth: number
 }
 
 export interface SavingsPauseResult {
@@ -119,6 +131,17 @@ export function useAnalyticsApi() {
       { method: 'POST', body: { budgetId, paused } }
     )
 
+  const withdrawFromEmergencyFund = (body: {
+    budgetId: string
+    goalId: string
+    amount: number
+    reason: string
+  }) =>
+    $fetch<{ success: boolean; result: EmergencyWithdrawalResult }>(
+      '/api/analytics/recovery-plan/emergency-fund/withdraw',
+      { method: 'POST', body }
+    )
+
   const getSavingsTrend = (year: number) =>
     requestFetch<{ success: boolean; result: SavingsTrendItem[] }>(
       `/api/analytics/savings-trend?year=${year}`
@@ -141,6 +164,7 @@ export function useAnalyticsApi() {
     getFinancialHealthScore,
     getRecoveryPlan,
     setSavingsPause,
+    withdrawFromEmergencyFund,
     getSavingsTrend,
     getCashFlowForecast,
     getNetPosition,
