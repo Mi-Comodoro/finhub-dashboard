@@ -24,7 +24,7 @@ Comprobado el 2 de diciembre de 2026. Las páginas web cambian: al citar en un t
 | Dinero separado por propósito | Metas y distribución del ahorro | Datos confirmados | No aplica |
 | Fondo de emergencia | Consejo al crear una meta | Criterio propio | La CFPB no da un rango de meses |
 | Interés compuesto con tasa efectiva anual | Proyección e intereses de las metas | Leída (definición) | No |
-| Carga de deuda (cuotas / ingreso) | Salud financiera | Leída (definición) | Tramos de 30 y 40 % con fuente indirecta; 20 y 50 % propios |
+| Carga de deuda (cuotas / ingreso) | Salud financiera | Leída (definición) | Tramos de 30 y 40 % con fuente indirecta (un banco); el 50 % coincide con el tope legal de libranza, que mide otra cosa; el 20 % es propio |
 | Puntaje de salud financiera | Dashboard y Analítica | Inspirado en una fuente | Sí: pilares y umbrales propios |
 | Reparto sin perder centavos | Viajes, quincenas y ahorro | Datos confirmados | No |
 
@@ -108,7 +108,7 @@ Comprobado el 2 de diciembre de 2026. Las páginas web cambian: al citar en un t
 | 40 % a 50 % | 5 | Alto riesgo |
 | más de 50 % | 0 | Crítico |
 
-**De dónde salen los tramos.** El 30 % y el 40 % vienen de la clasificación de cuotas sobre ingreso mensual que publica el blog de educación financiera de Bancolombia, **leída en la fuente**: de 0 a 30 % «ideal», de 30 a 40 % «moderado» y más de 40 % «riesgoso». Es una guía de un banco, no una norma ni una cifra de un organismo oficial. Un resumen de prensa de 2017 atribuye esos mismos 30 % y 40 % al FMI como niveles «riesgoso» y «vulnerable» de la carga financiera de los hogares colombianos; **esa atribución no se pudo verificar** en una fuente original (el PDF del Banco de la República no se pudo leer y La República, 9 de julio de 2026, no trae ningún umbral oficial). Para esa misma carga, un experto citado por La República dice que lo ideal es mantenerla por debajo de 20 % a 25 %: es una opinión. El 20 % y el 50 % son subdivisiones propias de Mi Comodoro, **sin fuente**.
+**De dónde salen los tramos.** La definición (cuotas mensuales de deuda sobre ingreso mensual) coincide con la de la CFPB (pagos mensuales de deuda sobre ingreso mensual bruto) y con el indicador de carga financiera del Banco de la República (cuotas sobre ingreso; Reporte de Estabilidad Financiera, primer semestre de 2026). El 30 % y el 40 % vienen de la clasificación del blog de educación financiera de Bancolombia, **leída en la fuente**: de 0 a 30 % «ideal», de 30 a 40 % «moderado» y más de 40 % «riesgoso». Es una guía de un banco, no una norma: ningún regulador los fija. El Banco de la República solo describe que la carga agregada de los hogares «se ha mantenido por debajo del 30 % durante la mayor parte de los últimos cinco años» (27,4 % al final de la serie): es una observación, no un umbral. **No se atribuye ningún umbral al FMI**: un resumen de prensa de 2017 lo hacía, pero no se pudo verificar, y los indicadores del FMI, el BIS y la Reserva Federal son agregados de la economía, sin umbrales individuales. El 50 % no es un nivel de salud financiera: coincide con el límite legal de descuento por libranza (Ley 1527 de 2012, art. 3, num. 5: el trabajador no puede recibir menos del 50 % del neto de su salario o pensión), que mide otra cosa y sobre otro denominador (el salario neto de descuentos de ley; la app divide sobre el ingreso mensual). El 20 % y el puntaje de cada tramo son criterio propio de Mi Comodoro, **sin fuente**. Los topes de descuento de nómina de otros países (México, Chile, Argentina) no se usan como tramos.
 
 **Casos especiales.** Sin deudas: 25 puntos. Con deuda pero sin ninguna cuota registrada: 12 puntos (neutro) y se pide registrar las cuotas, porque sin ese dato la carga no se puede medir. Con cuotas pero sin ingreso registrado: crítico.
 
@@ -116,7 +116,7 @@ Comprobado el 2 de diciembre de 2026. Las páginas web cambian: al citar en un t
 
 **Historia.** Hasta diciembre de 2026 el pilar dividía el saldo total entre el ingreso anual y le aplicaba los tramos de 36 % de las guías de prestamistas, que son de pagos mensuales: una hipoteca con cuota normal salía crítica. La fórmula nació el 13 de mayo de 2026 en el módulo de cuentas por pagar y se reescribió el 29 de mayo; ninguna de las dos versiones citó una fuente para esos tramos.
 
-**Referencias.** Leída: [CFPB, «What is a debt-to-income ratio?»](https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-en-1791/). También leída: [Bancolombia, «Capacidad de endeudamiento para crédito hipotecario: cómo calcularla»](https://blog.bancolombia.com/educacion-financiera/como-calcular-la-capacidad-de-endeudamiento/), de donde sale la clasificación de 30 % y 40 %. Los datos del Banco de la República (24,8 % de deuda sobre ingreso disponible a diciembre de 2025, 27,4 % de carga financiera a febrero de 2026) salen de resúmenes y de prensa, no de los informes originales: volver a abrirlos antes de citarlos en un texto público.
+**Referencias.** Leída: [CFPB, «What is a debt-to-income ratio?»](https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-en-1791/). También leída: [Bancolombia, «Capacidad de endeudamiento para crédito hipotecario: cómo calcularla»](https://blog.bancolombia.com/educacion-financiera/como-calcular-la-capacidad-de-endeudamiento/), de donde sale la clasificación de 30 % y 40 %. También leídos: Banco de la República, [Reporte de Estabilidad Financiera, primer semestre de 2026](https://www.banrep.gov.co/sites/default/files/publicaciones/archivos/reporte-estabilidad-financiera-1sem-2026.pdf) (definición y nivel agregado de la carga financiera) y la [Ley 1527 de 2012](https://normograma.dian.gov.co/dian/compilacion/docs/ley_1527_2012.htm) (tope de libranza). Falta confirmar la vigencia exacta del artículo 3 de esa ley y la cifra de 24,8 % de deuda sobre ingreso disponible, que sigue viniendo de resúmenes.
 
 ### Puntaje de salud financiera
 
@@ -165,7 +165,7 @@ Las columnas de utilidad y necesidad las completa quien revisa, con datos de uso
 
 ## Pendiente
 
-- Confirmar con los informes originales del Banco de la República sus definiciones y cifras, y buscar una fuente primaria para los 30 % y 40 % (hoy solo hay la clasificación de un blog de Bancolombia) y para los 20 % y 50 %.
+- Sin fuente primaria para los 30 % y 40 % (solo la clasificación de un banco; el informe especial «Carga financiera, primer semestre de 2019» del Banco de la República no se pudo leer por su protección anti-bots) ni para el 20 %. Antes de citar topes de otros países hay que leer la norma original.
 - Añadir un país nuevo solo con una fuente verificada de sus límites.
 - Declarar en la app los umbrales del puntaje como criterio propio y escribir un texto corto «¿En qué se basa?» junto a cada indicador.
 - Consultar el libro *All Your Worth* para citar la página de la regla 50/30/20.
