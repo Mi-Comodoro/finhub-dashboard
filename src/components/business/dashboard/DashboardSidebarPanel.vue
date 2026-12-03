@@ -4,7 +4,9 @@
 
   import Text from '@/components/atoms/typography/Text.vue'
   import CardInfo from '@/components/molecules/card-info/CardInfo.vue'
+  import InfoHint from '@/components/molecules/info-hint/InfoHint.vue'
   import SidebarPage from '@/components/templates/SidebarPage.vue'
+  import { INDICATOR_HINTS } from '@/data/indicatorHints'
   import type { GoalsData } from '@/types/api'
   import type { Currency } from '@/utils/currency'
   import { formatCompactCurrency, formatCurrency } from '@/utils/currency'
@@ -199,7 +201,11 @@
           icon="favorite"
           icon-variant="danger"
           icon-size="md"
-        />
+        >
+          <template #title-suffix>
+            <InfoHint :text="INDICATOR_HINTS.healthScore" label="¿Qué es la salud financiera?" />
+          </template>
+        </CardInfo>
 
         <div class="dashboard-sidebar__score-row">
           <span class="dashboard-sidebar__score-number" :class="scoreClass">
@@ -258,7 +264,14 @@
           icon="savings"
           icon-variant="warning"
           icon-size="md"
-        />
+        >
+          <template #title-suffix>
+            <InfoHint
+              :text="INDICATOR_HINTS.savings"
+              label="¿Qué significan planificado, sugerido y real?"
+            />
+          </template>
+        </CardInfo>
 
         <div class="dashboard-sidebar__savings">
           <div class="dashboard-sidebar__savings-row">

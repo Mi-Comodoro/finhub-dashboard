@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { onBeforeUnmount, ref, useId, watch } from 'vue'
+  import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 
   import type { InfoHintProps } from './types/info-hint.types'
 
@@ -10,6 +10,7 @@
 
   const bubbleId = useId()
   const buttonRef = ref<HTMLButtonElement | null>(null)
+  const bubbleRef = ref<HTMLElement | null>(null)
   const open = ref(false)
   const position = ref({ top: 0, left: 0 })
 
@@ -25,9 +26,22 @@
     }
   }
 
+  // Si la burbuja no cabe debajo del ícono, se abre hacia arriba
+  const flipIfNeeded = () => {
+    const rect = buttonRef.value?.getBoundingClientRect()
+    const height = bubbleRef.value?.getBoundingClientRect().height
+    if (!rect || !height) return
+    const fitsBelow = rect.bottom + EDGE_GAP + height <= window.innerHeight - EDGE_GAP
+    const fitsAbove = rect.top - EDGE_GAP - height >= EDGE_GAP
+    if (!fitsBelow && fitsAbove) {
+      position.value = { ...position.value, top: rect.top - EDGE_GAP - height }
+    }
+  }
+
   const show = () => {
     place()
     open.value = true
+    nextTick(flipIfNeeded)
   }
   const hide = () => {
     open.value = false
@@ -69,6 +83,7 @@
       <span
         v-if="open"
         :id="bubbleId"
+        ref="bubbleRef"
         role="tooltip"
         class="info-hint__bubble"
         :style="{
