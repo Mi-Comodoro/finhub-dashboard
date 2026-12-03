@@ -94,7 +94,7 @@ export function useDashboardPresenter() {
     const free = freeAmount.value ?? 0
     const currentCurrency = currency.value
     if (free > 0) {
-      return `Tienes ${formatCompactCurrency(free, currentCurrency)} libres — considera planificar tus gastos o abonar a una meta`
+      return `Tienes ${formatCompactCurrency(free, currentCurrency)} disponibles — considera planificar tus gastos o abonar a una meta`
     }
     if ((savingsExecutedPercentage.value ?? 0) >= 100) {
       return '¡Plan de ahorro ejecutado! Considera incrementarlo'

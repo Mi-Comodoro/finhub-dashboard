@@ -18,9 +18,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 2,
-    question: '¿Qué es el "Libre Sin Comprometer"?',
+    question: '¿Qué es el "Disponible"?',
     answer:
-      'Es el saldo que queda disponible después de separar el monto destinado al ahorro. Representa el dinero que puedes usar libremente para tus gastos del mes sin afectar tus metas de ahorro. Se calcula como: Ingreso total − Ahorro programado.'
+      'Es el dinero que tienes ahora: lo que has recibido este mes menos lo que ya gastaste y ahorraste. Se calcula como: Ingresos recibidos − Gastos pagados − Ahorros hechos. Mientras el presupuesto no ha empezado, muestra una estimación con lo planificado.'
   },
   {
     id: 3,
@@ -51,6 +51,12 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: '¿Qué es el puntaje de salud financiera?',
     answer:
       'Es un score del 0 al 100 que evalúa qué tan bien estás ejecutando tu plan financiero. Considera factores como: porcentaje de ahorro alcanzado, gastos dentro del presupuesto, aportes a metas realizados y consistencia mensual. Un puntaje de 80 o más se considera excelente.'
+  },
+  {
+    id: 8,
+    question: '¿Qué es lo "Comprometido"?',
+    answer:
+      'Es lo que ya planeaste pagar o ahorrar este mes y todavía no ha salido de tu bolsillo: tus gastos planificados pendientes más tus ahorros planificados pendientes. Aparece junto al Disponible para que recuerdes que parte de ese dinero ya tiene un destino.'
   }
 ]
 
@@ -86,9 +92,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'Interés que se calcula sobre el capital más los intereses acumulados en períodos anteriores. Hace que el ahorro crezca de forma exponencial con el tiempo.'
   },
   {
-    term: 'Libre Sin Comprometer',
+    term: 'Disponible',
     definition:
-      'Saldo restante después de separar el ahorro programado. Es el dinero disponible para gastar libremente durante el mes sin afectar las metas de ahorro.'
+      'El dinero que tienes ahora: lo que has recibido este mes menos lo que ya gastaste y ahorraste.'
+  },
+  {
+    term: 'Comprometido',
+    definition:
+      'Lo que ya planeaste pagar o ahorrar este mes y todavía no ha salido de tu bolsillo: gastos y ahorros planificados pendientes.'
   },
   {
     term: 'Meta de ahorro',
