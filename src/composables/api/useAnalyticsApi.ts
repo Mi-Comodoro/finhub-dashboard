@@ -74,6 +74,9 @@ export interface RecoveryPlanResponse {
   /** Solo crítico: habilitará pausar el ahorro y usar el fondo de emergencia */
   actionsEnabled: boolean
   budgetId: string | null
+  /** El ahorro del presupuesto está pausado; la tarjeta se muestra aunque la carga ya no sea alta */
+  savingsPaused: boolean
+  savingsPausedAt: string | null
   monthlyIncome: number
   debtPayments: number
   essentialExpenses: number
@@ -91,6 +94,13 @@ export interface RecoveryPlanResponse {
   }
 }
 
+export interface SavingsPauseResult {
+  savingsPaused: boolean
+  savingsPausedAt: string | null
+  /** Ahorros pendientes que quedaron omitidos al pausar */
+  skippedSavings: number
+}
+
 export function useAnalyticsApi() {
   // En SSR reenvia la cookie de sesion del request entrante (sin esto el BFF responde 401 al recargar)
   const requestFetch = import.meta.server ? useRequestFetch() : $fetch
@@ -102,6 +112,12 @@ export function useAnalyticsApi() {
 
   const getRecoveryPlan = () =>
     requestFetch<{ success: boolean; result: RecoveryPlanResponse }>('/api/analytics/recovery-plan')
+
+  const setSavingsPause = (budgetId: string, paused: boolean) =>
+    $fetch<{ success: boolean; result: SavingsPauseResult }>(
+      '/api/analytics/recovery-plan/savings-pause',
+      { method: 'POST', body: { budgetId, paused } }
+    )
 
   const getSavingsTrend = (year: number) =>
     requestFetch<{ success: boolean; result: SavingsTrendItem[] }>(
@@ -124,6 +140,7 @@ export function useAnalyticsApi() {
   return {
     getFinancialHealthScore,
     getRecoveryPlan,
+    setSavingsPause,
     getSavingsTrend,
     getCashFlowForecast,
     getNetPosition,

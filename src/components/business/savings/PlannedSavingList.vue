@@ -8,6 +8,7 @@
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
+  import { useRecoveryPlanApplication } from '@/composables/application/useRecoveryPlanApplication'
   import { useSavingPlannedApplication } from '@/composables/application/useSavingPlannedApplication'
   import { useFinancesStore } from '@/stores/finances.store'
   import DateUtils from '@/utils/date'
@@ -25,6 +26,13 @@
   )
 
   const financesStore = useFinancesStore()
+
+  // Con el ahorro pausado por el plan de recuperación, el aviso de ahorro automático no aplica
+  const { recoveryPlan } = useRecoveryPlanApplication()
+  const savingsPaused = computed(
+    () =>
+      recoveryPlan.value?.savingsPaused === true && recoveryPlan.value.budgetId === props.budgetId
+  )
 
   const {
     isLoading,
@@ -186,7 +194,11 @@
         </Text>
       </div>
     </template>
-    <AlertBanner variant="warning" icon="info">
+    <AlertBanner v-if="savingsPaused" variant="danger" icon="pause_circle">
+      El ahorro de este presupuesto está pausado por tu plan de recuperación: los ingresos nuevos no
+      generan ahorro. Puedes reactivarlo desde Analítica, en Salud Financiera.
+    </AlertBanner>
+    <AlertBanner v-else variant="warning" icon="info">
       Tu ahorro se activa con cada ingreso: apartamos el 20% cuando recibes dinero, para mantener tu
       plan en marcha de forma real y constante.
     </AlertBanner>
