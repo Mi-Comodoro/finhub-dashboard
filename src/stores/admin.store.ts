@@ -81,17 +81,14 @@ export const useAdminStore = defineStore('admin', {
       this.configItems = items
     },
 
-    updateConfigItem(key: string, value: string) {
-      const idx = this.configItems.findIndex(i => i.key === key)
-      if (idx !== -1) {
-        const existing = this.configItems[idx]!
-        this.configItems[idx] = {
-          key: existing.key,
-          value,
-          description: existing.description,
-          updatedAt: existing.updatedAt
-        }
-      }
+    upsertConfigItem(item: SystemConfigItem) {
+      const idx = this.configItems.findIndex(i => i.key === item.key)
+      if (idx !== -1) this.configItems[idx] = item
+      else this.configItems = [...this.configItems, item].sort((a, b) => a.key.localeCompare(b.key))
+    },
+
+    removeConfigItem(key: string) {
+      this.configItems = this.configItems.filter(i => i.key !== key)
     },
 
     setUsers(users: AdminUser[], pagination: AdminPagination) {

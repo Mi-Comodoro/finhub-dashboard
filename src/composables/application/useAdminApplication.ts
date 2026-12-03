@@ -7,8 +7,19 @@ import type {
   AnnouncementSegment,
   AnnouncementSendPayload,
   AuditLogFilters,
-  GrowthPeriod
+  GrowthPeriod,
+  SystemConfigCreatePayload,
+  SystemConfigHistoryEntry,
+  SystemConfigType
 } from '~/types/domain'
+
+const CONFIG_ERROR_FALLBACK = 'No se pudo completar la operación. Inténtalo de nuevo en un momento.'
+
+// El BFF deja el motivo del backend en data.message
+const getConfigErrorReason = (error: unknown): string => {
+  const message = (error as { data?: { message?: unknown } } | null)?.data?.message
+  return typeof message === 'string' && message ? message : CONFIG_ERROR_FALLBACK
+}
 
 const EXPORT_ERROR_FALLBACK = 'No se pudo exportar el archivo. Inténtalo de nuevo en un momento.'
 
@@ -137,21 +148,69 @@ export const useAdminApplication = () => {
       adminStore.setLoadingConfig(true)
       const { success, result } = await adminApi.getConfig()
       if (success && result) adminStore.setConfigItems(result)
-      return { success }
-    } catch {
-      return { success: false }
+      return { success, message: undefined as string | undefined }
+    } catch (err) {
+      return { success: false, message: getConfigErrorReason(err) }
     } finally {
       adminStore.setLoadingConfig(false)
     }
   }
 
-  const updateConfigItem = async (key: string, value: string) => {
+  const updateConfigItem = async (
+    key: string,
+    value: string,
+    type?: SystemConfigType,
+    description?: string
+  ) => {
     try {
-      const { success } = await adminApi.updateConfig(key, value)
-      if (success) adminStore.updateConfigItem(key, value)
-      return { success }
-    } catch {
-      return { success: false }
+      const { success, result } = await adminApi.updateConfig(key, value, type, description)
+      if (success && result) adminStore.upsertConfigItem(result)
+      return { success, message: undefined as string | undefined }
+    } catch (err) {
+      return { success: false, message: getConfigErrorReason(err) }
+    }
+  }
+
+  const createConfigItem = async (payload: SystemConfigCreatePayload) => {
+    try {
+      const { success, result } = await adminApi.createConfig(payload)
+      if (success && result) adminStore.upsertConfigItem(result)
+      return { success, message: undefined as string | undefined }
+    } catch (err) {
+      return { success: false, message: getConfigErrorReason(err) }
+    }
+  }
+
+  const deleteConfigItem = async (key: string) => {
+    try {
+      const { success } = await adminApi.deleteConfig(key)
+      if (success) adminStore.removeConfigItem(key)
+      return { success, message: undefined as string | undefined }
+    } catch (err) {
+      return { success: false, message: getConfigErrorReason(err) }
+    }
+  }
+
+  const fetchConfigHistory = async (key: string, page = 1, limit = 10) => {
+    try {
+      const { success, result } = await adminApi.getConfigHistory(key, page, limit)
+      return {
+        success,
+        message: undefined as string | undefined,
+        entries: (result?.data ?? []) as SystemConfigHistoryEntry[],
+        total: result?.total ?? 0,
+        page: result?.page ?? page,
+        limit: result?.limit ?? limit
+      }
+    } catch (err) {
+      return {
+        success: false,
+        message: getConfigErrorReason(err),
+        entries: [] as SystemConfigHistoryEntry[],
+        total: 0,
+        page,
+        limit
+      }
     }
   }
 
@@ -253,6 +312,9 @@ export const useAdminApplication = () => {
     clearSelectedUser,
     fetchConfig,
     updateConfigItem,
+    createConfigItem,
+    deleteConfigItem,
+    fetchConfigHistory,
     fetchAnnouncements,
     sendAnnouncement,
     previewAnnouncementCount,
