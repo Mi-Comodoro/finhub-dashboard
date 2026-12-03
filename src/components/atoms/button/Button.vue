@@ -150,7 +150,7 @@
   }
 
   .btn--danger {
-    @apply bg-danger-500 text-white hover:bg-danger-700 focus:ring-danger-500 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500;
+    @apply bg-danger-600 text-white hover:bg-danger-700 focus:ring-danger-500 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500;
   }
 
   .btn--ghost {

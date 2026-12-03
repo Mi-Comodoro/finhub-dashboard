@@ -115,7 +115,7 @@
   }
 
   .user-avatar-dropdown__initials {
-    @apply flex h-full w-full items-center justify-center rounded-full bg-primary-500 text-sm font-semibold text-white;
+    @apply flex h-full w-full items-center justify-center rounded-full bg-primary-700 text-sm font-semibold text-white;
   }
 
   .user-avatar-dropdown__menu {

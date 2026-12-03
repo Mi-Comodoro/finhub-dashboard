@@ -268,7 +268,7 @@
   }
 
   .profile-modal__avatar {
-    @apply flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-primary-500;
+    @apply flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-primary-700;
   }
 
   .profile-modal__avatar-img {

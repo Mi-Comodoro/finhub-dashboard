@@ -87,6 +87,6 @@
     @apply mt-2 flex flex-wrap items-center gap-2;
   }
   .profile-header__status-indicator {
-    @apply inline-flex items-center rounded-full bg-green-100 px-2.5 py-1;
+    @apply inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 dark:bg-green-900/30;
   }
 </style>
