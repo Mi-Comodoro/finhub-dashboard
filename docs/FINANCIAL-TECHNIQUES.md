@@ -108,7 +108,7 @@ Comprobado el 2 de diciembre de 2026. Las páginas web cambian: al citar en un t
 | 40 % a 50 % | 5 | Alto riesgo |
 | más de 50 % | 0 | Crítico |
 
-**De dónde salen los tramos.** El 30 % y el 40 % son los niveles que el FMI cita como «riesgoso» y «vulnerable» para la carga financiera de los hogares (así los recoge el Banco de la República) y los que usan los bancos colombianos para clasificar cuotas sobre ingresos: de 30 a 40 % moderado, más de 40 % riesgoso. El 20 % y el 50 % son subdivisiones propias de Mi Comodoro, **sin fuente**. Son criterios de orientación, no normas de crédito.
+**De dónde salen los tramos.** El 30 % y el 40 % vienen de la clasificación de cuotas sobre ingreso mensual que publica el blog de educación financiera de Bancolombia, **leída en la fuente**: de 0 a 30 % «ideal», de 30 a 40 % «moderado» y más de 40 % «riesgoso». Es una guía de un banco, no una norma ni una cifra de un organismo oficial. Un resumen de prensa de 2017 atribuye esos mismos 30 % y 40 % al FMI como niveles «riesgoso» y «vulnerable» de la carga financiera de los hogares colombianos; **esa atribución no se pudo verificar** en una fuente original (el PDF del Banco de la República no se pudo leer y La República, 9 de julio de 2026, no trae ningún umbral oficial). Para esa misma carga, un experto citado por La República dice que lo ideal es mantenerla por debajo de 20 % a 25 %: es una opinión. El 20 % y el 50 % son subdivisiones propias de Mi Comodoro, **sin fuente**.
 
 **Casos especiales.** Sin deudas: 25 puntos. Con deuda pero sin ninguna cuota registrada: 12 puntos (neutro) y se pide registrar las cuotas, porque sin ese dato la carga no se puede medir. Con cuotas pero sin ingreso registrado: crítico.
 
@@ -116,7 +116,7 @@ Comprobado el 2 de diciembre de 2026. Las páginas web cambian: al citar en un t
 
 **Historia.** Hasta diciembre de 2026 el pilar dividía el saldo total entre el ingreso anual y le aplicaba los tramos de 36 % de las guías de prestamistas, que son de pagos mensuales: una hipoteca con cuota normal salía crítica. La fórmula nació el 13 de mayo de 2026 en el módulo de cuentas por pagar y se reescribió el 29 de mayo; ninguna de las dos versiones citó una fuente para esos tramos.
 
-**Referencias.** Leída: [CFPB, «What is a debt-to-income ratio?»](https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-en-1791/). Los datos del Banco de la República, del FMI y de los bancos colombianos salen de resúmenes de búsqueda, no de los originales: volver a abrirlos antes de citarlos en un texto público.
+**Referencias.** Leída: [CFPB, «What is a debt-to-income ratio?»](https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-en-1791/). También leída: [Bancolombia, «Capacidad de endeudamiento para crédito hipotecario: cómo calcularla»](https://blog.bancolombia.com/educacion-financiera/como-calcular-la-capacidad-de-endeudamiento/), de donde sale la clasificación de 30 % y 40 %. Los datos del Banco de la República (24,8 % de deuda sobre ingreso disponible a diciembre de 2025, 27,4 % de carga financiera a febrero de 2026) salen de resúmenes y de prensa, no de los informes originales: volver a abrirlos antes de citarlos en un texto público.
 
 ### Puntaje de salud financiera
 
@@ -165,7 +165,7 @@ Las columnas de utilidad y necesidad las completa quien revisa, con datos de uso
 
 ## Pendiente
 
-- Confirmar con los originales los datos del Banco de la República, del FMI y de los bancos colombianos que sustentan el 30 y el 40 %, y buscar fuente para el 20 y el 50 %.
+- Confirmar con los informes originales del Banco de la República sus definiciones y cifras, y buscar una fuente primaria para los 30 % y 40 % (hoy solo hay la clasificación de un blog de Bancolombia) y para los 20 % y 50 %.
 - Añadir un país nuevo solo con una fuente verificada de sus límites.
 - Declarar en la app los umbrales del puntaje como criterio propio y escribir un texto corto «¿En qué se basa?» junto a cada indicador.
 - Consultar el libro *All Your Worth* para citar la página de la regla 50/30/20.
