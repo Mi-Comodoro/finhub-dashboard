@@ -33,7 +33,8 @@
     fetchUsers,
     fetchUserDetail,
     changeRole,
-    clearSelectedUser
+    clearSelectedUser,
+    exportUsersCsv
   } = useAdminApplication()
 
   const { success: successToast, error: errorToast } = useFeedback()
@@ -100,6 +101,35 @@
     currentPage.value = 1
   })
 
+  // ── Exportar CSV ───────────────────────────────────────────────────────
+  const isExporting = ref(false)
+  const exportError = ref('')
+
+  // Pide el CSV al servidor con los mismos filtros de la lista y se lo entrega al navegador
+  const handleExport = async () => {
+    isExporting.value = true
+    exportError.value = ''
+    const { success, message, fileName, blob } = await exportUsersCsv({
+      search: searchQuery.value.trim() || undefined,
+      role: filterRole.value === 'all' ? undefined : (filterRole.value as AdminUser['role']),
+      status:
+        filterStatus.value === 'all' ? undefined : (filterStatus.value as 'active' | 'inactive')
+    })
+    isExporting.value = false
+
+    if (!success || !blob) {
+      exportError.value = message ?? 'No se pudo exportar el archivo.'
+      return
+    }
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   // ── Detail slideover ───────────────────────────────────────────────────
   const showDetailPanel = ref(false)
 
@@ -165,6 +195,22 @@
             {{ filteredUsers.length }} de {{ pagination.total }} usuarios
           </Text>
         </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon="download"
+          :loading="isExporting"
+          :disabled="isExporting || isLoading"
+          @click="handleExport"
+        >
+          Exportar CSV
+        </Button>
+      </div>
+
+      <div v-if="exportError" class="admin-users-page__error" role="alert">
+        <Text size="sm" weight="medium" class="admin-users-page__error-text">
+          {{ exportError }}
+        </Text>
       </div>
 
       <div class="admin-users-page__filters">
@@ -411,7 +457,7 @@
   }
 
   .admin-users-page__error {
-    @apply mx-5 mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3;
+    @apply mx-5 my-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3;
     @apply dark:border-red-800 dark:bg-red-900/20;
   }
 
