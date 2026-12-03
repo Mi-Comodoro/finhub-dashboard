@@ -7,6 +7,7 @@
   import type { HeadingColor } from '@/components/atoms/typography/types/heading.types'
   import type { TextColor } from '@/components/atoms/typography/types/text.types'
   import CardInfo from '@/components/molecules/card-info/CardInfo.vue'
+  import InfoHint from '@/components/molecules/info-hint/InfoHint.vue'
   import { useFinancesStore } from '@/stores/finances.store'
   import { formatCompactCurrency, formatCurrency } from '@/utils/currency'
   import DateUtils from '@/utils/date'
@@ -30,6 +31,8 @@
       currencyTextClass?: string
       showProgressbar?: boolean
       showAlert?: boolean
+      /** Explicación corta del indicador; muestra un ícono de ayuda junto al título */
+      hint?: string
       progressPercentage?: number
       pendingPercentage?: number
       textFooter?: string
@@ -64,6 +67,7 @@
       pendingPercentage: 0,
       showProgressbar: false,
       showAlert: false,
+      hint: '',
       textFooter: '',
       amount: null,
       titleColor: 'primary',
@@ -246,7 +250,15 @@
             :icon-bg-class="iconBgClass"
             :icon-text-class="iconTextClass"
             icon-size="md"
-          />
+          >
+            <template v-if="hint" #title-suffix>
+              <InfoHint
+                :text="hint"
+                :label="`¿Qué es ${title}?`"
+                :tone="variant === 'accent' ? 'on-dark' : 'default'"
+              />
+            </template>
+          </CardInfo>
         </div>
       </div>
 

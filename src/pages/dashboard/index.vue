@@ -25,6 +25,7 @@
   import { useSetupApplication } from '@/composables/application/useSetupApplication'
   import { useBudgetBalancePresenter } from '@/composables/presenters/useBudgetBalancePresenter'
   import { useCommon } from '@/composables/useCommon'
+  import { INDICATOR_HINTS } from '@/data/indicatorHints'
   import { formatCurrency, percentOf, subtractAmounts } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
   import { getFreeBalanceStatus } from '@/utils/free-balance'
@@ -372,6 +373,7 @@
         <div v-else-if="expectedAmount" class="dashboard-page__cards">
           <FinancialProgressCard
             :title="'Ingresos'"
+            :hint="INDICATOR_HINTS.income"
             :amount="incomeBase || 0"
             title-color="white"
             text-color="white"
@@ -383,6 +385,7 @@
           />
           <FinancialProgressCard
             :title="'Ahorro Sugerido/Mes'"
+            :hint="INDICATOR_HINTS.suggestedSavings"
             :amount="Number(suggestedSavings) || 0"
             title-color="white"
             text-color="white"
@@ -394,6 +397,7 @@
           />
           <FinancialProgressCard
             :title="'Disponible'"
+            :hint="INDICATOR_HINTS.available"
             :subtitle="`Comprometido: ${formatCurrency(committed, currency)}`"
             :amount="available"
             icon-name="payments"

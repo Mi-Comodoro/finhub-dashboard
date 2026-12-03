@@ -97,16 +97,25 @@
         :class-name="['rounded-md', 'p-2', styles.icon].join(' ')"
       />
       <div :class="['card-info__text', { 'card-info__text--spaced': verticalSpace }]">
-        <Heading
-          :level="level"
-          :size="titleSize"
-          :weight="weight"
-          :color="color"
-          :title="title"
-          :class="['card-info__title', `card-info__title--${titleLines}`]"
+        <div
+          :class="[
+            'card-info__title-row',
+            { 'card-info__title-row--suffix': $slots['title-suffix'] }
+          ]"
         >
-          {{ title }}
-        </Heading>
+          <Heading
+            :level="level"
+            :size="titleSize"
+            :weight="weight"
+            :color="color"
+            :title="title"
+            :class="['card-info__title', `card-info__title--${titleLines}`]"
+          >
+            {{ title }}
+          </Heading>
+          <!-- Opcional: ícono de ayuda u otro adorno junto al título -->
+          <slot name="title-suffix" />
+        </div>
         <Text
           v-if="subTitle && !subTitleVariant"
           :size="subTitleSize"
@@ -141,6 +150,13 @@
   }
   .card-info__text {
     @apply flex min-w-0 flex-col;
+  }
+  /* Sin adorno, el contenedor no afecta el diseño; con adorno, título y adorno van en una fila */
+  .card-info__title-row {
+    @apply contents;
+  }
+  .card-info__title-row--suffix {
+    @apply flex min-w-0 items-center gap-1.5;
   }
   .card-info__text--spaced {
     @apply space-y-2;
