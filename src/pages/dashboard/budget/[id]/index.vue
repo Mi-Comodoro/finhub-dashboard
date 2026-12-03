@@ -626,7 +626,7 @@
   }
 
   .budget-detail__closed-badge {
-    @apply mx-4 flex items-center gap-2 text-neutral-500;
+    @apply mx-4 flex items-center gap-2 text-neutral-600 dark:text-neutral-400;
   }
 
   .budget-detail__layout {
@@ -664,7 +664,7 @@
   }
 
   .budget-detail__empty-icon {
-    @apply text-slate-400 dark:text-neutral-500;
+    @apply text-slate-600 dark:text-neutral-400;
   }
 
   .budget-detail__empty-button {
@@ -687,7 +687,7 @@
   }
 
   .coming-soon-card__description {
-    @apply text-neutral-500;
+    @apply text-neutral-600;
     @apply dark:text-neutral-400;
   }
 
@@ -717,7 +717,7 @@
   }
 
   .bill-import-modal__day {
-    @apply text-xs text-neutral-500 dark:text-neutral-400;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .bill-import-modal__actions {

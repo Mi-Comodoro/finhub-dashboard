@@ -108,7 +108,7 @@
     @apply text-danger-500;
   }
   .add-bucket-modal__optional {
-    @apply text-xs text-neutral-400;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
   .add-bucket-modal__input {
     @apply rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-800;

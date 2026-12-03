@@ -275,7 +275,7 @@
   }
 
   .saving-distribution-form__input-suffix {
-    @apply text-xs font-semibold text-neutral-500;
+    @apply text-xs font-semibold text-neutral-600 dark:text-neutral-400;
   }
 
   .saving-distribution-form__slider {

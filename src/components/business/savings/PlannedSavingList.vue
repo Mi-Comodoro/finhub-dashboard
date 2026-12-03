@@ -422,7 +422,7 @@
   }
 
   .planned-saving-list__group-icon {
-    @apply shrink-0 text-slate-500;
+    @apply shrink-0 text-slate-600 dark:text-slate-400;
   }
 
   .planned-saving-list__group-name {
@@ -513,7 +513,7 @@
   }
 
   .planned-saving-list__goal-panel-title {
-    @apply block px-2 py-1 text-xs font-semibold uppercase text-neutral-400;
+    @apply block px-2 py-1 text-xs font-semibold uppercase text-neutral-600 dark:text-neutral-400;
   }
 
   .planned-saving-list__goal-option {
@@ -522,7 +522,7 @@
   }
 
   .planned-saving-list__goal-option-icon {
-    @apply text-base text-neutral-500;
+    @apply text-base text-neutral-600 dark:text-neutral-400;
   }
 
   .planned-saving-list__goal-option-name {
