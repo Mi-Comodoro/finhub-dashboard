@@ -106,7 +106,20 @@
       </Text>
     </div>
 
-    <div v-if="isLoading" class="saving-distribution-form__skeleton" />
+    <div v-if="isLoading" class="saving-distribution-form__skeleton" aria-hidden="true">
+      <div
+        class="saving-distribution-form__skeleton-block saving-distribution-form__skeleton-block--shortcuts"
+      />
+      <div
+        class="saving-distribution-form__skeleton-block saving-distribution-form__skeleton-block--rows"
+      />
+      <div
+        class="saving-distribution-form__skeleton-block saving-distribution-form__skeleton-block--total"
+      />
+      <div
+        class="saving-distribution-form__skeleton-block saving-distribution-form__skeleton-block--banner"
+      />
+    </div>
 
     <AlertBanner v-else-if="rows.length === 0" icon="info" variant="warning">
       <Text size="xs" color="warning">
@@ -234,8 +247,29 @@
     @apply text-primary-900 dark:text-primary-200;
   }
 
+  /* Imita la altura del contenido final para que el modal no salte al cargar */
   .saving-distribution-form__skeleton {
-    @apply h-40 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-neutral-700;
+    @apply flex w-full flex-col gap-3;
+  }
+
+  .saving-distribution-form__skeleton-block {
+    @apply w-full animate-pulse rounded-xl bg-slate-100 dark:bg-neutral-700;
+  }
+
+  .saving-distribution-form__skeleton-block--shortcuts {
+    @apply h-8 w-2/3;
+  }
+
+  .saving-distribution-form__skeleton-block--rows {
+    height: 12rem;
+  }
+
+  .saving-distribution-form__skeleton-block--total {
+    @apply h-9;
+  }
+
+  .saving-distribution-form__skeleton-block--banner {
+    @apply h-11;
   }
 
   .saving-distribution-form__shortcuts {
