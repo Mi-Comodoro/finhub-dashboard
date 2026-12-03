@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { parsePhoneNumberFromString } from 'libphonenumber-js'
   import { ref, watch } from 'vue'
 
   import Button from '@/components/atoms/button/Button.vue'
@@ -123,8 +124,8 @@
     if (!/^\d+$/.test(phoneNumber.value)) {
       return 'El teléfono solo debe contener números'
     }
-    if (phoneNumber.value.length < 7) {
-      return 'El teléfono debe tener al menos 7 dígitos'
+    if (!parsePhoneNumberFromString(`${dialCode.value}${phoneNumber.value}`)?.isValid()) {
+      return 'El teléfono no es válido para el indicativo seleccionado'
     }
     if (!password.value || password.value.length < 8) {
       return 'La contraseña debe tener al menos 8 caracteres'
