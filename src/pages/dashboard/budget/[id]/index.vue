@@ -459,7 +459,7 @@
     <div class="budget-detail__layout">
       <div class="budget-detail__main">
         <BudgetInsights :budget-status="planStatus" />
-        <PlannedSavingList :budget-id="budgetId" />
+        <PlannedSavingList :budget-id="budgetId" :savings-percentage="plan?.limits?.savings" />
         <ExpensePlannedSection
           ref="expenseSectionRef"
           :budget-id="budgetId"
