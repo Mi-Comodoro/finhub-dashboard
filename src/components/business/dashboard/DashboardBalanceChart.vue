@@ -87,7 +87,7 @@
           type: 'bar',
           data: [props.receivedIncome, props.generatedSavings, props.paidExpenses],
           itemStyle: {
-            color: '#14b8a6'
+            color: CHART_COLORS.income
           }
         }
       ]

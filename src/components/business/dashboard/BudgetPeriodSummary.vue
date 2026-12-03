@@ -156,7 +156,7 @@
   }
 
   .budget-summary__icon {
-    @apply text-base text-neutral-400;
+    @apply text-base text-neutral-600 dark:text-neutral-400;
   }
 
   .budget-summary__period {

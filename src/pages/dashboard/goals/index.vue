@@ -1186,7 +1186,7 @@
   }
 
   .goals-page__distribution-empty-desc {
-    @apply max-w-[180px] text-xs text-neutral-400;
+    @apply max-w-[180px] text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .goals-page__distribution-list {

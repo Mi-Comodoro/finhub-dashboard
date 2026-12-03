@@ -257,7 +257,7 @@
   }
 
   .expense-planned-form__view-label {
-    @apply text-sm font-medium text-neutral-500;
+    @apply text-sm font-medium text-neutral-600;
     @apply dark:text-neutral-400;
   }
 

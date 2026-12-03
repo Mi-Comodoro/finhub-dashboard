@@ -82,7 +82,7 @@
   }
 
   .budget-setup-banner__step {
-    @apply flex items-start gap-3 text-neutral-500;
+    @apply flex items-start gap-3 text-neutral-600 dark:text-neutral-400;
   }
 
   .budget-setup-banner__step--done {

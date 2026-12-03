@@ -240,7 +240,7 @@
     @apply text-secondary-700;
   }
   .allocation-slider__money {
-    @apply text-xs font-normal text-neutral-500;
+    @apply text-xs font-normal text-neutral-600 dark:text-neutral-400;
   }
   .allocation-slider__range {
     @apply h-2 w-full cursor-pointer appearance-none rounded-lg bg-neutral-200;
@@ -252,7 +252,7 @@
     accent-color: theme('colors.success.500');
   }
   .allocation-slider__hint {
-    @apply text-xs italic text-neutral-400;
+    @apply text-xs italic text-neutral-600 dark:text-neutral-400;
   }
   .allocation-slider__readonly-bar {
     @apply h-2 w-full overflow-hidden rounded-lg bg-neutral-200;

@@ -146,8 +146,8 @@
   }
 
   .goal-stepper__step--pending .goal-stepper__icon-wrapper {
-    @apply border-neutral-300 bg-white text-neutral-400;
-    @apply dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-500;
+    @apply border-neutral-300 bg-white text-neutral-600 dark:text-neutral-400;
+    @apply dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-400;
   }
 
   .goal-stepper__icon {
@@ -186,20 +186,20 @@
   }
 
   .goal-stepper__step--pending .goal-stepper__label {
-    @apply text-neutral-400 dark:text-neutral-500;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   .goal-stepper__description {
-    @apply hidden text-[10px] leading-snug text-neutral-500 dark:text-neutral-400 sm:block;
+    @apply hidden text-xs leading-snug text-neutral-600 dark:text-neutral-400 sm:block;
   }
 
   .goal-stepper__step--pending .goal-stepper__description {
-    @apply text-neutral-400 dark:text-neutral-600;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   /* Badge intereses activos */
   .goal-stepper__interest-badge {
-    @apply mt-0.5 flex items-center gap-0.5 rounded-full bg-warning-100 px-1.5 py-0.5 text-[10px] font-semibold text-warning-700;
+    @apply mt-0.5 flex items-center gap-0.5 rounded-full bg-warning-100 px-1.5 py-0.5 text-xs font-semibold text-warning-700;
     @apply dark:bg-warning-900/30 dark:text-warning-400;
   }
 

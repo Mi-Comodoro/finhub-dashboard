@@ -419,7 +419,7 @@
   }
 
   .dashboard-sidebar__pillar-note {
-    @apply text-neutral-400 dark:text-neutral-500;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   .dashboard-sidebar__pillar-fill {
@@ -516,7 +516,7 @@
   }
 
   .dashboard-sidebar__bill-days--ok {
-    @apply text-slate-500 dark:text-neutral-400;
+    @apply text-slate-600 dark:text-neutral-400;
   }
 
   /* Link */
@@ -556,7 +556,7 @@
   }
 
   .dashboard-sidebar__savings-real--neutral {
-    @apply text-neutral-500 dark:text-neutral-400;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   /* Skeleton */

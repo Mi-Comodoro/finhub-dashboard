@@ -92,7 +92,7 @@
   }
 
   .budget-closed-banner__subtitle {
-    @apply text-xs text-neutral-500;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .budget-closed-banner__actions {
