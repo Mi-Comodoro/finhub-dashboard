@@ -192,6 +192,13 @@
     }
   })
 
+  // Sin cuenta de ahorro no se puede crear una meta: el texto y la acción dependen de eso
+  const goalsEmptyDescription = computed(() =>
+    isAccountCreated.value
+      ? 'Crea tu primera meta y empieza a ahorrar con un propósito claro.'
+      : 'Primero crea una cuenta de ahorro; con ella podrás definir tus metas y organizar tus finanzas.'
+  )
+
   const showAccountSavingsForm = ref(false)
   const createAccountSavings = () => {
     editingAccount.value = null
@@ -605,10 +612,23 @@
       <EmptyState
         v-else
         title="Aún no tienes metas"
-        description="Primero crea tus cuentas para poder definir tus metas financieras y comenzar a organizar tus finanzas de manera efectiva."
+        :description="goalsEmptyDescription"
         illustration="no-goals"
         class="goals-page__empty-section"
-      />
+      >
+        <Button
+          v-if="isAccountCreated"
+          variant="primary"
+          size="sm"
+          icon="add_task"
+          @click="createGoalsForm"
+        >
+          Crear mi primera meta
+        </Button>
+        <Button v-else variant="primary" size="sm" icon="add" @click="createAccountSavings">
+          Crear cuenta de ahorro
+        </Button>
+      </EmptyState>
 
       <div class="goals-page__sidebar">
         <SidebarPage>

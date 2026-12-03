@@ -536,7 +536,11 @@
           title="Sin cobros registrados"
           description="Registra el dinero que te deben para hacer seguimiento."
           illustration="no-transactions"
-        />
+        >
+          <Button variant="primary" size="sm" icon="add" @click="openCreateReceivable">
+            Agregar cobro
+          </Button>
+        </EmptyState>
       </div>
     </section>
 
@@ -626,7 +630,11 @@
           title="Sin deudas registradas"
           description="Agrega tus préstamos, tarjetas y otros compromisos."
           illustration="no-transactions"
-        />
+        >
+          <Button variant="primary" size="sm" icon="add" @click="openCreatePayable">
+            Agregar deuda
+          </Button>
+        </EmptyState>
 
         <template v-else>
           <div
