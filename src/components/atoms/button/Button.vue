@@ -90,16 +90,18 @@
    Sizes
    =======================*/
 
+  /* En pantallas menores a 768 px (táctiles) todos los botones miden al menos 44 px de alto:
+     WCAG 2.5.8 exige 24 px, y 44 px es la recomendación de WCAG 2.5.5 y de Apple */
   .btn--xs {
-    @apply min-h-7 px-2 py-0 text-xs;
+    @apply min-h-7 px-2 py-0 text-xs max-md:min-h-11;
   }
 
   .btn--sm {
-    @apply min-h-8 px-3 py-0 text-xs;
+    @apply min-h-8 px-3 py-0 text-xs max-md:min-h-11;
   }
 
   .btn--md {
-    @apply min-h-10 px-4 py-2 text-sm;
+    @apply min-h-10 px-4 py-2 text-sm max-md:min-h-11;
   }
 
   .btn--lg {
@@ -117,15 +119,15 @@
   }
 
   .btn--icon-only.btn--xs {
-    @apply h-7 w-7;
+    @apply h-7 w-7 max-md:h-11 max-md:w-11;
   }
 
   .btn--icon-only.btn--sm {
-    @apply h-8 w-8;
+    @apply h-8 w-8 max-md:h-11 max-md:w-11;
   }
 
   .btn--icon-only.btn--md {
-    @apply h-10 w-10;
+    @apply h-10 w-10 max-md:h-11 max-md:w-11;
   }
 
   .btn--icon-only.btn--lg {
