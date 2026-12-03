@@ -92,6 +92,8 @@ export const useActiveBudgetApplication = () => {
   const enabled = async () => {
     const budgetId = budgetStore.currentBudgetPlan?.id ?? ''
     if (!budgetId) return
+    // Un presupuesto cerrado no se reactiva: hay que crear el del mes actual
+    if (budgetStore.currentBudgetPlan?.status === 'CLOSED') return
 
     // 2. Usa la función ya desestructurada arriba
     await enableBudget(budgetId)

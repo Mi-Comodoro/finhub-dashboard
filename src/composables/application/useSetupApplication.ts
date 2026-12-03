@@ -24,6 +24,9 @@ export const useSetupApplication = () => {
   const budgetWarningMessage = ref('')
   const budgetNextMessage = ref('')
   const budgetMissingMessage = ref('')
+  // Cuando el único presupuesto encontrado ya está cerrado, la persona debe crear el del mes actual
+  const needsNewBudget = ref(false)
+  const newBudgetLabel = ref('')
 
   const resetBudgetFallback = () => {
     isUsingPreviousBudget.value = false
@@ -31,6 +34,8 @@ export const useSetupApplication = () => {
     budgetWarningMessage.value = ''
     budgetNextMessage.value = ''
     budgetMissingMessage.value = ''
+    needsNewBudget.value = false
+    newBudgetLabel.value = ''
   }
 
   const getPreviousPeriod = () => {
@@ -84,6 +89,17 @@ export const useSetupApplication = () => {
     if (!previousBudget) return null
 
     isUsingPreviousBudget.value = true
+
+    if (previousBudget.status === 'CLOSED') {
+      const monthName = (period: { month: number; year: number }) =>
+        new Date(period.year, period.month - 1, 1).toLocaleDateString('es', { month: 'long' })
+      const current = getCurrentPeriod()
+      needsNewBudget.value = true
+      newBudgetLabel.value = `Crear presupuesto de ${monthName(current)}`
+      budgetWarningMessage.value = `Tu presupuesto de ${monthName(previousPeriod)} de ${previousPeriod.year} ya está cerrado. Crea el de ${monthName(current)} de ${current.year} para seguir registrando movimientos.`
+      return previousBudget.id
+    }
+
     budgetWarningMessage.value =
       'No encontramos un presupuesto para el mes actual. Te mostramos el del mes anterior para que puedas revisarlo, cerrarlo y crear manualmente el nuevo periodo.'
 
@@ -172,6 +188,8 @@ export const useSetupApplication = () => {
     budgetMissingMessage,
     budgetWarningMessage,
     budgetNextMessage,
+    needsNewBudget,
+    newBudgetLabel,
     currentBudgetId,
     isUsingPreviousBudget,
     isUsingNextBudget,

@@ -65,6 +65,7 @@
   const isBudgetPending = computed(
     () => !!selectedBudgetStatus.value && selectedBudgetStatus.value === 'PLANNED'
   )
+  const isBudgetClosed = computed(() => selectedBudgetStatus.value === 'CLOSED')
   const isActivatingBudget = ref(false)
 
   const goToSavingsSetup = () => navigateTo('/dashboard/goals')
@@ -341,7 +342,7 @@
           variant="primary"
           size="sm"
           icon="add"
-          :disabled="isBudgetPending"
+          :disabled="isBudgetPending || isBudgetClosed"
           @click="openQuickModal"
         >
           Nueva transacción
@@ -358,6 +359,20 @@
       @activate="activateSelectedBudget"
       @go-to-setup="goToSavingsSetup"
     />
+
+    <AlertBanner
+      v-if="isBudgetClosed"
+      title="No hay presupuesto activo"
+      variant="warning"
+      icon="warning"
+    >
+      <Text size="sm" color="warning">
+        El presupuesto seleccionado está cerrado. Crea el del mes actual para registrar movimientos.
+      </Text>
+      <Button variant="primary" size="sm" @click="navigateTo('/dashboard/budget?crear=1')">
+        Ir a Presupuestos
+      </Button>
+    </AlertBanner>
 
     <div v-if="!isLoading && budgetPlans.length === 0" class="transactions-page__empty">
       <EmptyState
