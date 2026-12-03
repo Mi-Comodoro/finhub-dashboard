@@ -182,14 +182,19 @@
     )
     if (valid) return true
 
+    const titles = {
+      'no-income': 'Falta registrar un ingreso',
+      insufficient: 'Todavía no alcanza el saldo',
+      unavailable: 'No pudimos revisar tu saldo'
+    }
     const descriptions = {
-      'no-income':
-        'Aún no has registrado ingresos en este presupuesto. Registra un ingreso primero.',
-      insufficient: `Tu saldo disponible es ${formatCurrency(balance, props.currency)} y el monto es ${formatCurrency(amount, props.currency)}.`,
-      unavailable: 'No pudimos verificar tu saldo disponible. Inténtalo de nuevo.'
+      'no-income': 'Para registrar gastos, primero registra el ingreso del mes.',
+      insufficient: `Tienes ${formatCurrency(balance, props.currency)} disponibles y el monto es de ${formatCurrency(amount, props.currency)}. Puedes registrar un monto menor.`,
+      unavailable:
+        'No pudimos revisar tu saldo en este momento. Inténtalo de nuevo en unos segundos.'
     }
     show({
-      title: reason === 'unavailable' ? 'No se pudo validar el saldo' : 'Saldo insuficiente',
+      title: titles[reason ?? 'unavailable'],
       description: descriptions[reason ?? 'unavailable'],
       type: 'error'
     })

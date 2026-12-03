@@ -185,8 +185,8 @@
       <div v-if="!canPlanExpenses" class="expense-section__notice" role="status">
         <span class="material-symbols-outlined expense-section__notice-icon">info</span>
         <Text size="sm" color="muted">
-          Aún no puedes planificar gastos: este presupuesto no tiene ingresos esperados ni saldo
-          disponible. Registra un ingreso esperado o recibe un ingreso para habilitarlo.
+          Para planificar gastos, este presupuesto necesita un ingreso esperado o saldo disponible.
+          Agrega un ingreso esperado o recibe un ingreso y se habilita.
         </Text>
       </div>
 

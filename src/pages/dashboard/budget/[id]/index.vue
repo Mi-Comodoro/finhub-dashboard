@@ -90,8 +90,8 @@
       const { success, blocked } = await activate(budgetId)
       if (blocked) {
         errorToast(
-          'Aún no puedes activar el presupuesto',
-          'Completa tus metas de ahorro y la distribución del ahorro primero.'
+          'Falta un paso para activar tu presupuesto',
+          'Completa tus metas de ahorro y su distribución. Te llevamos allí.'
         )
         await goToSavingsSetup()
         return
