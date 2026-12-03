@@ -19,9 +19,12 @@
   const props = withDefaults(
     defineProps<{
       budgetId?: string
+      /** Porcentaje de ahorro del presupuesto; sin él se omite la cifra */
+      savingsPercentage?: number
     }>(),
     {
-      budgetId: ''
+      budgetId: '',
+      savingsPercentage: undefined
     }
   )
 
@@ -182,7 +185,11 @@
     icon="savings"
     icon-variant="primary"
     title="Plan de Ahorro"
-    sub-title="20% del total de tus Ingresos"
+    :sub-title="
+      savingsPercentage
+        ? `${savingsPercentage}% del total de tus Ingresos`
+        : 'Del total de tus Ingresos'
+    "
     class="planned-saving-list"
   >
     <template #action>
@@ -199,8 +206,9 @@
       generan ahorro. Puedes reactivarlo desde Analítica, en Salud Financiera.
     </AlertBanner>
     <AlertBanner v-else variant="warning" icon="info">
-      Tu ahorro se activa con cada ingreso: apartamos el 20% cuando recibes dinero, para mantener tu
-      plan en marcha de forma real y constante.
+      Tu ahorro se activa con cada ingreso: apartamos
+      {{ savingsPercentage ? `el ${savingsPercentage}%` : 'una parte' }}
+      cuando recibes dinero, para mantener tu plan en marcha de forma real y constante.
     </AlertBanner>
     <!-- Estado de carga -->
     <div v-if="isLoading" class="planned-saving-list__loading">
