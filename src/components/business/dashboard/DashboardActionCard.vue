@@ -91,8 +91,8 @@
   }
 
   .action-card--active-free {
-    @apply border-secondary-200 bg-secondary-50;
-    @apply dark:border-secondary-900 dark:bg-secondary-900;
+    @apply border-sky-200 bg-sky-50;
+    @apply dark:border-sky-900 dark:bg-sky-950;
   }
 
   .action-card--closed-free {
@@ -106,8 +106,8 @@
   }
 
   .action-card__label {
-    @apply text-xs font-semibold uppercase tracking-wide text-neutral-500;
-    @apply dark:text-neutral-400;
+    @apply text-xs font-semibold uppercase tracking-wide text-neutral-600;
+    @apply dark:text-neutral-300;
   }
 
   .action-card__message {

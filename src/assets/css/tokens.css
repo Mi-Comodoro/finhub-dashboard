@@ -12,20 +12,34 @@
   --surface-3: #e8e9f0; /* tooltips, dropdowns, tracks */
   --surface-border: rgba(0, 0, 0, 0.08);
 
-  /* --- TIPOGRAFÍA (escala de contraste) --- */
+  /* --- TIPOGRAFÍA (escala de contraste, mínimo 4.5:1 sobre superficies claras) --- */
   --text-primary: #111827; /* headings, valores monetarios */
-  --text-secondary: #4b5563; /* subtítulos, labels */
-  --text-tertiary: #9ca3af; /* metadata, captions, placeholders */
-  --text-disabled: #d1d5db;
+  --text-secondary: #334155; /* subtítulos, labels (slate-700, 10:1) */
+  --text-tertiary: #475569; /* metadata, captions, placeholders (slate-600, 7.6:1) */
+  --text-disabled: #94a3b8; /* solo controles deshabilitados; no usar en texto que se deba leer */
 
-  /* --- SEMÁNTICOS DE NEGOCIO --- */
-  --color-income: #14b8a6; /* Ingresos — teal */
-  --color-saving: #f59e0b; /* Ahorro — amber */
-  --color-expense-fixed: #6366f1; /* Gastos fijos — indigo */
-  --color-expense-variable: #8b5cf6; /* Gastos variables — violet */
-  --color-free: #10b981; /* Libre sin comprometer — emerald */
-  --color-warning: #f59e0b;
-  --color-danger: #ef4444;
+  /* --- SEMÁNTICOS DE NEGOCIO: RELLENOS (barras, gráficos, íconos; mínimo 3:1) --- */
+  --color-income: #0d9488; /* Ingresos — teal-600 */
+  --color-saving: #d97706; /* Ahorro — amber-600 */
+  --color-expense-fixed: #4f46e5; /* Gastos fijos — indigo-600 */
+  --color-expense-variable: #7c3aed; /* Gastos variables — violet-600 */
+  --color-free: #0284c7; /* Libre sin comprometer — sky-600 (margen sano) */
+  --color-success: #16a34a; /* Éxito, metas cumplidas — green-600 */
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+
+  /* --- SEMÁNTICOS DE NEGOCIO: TEXTO (mínimo 4.5:1 sobre blanco y sobre --surface-base) --- */
+  --text-income: #0f766e; /* teal-700, 5.5:1 */
+  --text-saving: #b45309; /* amber-700, 5.0:1 */
+  --text-expense: #b91c1c; /* red-700, 6.5:1 */
+  --text-free: #0369a1; /* sky-700, 5.9:1 */
+  --text-success: #15803d; /* green-700, 5.0:1 */
+  --text-warning: #92400e; /* amber-800, sobre fondos amber-50 6.8:1 */
+
+  /* --- LIBRE SIN COMPROMETER: cambia al disminuir el margen (ver utils/free-balance.ts) --- */
+  --free-comfortable: var(--text-free); /* ≥ 25 % del ingreso */
+  --free-tight: var(--text-saving); /* 10 % a 25 % */
+  --free-critical: var(--text-expense); /* < 10 % o negativo */
 
   /* --- SOMBRAS --- */
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -48,18 +62,31 @@
 
   /* --- TIPOGRAFÍA --- */
   --text-primary: #ffffff;
-  --text-secondary: #8a8fa8;
-  --text-tertiary: #565a72;
-  --text-disabled: #383b52;
+  --text-secondary: #cbd5e1; /* slate-300, 9.9:1 sobre surface-2 */
+  --text-tertiary: #94a3b8; /* slate-400, 5.7:1 sobre surface-2 */
+  --text-disabled: #64748b; /* solo controles deshabilitados */
 
-  /* --- SEMÁNTICOS DE NEGOCIO (más luminosos sobre fondo oscuro) --- */
+  /* --- SEMÁNTICOS DE NEGOCIO: RELLENOS (más luminosos sobre fondo oscuro) --- */
   --color-income: #2dd4bf;
   --color-saving: #fbbf24;
   --color-expense-fixed: #818cf8;
   --color-expense-variable: #a78bfa;
-  --color-free: #34d399;
+  --color-free: #38bdf8;
+  --color-success: #4ade80;
   --color-warning: #fbbf24;
   --color-danger: #f87171;
+
+  /* --- SEMÁNTICOS DE NEGOCIO: TEXTO (≥ 4.5:1 sobre surface-2) --- */
+  --text-income: #5eead4;
+  --text-saving: #fcd34d;
+  --text-expense: #fca5a5;
+  --text-free: #7dd3fc;
+  --text-success: #86efac;
+  --text-warning: #fcd34d;
+
+  --free-comfortable: #7dd3fc;
+  --free-tight: #fcd34d;
+  --free-critical: #fca5a5;
 
   /* --- SOMBRAS (más pronunciadas en oscuro) --- */
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
