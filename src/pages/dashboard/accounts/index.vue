@@ -11,6 +11,7 @@
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import { useAccountsPayableApplication } from '@/composables/application/useAccountsPayableApplication'
   import { useAccountsReceivableApplication } from '@/composables/application/useAccountsReceivableApplication'
+  import { useAnalyticsApplication } from '@/composables/application/useAnalyticsApplication'
   import { useBudgetActions } from '@/composables/application/useBudgetActions'
   import { useFeedback } from '@/composables/useFeedBack'
   import { useTheme } from '@/composables/useTheme'
@@ -208,12 +209,21 @@
     loadingAccounts: isLoadingPayable,
     loadingSummary: isLoadingPayableSummary,
     currency: payableCurrency,
-    ratioStatus,
     byTypeChartData,
     createAccount: createPayable,
     updateAccount: updatePayable,
     deleteAccount: deletePayable
   } = useAccountsPayableApplication()
+
+  // La carga de deuda sale del puntaje de salud financiera: una sola medida en toda la app
+  const { healthScore, healthScorePending } = useAnalyticsApplication()
+  const debtBurden = computed(() => healthScore.value?.debtRatio ?? null)
+  const debtBurdenColor = computed<'default' | 'primary' | 'warning' | 'danger'>(() => {
+    const badge = debtBurden.value?.badge
+    if (badge === 'success' || badge === 'primary') return 'primary'
+    if (badge === 'warning' || badge === 'danger') return badge
+    return 'default'
+  })
 
   const showPayableForm = ref(false)
   const isPayableFormLoading = ref(false)
@@ -560,14 +570,18 @@
           </Heading>
         </div>
 
-        <div class="accounts-page__kpi-box" :class="`accounts-page__kpi-box--${ratioStatus.color}`">
-          <Text size="xs" color="muted">Ratio deuda/ingreso</Text>
-          <div v-if="isLoadingPayableSummary" class="accounts-page__kpi-skeleton" />
+        <div class="accounts-page__kpi-box" :class="`accounts-page__kpi-box--${debtBurdenColor}`">
+          <Text size="xs" color="muted">Carga de deuda</Text>
+          <div v-if="healthScorePending" class="accounts-page__kpi-skeleton" />
+          <template v-else-if="debtBurden && !debtBurden.paymentsRegistered">
+            <Heading level="h2" size="xl" weight="extrabold">—</Heading>
+            <Badge variant="warning">Faltan las cuotas</Badge>
+          </template>
           <template v-else>
             <Heading level="h2" size="xl" weight="extrabold">
-              {{ ((payableSummary?.debtToIncomeRatio ?? 0) * 100).toFixed(1) }}%
+              {{ (debtBurden?.ratio ?? 0).toFixed(1) }}%
             </Heading>
-            <Badge :variant="ratioStatus.color">{{ ratioStatus.label }}</Badge>
+            <Badge :variant="debtBurdenColor">{{ debtBurden?.label ?? 'Neutro' }}</Badge>
           </template>
         </div>
 

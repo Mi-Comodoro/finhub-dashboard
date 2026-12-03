@@ -24,7 +24,7 @@ Comprobado el 2 de diciembre de 2026. Las páginas web cambian: al citar en un t
 | Dinero separado por propósito | Metas y distribución del ahorro | Datos confirmados | No aplica |
 | Fondo de emergencia | Consejo al crear una meta | Criterio propio | La CFPB no da un rango de meses |
 | Interés compuesto con tasa efectiva anual | Proyección e intereses de las metas | Leída (definición) | No |
-| Relación deuda / ingreso | Salud financiera | Leída | Sí: mide otra cosa y los umbrales no son de la fuente |
+| Carga de deuda (cuotas / ingreso) | Salud financiera | Leída (definición) | Tramos de 30 y 40 % con fuente indirecta; 20 y 50 % propios |
 | Puntaje de salud financiera | Dashboard y Analítica | Inspirado en una fuente | Sí: pilares y umbrales propios |
 | Reparto sin perder centavos | Viajes, quincenas y ahorro | Datos confirmados | No |
 
@@ -92,17 +92,31 @@ Comprobado el 2 de diciembre de 2026. Las páginas web cambian: al citar en un t
 
 **Limitaciones.** Los rendimientos reales de una cuenta dependen de su producto y comisiones; la proyección es una estimación.
 
-### Relación deuda / ingreso
+### Carga de deuda (cuotas sobre ingreso)
 
-**Qué es.** La CFPB la define como «todos tus pagos mensuales de deuda divididos entre tu ingreso mensual bruto». Su ejemplo: 2.000 de pagos sobre 6.000 de ingreso bruto mensual es 33 %. La página no fija umbrales y dice que cada producto y prestamista tiene los suyos.
+**Qué es.** La parte del ingreso mensual que se va en pagar deudas. La CFPB la define como «todos tus pagos mensuales de deuda divididos entre tu ingreso mensual bruto» (su ejemplo: 2.000 de pagos sobre 6.000 de ingreso es 33 %) y no fija umbrales: dice que cada producto y prestamista tiene los suyos. La Reserva Federal publica una medida equivalente (pagos obligatorios sobre ingreso disponible) y el Banco de la República de Colombia publica la carga financiera, que es el servicio de la deuda sobre el ingreso.
 
-**Cómo la aplica la app.** Calcula el **saldo total de deudas dividido entre el ingreso anual** (`calcDti` en `financial-health.service.ts`). Mide otra cosa que la definición de la CFPB: un saldo acumulado frente a un flujo mensual.
+**Cómo la aplica la app.** Cuotas mensuales de las deudas registradas sobre el ingreso mensual promedio (`financial-health.service.ts` y `common/debt-burden/` en el servidor). Mide capacidad de pago y no depende de la moneda: es una razón sin unidades.
 
-**Umbrales.** La app puntúa por tramos (menos de 20, menos de 36, menos de 50 y hasta 75). Los 36 y 43 % que suelen citarse proceden de guías de prestamistas y de la regla de hipotecas calificadas, no de la página de la CFPB. Estos umbrales de la app no tienen una fuente que los respalde.
+**Estrategia por país.** Los tramos viven en una estrategia por país (ISO-2 del perfil), no por moneda: las normas cambian con el regulador, las tasas y los plazos del país, no con la moneda en que se anota la deuda. Hoy Colombia y la referencia general comparten los mismos límites; un país nuevo se añade con una fuente verificada.
 
-**Estado.** No citar a la CFPB para este indicador mientras no cambie la fórmula. La decisión (pasar a pagos mensuales sobre ingreso bruto mensual, o mantener la actual como criterio propio) queda pendiente de investigar.
+| Cuotas sobre ingreso | Puntos | Etiqueta |
+| --- | --- | --- |
+| menos de 20 % | 25 | Excelente |
+| 20 % a menos de 30 % | 20 | Saludable |
+| 30 % a menos de 40 % | 12 | Atención |
+| 40 % a 50 % | 5 | Alto riesgo |
+| más de 50 % | 0 | Crítico |
 
-**Referencia.** Leída: [CFPB, «What is a debt-to-income ratio?»](https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-en-1791/), revisada por la CFPB en noviembre de 2026.
+**De dónde salen los tramos.** El 30 % y el 40 % son los niveles que el FMI cita como «riesgoso» y «vulnerable» para la carga financiera de los hogares (así los recoge el Banco de la República) y los que usan los bancos colombianos para clasificar cuotas sobre ingresos: de 30 a 40 % moderado, más de 40 % riesgoso. El 20 % y el 50 % son subdivisiones propias de Mi Comodoro, **sin fuente**. Son criterios de orientación, no normas de crédito.
+
+**Casos especiales.** Sin deudas: 25 puntos. Con deuda pero sin ninguna cuota registrada: 12 puntos (neutro) y se pide registrar las cuotas, porque sin ese dato la carga no se puede medir. Con cuotas pero sin ingreso registrado: crítico.
+
+**Dato informativo.** La app también muestra la deuda total como porcentaje del ingreso anual, que es el indicador «deuda sobre ingreso» del Banco de la República. No puntúa.
+
+**Historia.** Hasta diciembre de 2026 el pilar dividía el saldo total entre el ingreso anual y le aplicaba los tramos de 36 % de las guías de prestamistas, que son de pagos mensuales: una hipoteca con cuota normal salía crítica. La fórmula nació el 13 de mayo de 2026 en el módulo de cuentas por pagar y se reescribió el 29 de mayo; ninguna de las dos versiones citó una fuente para esos tramos.
+
+**Referencias.** Leída: [CFPB, «What is a debt-to-income ratio?»](https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-en-1791/). Los datos del Banco de la República, del FMI y de los bancos colombianos salen de resúmenes de búsqueda, no de los originales: volver a abrirlos antes de citarlos en un texto público.
 
 ### Puntaje de salud financiera
 
@@ -115,7 +129,7 @@ Comprobado el 2 de diciembre de 2026. Las páginas web cambian: al citar en un t
 | Flujo de caja | Porcentaje de ingreso que sobra | 30 % o más: 25; 15 %: 20; 5 %: 12; 1 %: 5 |
 | Ahorro | Ahorrado frente a lo planificado | 100 %: 25; 80 %: 20; 50 %: 12; 20 %: 5 |
 | Gastos | Gastos frente a lo disponible tras ahorrar | hasta 70 %: 25; 90 %: 18; 100 %: 10 |
-| Deuda | Relación deuda / ingreso (ver arriba) | menos de 20: 25; 36: 20; 50: 12; 75: 5 |
+| Deuda | Carga de deuda: cuotas mensuales sobre ingreso mensual (ver arriba) | menos de 20 %: 25; 30 %: 20; 40 %: 12; 50 %: 5 |
 
 Niveles: crítico hasta 19, precario hasta 39, en riesgo hasta 59, regular hasta 74, saludable hasta 89 y óptimo desde 90.
 
@@ -143,7 +157,7 @@ Niveles: crítico hasta 19, precario hasta 39, en riesgo hasta 59, regular hasta
 | Metas y distribución | Datos confirmados | Por evaluar | Por evaluar |
 | Consejo de fondo de emergencia | Criterio propio | Por evaluar | Por evaluar |
 | Interés con tasa efectiva anual | Leída | Por evaluar | Por evaluar |
-| Indicador de deuda | No respaldado: otra fórmula | Por evaluar | Por evaluar |
+| Carga de deuda | Definición leída; tramos parcialmente propios | Por evaluar | Por evaluar |
 | Puntaje de salud financiera | Criterio propio | Por evaluar | Por evaluar |
 | Reparto sin perder centavos | Datos confirmados | Por evaluar | Por evaluar |
 
@@ -151,7 +165,8 @@ Las columnas de utilidad y necesidad las completa quien revisa, con datos de uso
 
 ## Pendiente
 
-- Investigar y decidir la fórmula del indicador de deuda y, según eso, citar o no la CFPB.
+- Confirmar con los originales los datos del Banco de la República, del FMI y de los bancos colombianos que sustentan el 30 y el 40 %, y buscar fuente para el 20 y el 50 %.
+- Añadir un país nuevo solo con una fuente verificada de sus límites.
 - Declarar en la app los umbrales del puntaje como criterio propio y escribir un texto corto «¿En qué se basa?» junto a cada indicador.
 - Consultar el libro *All Your Worth* para citar la página de la regla 50/30/20.
 - Revisión legal del aviso de «orientación educativa, no asesoría».

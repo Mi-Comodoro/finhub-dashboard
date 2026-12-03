@@ -104,7 +104,7 @@
     'Flujo de Caja': 'Lo que te queda después de cubrir tus gastos',
     'Ahorro y Metas': 'Si cumples tu meta de ahorro mensual',
     'Control de Gastos': 'Si gastas menos de tu saldo disponible',
-    Deudas: 'Según el peso de tus deudas sobre tus ingresos'
+    Deudas: 'Según la parte de tu ingreso mensual que se va en cuotas de deuda'
   }
 
   const PILLAR_IMPROVEMENTS: Record<string, string> = {

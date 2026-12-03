@@ -28,6 +28,14 @@ export interface FinancialHealthScoreResponse {
     badge: string
     totalDebt: number
     annualIncomeEstimate: number
+    /** Cuotas mensuales de las deudas registradas */
+    monthlyPayments: number
+    /** Ingreso mensual promedio con el que se mide la carga */
+    monthlyIncome: number
+    /** Informativo: saldo total de deudas en % del ingreso anual. No puntúa */
+    debtToAnnualIncome: number
+    /** Falso si hay deuda pero ninguna cuota registrada: la carga no se puede calcular */
+    paymentsRegistered: boolean
   }
   totalTransactions: number
   totals: {
