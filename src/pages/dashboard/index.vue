@@ -53,6 +53,8 @@
     budgetMissingMessage,
     budgetWarningMessage,
     budgetNextMessage,
+    needsNewBudget,
+    newBudgetLabel,
     isUsingPreviousBudget,
     isUsingNextBudget,
     load,
@@ -335,6 +337,15 @@
       <Text size="sm" color="warning">
         {{ budgetWarningMessage }}
       </Text>
+      <Button
+        v-if="needsNewBudget"
+        variant="primary"
+        size="sm"
+        icon="add"
+        @click="navigateTo('/dashboard/budget?crear=1')"
+      >
+        {{ newBudgetLabel }}
+      </Button>
     </AlertBanner>
 
     <AlertBanner

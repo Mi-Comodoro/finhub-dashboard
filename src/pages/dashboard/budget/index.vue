@@ -25,6 +25,7 @@
   })
 
   const router = useRouter()
+  const route = useRoute()
   const { success: successToast, error: errorToast } = useFeedback()
 
   const {
@@ -125,6 +126,8 @@
   }
 
   onMounted(async () => {
+    // Enlace desde el dashboard (presupuesto cerrado): abre el formulario de nuevo presupuesto
+    if (route.query.crear === '1') showCreateModal.value = true
     await loadBudgets(selectedYear.value)
     allIncomes.value = await loadPlannedIncomes()
     await fetchGoals()

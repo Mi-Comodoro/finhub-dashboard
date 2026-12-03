@@ -633,7 +633,27 @@
       <div class="goals-page__sidebar">
         <SidebarPage>
           <!--  -->
-          <div v-if="budgetStatus !== 'ACTIVE'">
+          <AlertBanner
+            v-if="budgetStatus === 'CLOSED'"
+            title="Presupuesto cerrado"
+            variant="warning"
+            icon="warning"
+          >
+            <Text size="sm" color="warning">
+              Tu presupuesto ya está cerrado. Crea el del mes actual para seguir registrando
+              movimientos.
+            </Text>
+            <Button
+              variant="primary"
+              size="sm"
+              icon="add"
+              @click="navigateTo('/dashboard/budget?crear=1')"
+            >
+              Crear presupuesto
+            </Button>
+          </AlertBanner>
+
+          <div v-if="budgetStatus === 'PLANNED'">
             <div v-for="(step, index) in steps" :key="index" class="goals-page__tip-step">
               <Tips
                 v-if="step.condition"
@@ -646,7 +666,7 @@
             </div>
           </div>
 
-          <div v-if="budgetStatus !== 'ACTIVE'">
+          <div v-if="budgetStatus === 'PLANNED'">
             <FinancialProgressCard
               :title="'Setup'"
               title-color="white"
