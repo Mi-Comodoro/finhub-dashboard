@@ -283,7 +283,11 @@
       </div>
 
       <!-- Plan de recuperación: solo con carga de deuda alta o crítica -->
-      <RecoveryPlanCard v-if="recoveryPlan?.eligible" :plan="recoveryPlan" :currency="currency" />
+      <RecoveryPlanCard
+        v-if="recoveryPlan?.eligible || recoveryPlan?.savingsPaused"
+        :plan="recoveryPlan"
+        :currency="currency"
+      />
     </div>
   </div>
 </template>
