@@ -208,14 +208,21 @@
         </CardInfo>
 
         <div class="dashboard-sidebar__score-row">
-          <span class="dashboard-sidebar__score-number" :class="scoreClass">
-            {{ score }}
+          <span
+            class="dashboard-sidebar__score-number"
+            :class="isEmpty ? 'dashboard-sidebar__score--none' : scoreClass"
+            :aria-label="isEmpty ? 'Sin puntaje todavía' : undefined"
+          >
+            {{ isEmpty ? '—' : score }}
           </span>
           <div class="dashboard-sidebar__score-meta">
-            <span class="dashboard-sidebar__score-label" :class="scoreClass">
-              {{ scoreLevelLabel }}
+            <span
+              class="dashboard-sidebar__score-label"
+              :class="isEmpty ? 'dashboard-sidebar__score--none' : scoreClass"
+            >
+              {{ isEmpty ? 'Sin datos suficientes' : scoreLevelLabel }}
             </span>
-            <Text size="xs" color="muted">de 100 pts</Text>
+            <Text v-if="!isEmpty" size="xs" color="muted">de 100 pts</Text>
           </div>
         </div>
 
@@ -238,7 +245,7 @@
           </div>
         </div>
         <Text v-else size="xs" color="muted">
-          Registra tu primer ingreso o gasto para ver los indicadores.
+          Registra tu primer ingreso o gasto para calcular tu puntaje.
         </Text>
 
         <button class="dashboard-sidebar__link" @click="router.push('/dashboard/analytics')">
@@ -403,6 +410,11 @@
 
   .dashboard-sidebar__score--critical {
     @apply text-danger-600 dark:text-danger-400;
+  }
+
+  /* Sin movimientos no hay puntaje: se muestra neutro, sin color de nivel */
+  .dashboard-sidebar__score--none {
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   .dashboard-sidebar__score-meta {
