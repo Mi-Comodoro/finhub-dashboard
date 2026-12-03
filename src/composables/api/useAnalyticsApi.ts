@@ -1,4 +1,8 @@
-import type { DebtProjectionResponse, NetPositionResponse } from '@/types/analytics.types'
+import type {
+  DebtProjectionResponse,
+  ExpensesByCategoryResponse,
+  NetPositionResponse
+} from '@/types/analytics.types'
 
 export interface HealthScorePillar {
   score: number
@@ -152,6 +156,12 @@ export function useAnalyticsApi() {
       `/api/analytics/cash-flow-forecast?year=${year}&month=${month}`
     )
 
+  const getExpensesByCategory = (budgetId: string, year: number, month: number) =>
+    $fetch<{ success: boolean; result: ExpensesByCategoryResponse }>(
+      '/api/analytics/expenses-by-category',
+      { query: { budgetId, year, month } }
+    )
+
   const getNetPosition = () =>
     requestFetch<{ success: boolean; result: NetPositionResponse }>('/api/analytics/net-position')
 
@@ -167,6 +177,7 @@ export function useAnalyticsApi() {
     withdrawFromEmergencyFund,
     getSavingsTrend,
     getCashFlowForecast,
+    getExpensesByCategory,
     getNetPosition,
     getDebtProjection
   }
