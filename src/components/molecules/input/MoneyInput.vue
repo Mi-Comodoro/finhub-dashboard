@@ -12,7 +12,8 @@
 
   const props = withDefaults(
     defineProps<{
-      modelValue?: number
+      /** Número; el Form puede entregar '' mientras el campo está vacío y se trata como 0 */
+      modelValue?: number | string | null
       currency?: string
       label: string
       required?: boolean
@@ -60,7 +61,13 @@
   const inputRef = ref<HTMLInputElement | null>(null)
   const isFocused = ref(false)
   // Ultimo valor numerico emitido/recibido, para ignorar ecos del v-model
-  let lastValue = props.modelValue ?? 0
+  const toNumber = (value: number | string | null | undefined): number => {
+    if (typeof value === 'number') return value
+    if (value === '' || value == null) return 0
+    const parsed = Number(value)
+    return Number.isNaN(parsed) ? 0 : parsed
+  }
+  let lastValue = toNumber(props.modelValue)
 
   /** Texto visible a partir de un numero (escritura natural: 45000 -> 45.000,00). */
   function formatFromNumber(value: number): string {
@@ -164,7 +171,7 @@
   watch(
     () => props.modelValue,
     val => {
-      const incoming = val ?? 0
+      const incoming = toNumber(val)
       if (incoming === lastValue) return
       lastValue = incoming
       setDisplay(formatFromNumber(incoming))
