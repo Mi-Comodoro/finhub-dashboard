@@ -49,11 +49,13 @@
   })
 
   const selectOptions = computed(() =>
-    categories.value.map(item => ({
-      label: item.isSelectable ? `${item.name}` : ` ${item.name.toUpperCase()}`,
-      value: item.id,
-      disabled: !item.isSelectable
-    }))
+    categories.value
+      .filter(item => item.type === 'expense')
+      .map(item => ({
+        label: item.isSelectable ? `${item.name}` : ` ${item.name.toUpperCase()}`,
+        value: item.id,
+        disabled: !item.isSelectable
+      }))
   )
 
   const customBucketOptions = computed(() =>

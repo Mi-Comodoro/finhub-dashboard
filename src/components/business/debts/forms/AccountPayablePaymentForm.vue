@@ -8,6 +8,7 @@
   import { useFeedback } from '@/composables/useFeedBack'
   import { useFinancesStore } from '@/stores/finances.store'
   import { formatCurrency } from '@/utils/currency'
+  import DateUtils from '@/utils/date'
   import type { AccountPayable } from '~/types/accounts-payable.types'
 
   import { paymentFieldsSchema } from './schema/account-payable.fields.schema'
@@ -44,7 +45,7 @@
   }))
 
   const toDateString = (val: unknown): string => {
-    if (val instanceof Date) return val.toISOString().split('T')[0] ?? ''
+    if (val instanceof Date) return DateUtils.toDateOnly(val)
     return String(val)
   }
 
