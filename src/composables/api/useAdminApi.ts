@@ -11,7 +11,10 @@ import type {
   AuditLogFilters,
   AuditLogResult,
   GrowthPeriod,
+  SystemConfigCreatePayload,
+  SystemConfigHistoryResult,
   SystemConfigItem,
+  SystemConfigType,
   UserGrowthResponse
 } from '~/types/domain'
 
@@ -48,11 +51,40 @@ export function useAdminApi() {
   const getConfig = async () =>
     $fetch<{ success: boolean; result: SystemConfigItem[] }>('/api/admin/config')
 
-  const updateConfig = async (key: string, value: string) =>
-    $fetch<{ success: boolean; result: SystemConfigItem }>(`/api/admin/config/${key}`, {
-      method: 'PATCH',
-      body: { value }
+  const updateConfig = async (
+    key: string,
+    value: string,
+    type?: SystemConfigType,
+    description?: string
+  ) =>
+    $fetch<{ success: boolean; result: SystemConfigItem }>(
+      `/api/admin/config/${encodeURIComponent(key)}`,
+      {
+        method: 'PATCH',
+        body: {
+          value,
+          ...(type ? { type } : {}),
+          ...(description !== undefined ? { description } : {})
+        }
+      }
+    )
+
+  const createConfig = async (payload: SystemConfigCreatePayload) =>
+    $fetch<{ success: boolean; result: SystemConfigItem }>('/api/admin/config', {
+      method: 'POST',
+      body: payload
     })
+
+  const deleteConfig = async (key: string) =>
+    $fetch<{ success: boolean; result: { key: string } }>(
+      `/api/admin/config/${encodeURIComponent(key)}`,
+      { method: 'DELETE' }
+    )
+
+  const getConfigHistory = async (key: string, page = 1, limit = 10) =>
+    $fetch<{ success: boolean; result: SystemConfigHistoryResult }>(
+      `/api/admin/config/${encodeURIComponent(key)}/history?page=${page}&limit=${limit}`
+    )
 
   const getAnnouncements = async () =>
     $fetch<{ success: boolean; result: AnnouncementItem[] }>('/api/admin/announcements')
@@ -99,6 +131,9 @@ export function useAdminApi() {
     deleteUser,
     getConfig,
     updateConfig,
+    createConfig,
+    deleteConfig,
+    getConfigHistory,
     getAnnouncements,
     sendAnnouncement,
     previewAnnouncementCount,

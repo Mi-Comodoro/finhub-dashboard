@@ -1,6 +1,6 @@
 import { ACCESS_TOKEN } from '~/common/constants'
 
-import { validateError } from '../../utils/auth.error'
+import { validateConfigError } from '../../utils/config-error'
 
 export default defineEventHandler(async event => {
   const config = useRuntimeConfig()
@@ -17,13 +17,14 @@ export default defineEventHandler(async event => {
   }
 
   const { success, data } = await $fetch<{ success: boolean; data: unknown }>(
-    `${config.public.apiBase}/admin/config/${key}`,
+    `${config.public.apiBase}/admin/config/${encodeURIComponent(key)}`,
     {
       method: 'PATCH',
       headers: { authorization: `Bearer ${token}` },
       body,
       onResponseError: ({ response }) => {
-        validateError(event, response.status)
+        const message = (response._data as { message?: string } | null)?.message
+        validateConfigError(event, response.status, message)
       }
     }
   )
