@@ -31,7 +31,12 @@ export default defineEventHandler(async event => {
     data: { transactions: Transaction[]; pagination: TransactionPagination }
   }>(url, {
     headers: { authorization: `Bearer ${token}` },
-    onResponseError: ({ response }) => validateError(event, response.status)
+    onResponseError: ({ response }) =>
+      validateError(
+        event,
+        response.status,
+        (response._data as { message?: string | string[] } | null)?.message
+      )
   })
 
   return { success, result: data }

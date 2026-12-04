@@ -72,9 +72,12 @@ export const useSavingAllocationsStore = defineStore('allocations', {
             'Por seguridad, tu sesión ha caducado debido a la inactividad. Por favor, inicia sesión nuevamente para continuar.'
         }
       } else {
+        // The BFF already answers with the reason in Spanish (e.g. the budget is not active)
+        const reason = (error.data as { message?: string } | undefined)?.message
         this.error = {
           title: '¡Ups! Algo no salió como esperábamos',
           message:
+            reason ??
             ' Lo sentimos, no pudimos completar esta acción. Si el problema persiste, contacta con nuestro equipo de soporte.'
         }
       }

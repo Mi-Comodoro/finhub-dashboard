@@ -39,9 +39,24 @@ export const logoutError = (event: H3Event, status: number): never => {
 }
 
 // Backend messages are in English: translate the ones a user can act on
+const NO_CURRENT_BUDGET_ES =
+  'No tienes presupuesto para este mes. Crea o renueva el del mes actual desde Presupuesto.'
+
 const BACKEND_MESSAGES_ES: Record<string, string> = {
   'Budget is not active':
-    'Tu presupuesto aún no está activo. Completa tus metas de ahorro y la distribución del ahorro para activarlo.',
+    'Este presupuesto no está activo: puede estar cerrado, vencido o aún sin activar. Revisa su estado desde Presupuesto; para activarlo completa tus metas de ahorro y la distribución del ahorro.',
+  'Budget already exists for the selected month and year':
+    'Ya tienes un presupuesto para ese mes y año. Elige otro período o edita el existente desde Presupuesto.',
+  'No budget found for current month': NO_CURRENT_BUDGET_ES,
+  'Finances not found for user':
+    'No encontramos tus finanzas. Completa la configuración inicial e inténtalo de nuevo.',
+  'Invalid month value': 'El mes no es válido.',
+  'Month must be between 1 and 12': 'El mes debe estar entre 1 y 12.',
+  'Invalid year value': 'El año no es válido.',
+  'Source budget does not belong to the authenticated finances':
+    'El presupuesto de origen no te pertenece.',
+  'Planned income not found in this budget':
+    'No encontramos ese ingreso planificado en este presupuesto.',
   'Invalid income amount': 'El monto del ingreso no es válido.',
   'Amount must be greater than 0': 'El monto debe ser mayor a 0.',
   'Source is required': 'El origen del ingreso es obligatorio.',
@@ -49,16 +64,26 @@ const BACKEND_MESSAGES_ES: Record<string, string> = {
   'Planned Income not found': 'No encontramos el ingreso planificado.'
 }
 
-export const translateBackendMessage = (message?: string | null): string | undefined => {
+export const translateBackendMessage = (
+  rawMessage?: string | string[] | null
+): string | undefined => {
+  // class-validator answers with an array of messages
+  const message = Array.isArray(rawMessage) ? rawMessage.join('. ') : rawMessage
   if (!message) return undefined
   if (BACKEND_MESSAGES_ES[message]) return BACKEND_MESSAGES_ES[message]
+  if (/^No budget found for \d+\/\d+$/.test(message)) return NO_CURRENT_BUDGET_ES
+  if (/^Budget with ID: .+ not found$/.test(message)) return BACKEND_MESSAGES_ES['Budget not found']
   if (/should not be empty|must be a UUID|must be a number|must be a string/i.test(message)) {
     return 'Faltan datos obligatorios o son inválidos. Revisa el formulario e inténtalo de nuevo.'
   }
   return message
 }
 
-export const validateError = (event: H3Event, status: number, rawMessage?: string): never => {
+export const validateError = (
+  event: H3Event,
+  status: number,
+  rawMessage?: string | string[]
+): never => {
   const backendMessage = translateBackendMessage(rawMessage)
   if (status === 401) {
     deleteCookie(event, ACCESS_TOKEN)
@@ -76,6 +101,11 @@ export const validateError = (event: H3Event, status: number, rawMessage?: strin
       throw apiError.forbidden(backendMessage ?? 'No tienes permisos para esto')
     case 404:
       throw apiError.notFound(backendMessage ?? 'Recurso no encontrado')
+    case 409:
+      throw createError({
+        statusCode: 409,
+        message: backendMessage ?? 'Esta acción entra en conflicto con datos que ya existen'
+      })
     default:
       throw apiError.internal(backendMessage ?? 'Error inesperado en el servidor')
   }

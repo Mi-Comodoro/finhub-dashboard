@@ -16,7 +16,11 @@ export default defineEventHandler(async event => {
       body,
       onResponseError: ({ response }) => {
         console.error('❌ Error creating goals:', response.status, response.statusText)
-        validateError(event, response.status)
+        validateError(
+          event,
+          response.status,
+          (response._data as { message?: string | string[] } | null)?.message
+        )
       }
     }
   )

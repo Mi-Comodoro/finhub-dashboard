@@ -24,6 +24,12 @@ const mapSingleBudgetToBudget = (single: SingleBudget): Budget => {
   }
 }
 
+// Business logic: reason returned by the BFF (already in Spanish), shown to the user as is
+const getErrorReason = (error: unknown): string | undefined => {
+  const data = (error as FetchError)?.data as { message?: string } | undefined
+  return typeof data?.message === 'string' ? data.message : undefined
+}
+
 // Business logic: manejo de errores
 const createErrorMessage = (error: FetchError) => {
   if (error.status === 401) {
@@ -155,10 +161,13 @@ export function useBudgetActions() {
   }
 
   // Orchestration: enable budget
-  const enableBudget = async (budgetId: string): Promise<{ success: boolean }> => {
+  const enableBudget = async (
+    budgetId: string
+  ): Promise<{ success: boolean; message?: string }> => {
     budgetStore.setLoading(true)
     budgetStore.setError(null)
     let success
+    let message: string | undefined
     try {
       const response = (await budgetApi.enableBudget(budgetId)) as CurrentBudget
 
@@ -174,12 +183,13 @@ export function useBudgetActions() {
       success = true
     } catch (err) {
       success = false
+      message = getErrorReason(err)
       console.error('❌ Error enabling budget:', err)
       budgetStore.setError(createErrorMessage(err as FetchError))
     } finally {
       budgetStore.setLoading(false)
     }
-    return { success }
+    return { success, message }
   }
 
   const closeBudget = async (budgetId: string): Promise<{ success: boolean }> => {
@@ -208,47 +218,67 @@ export function useBudgetActions() {
   }
 
   const handleCreate = async (data: CreateBudgetPayload) => {
-    const { success, result } = await budgetApi.createBudget({
-      ...data,
-      mode: 'empty'
-    })
+    try {
+      const { success, result } = await budgetApi.createBudget({
+        ...data,
+        mode: 'empty'
+      })
 
-    if (success && result) {
-      budgetStore.addBudget(result)
+      if (success && result) {
+        budgetStore.addBudget(result)
+      }
+
+      return { success, message: undefined as string | undefined }
+    } catch (err) {
+      console.error('❌ Error creating budget:', err)
+      return { success: false, message: getErrorReason(err) }
     }
-
-    return { success }
   }
 
   const handleClone = async (sourceBudgetId: string, month: number, year: number) => {
-    const { success, result } = await budgetApi.cloneBudget(sourceBudgetId, month, year)
+    try {
+      const { success, result } = await budgetApi.cloneBudget(sourceBudgetId, month, year)
 
-    if (success && result) {
-      budgetStore.addBudget(result)
+      if (success && result) {
+        budgetStore.addBudget(result)
+      }
+
+      return { success, message: undefined as string | undefined }
+    } catch (err) {
+      console.error('❌ Error cloning budget:', err)
+      return { success: false, message: getErrorReason(err) }
     }
-
-    return { success }
   }
 
   const handleUpdate = async (id: string, data: UpdateBudgetPayload) => {
-    const { success, result } = await budgetApi.updateBudget(id, { ...data })
+    try {
+      const { success, result } = await budgetApi.updateBudget(id, { ...data })
 
-    if (success && result) {
-      const mappedBudget = mapSingleBudgetToBudget(result as SingleBudget)
-      budgetStore.updateBudget(mappedBudget)
+      if (success && result) {
+        const mappedBudget = mapSingleBudgetToBudget(result as SingleBudget)
+        budgetStore.updateBudget(mappedBudget)
+      }
+
+      return { success, message: undefined as string | undefined }
+    } catch (err) {
+      console.error('❌ Error updating budget:', err)
+      return { success: false, message: getErrorReason(err) }
     }
-
-    return { success }
   }
 
   const handleDelete = async (id: string) => {
-    const { success } = await budgetApi.deleteBudget(id)
+    try {
+      const { success } = await budgetApi.deleteBudget(id)
 
-    if (success) {
-      budgetStore.removeBudget(id)
+      if (success) {
+        budgetStore.removeBudget(id)
+      }
+
+      return { success, message: undefined as string | undefined }
+    } catch (err) {
+      console.error('❌ Error deleting budget:', err)
+      return { success: false, message: getErrorReason(err) }
     }
-
-    return { success }
   }
 
   const setDefaultBudget = async (budgetId: string): Promise<{ success: boolean }> => {

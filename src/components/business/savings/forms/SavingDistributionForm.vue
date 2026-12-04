@@ -69,6 +69,11 @@
     if (suggestedSplit.value) applySplit(suggestedSplit.value)
   }
 
+  const goToBudgets = async () => {
+    emit('onClose')
+    await navigateTo('/dashboard/budget')
+  }
+
   const handleSubmit = async () => {
     if (!canSubmit.value || !resolvedBudgetId.value) return
     isSubmitting.value = true
@@ -120,6 +125,14 @@
         class="saving-distribution-form__skeleton-block saving-distribution-form__skeleton-block--banner"
       />
     </div>
+
+    <AlertBanner v-else-if="!resolvedBudgetId" icon="event_busy" variant="warning">
+      <Text size="xs" color="warning">
+        <strong>No tienes presupuesto para este mes.</strong>
+        Para distribuir tus ahorros necesitas un presupuesto del mes actual. Crea o renueva el de
+        este mes desde Presupuesto.
+      </Text>
+    </AlertBanner>
 
     <AlertBanner v-else-if="rows.length === 0" icon="info" variant="warning">
       <Text size="xs" color="warning">
@@ -221,6 +234,17 @@
         Cancelar
       </Button>
       <Button
+        v-if="!isLoading && !resolvedBudgetId"
+        type="button"
+        variant="primary"
+        size="sm"
+        icon="add"
+        @click="goToBudgets"
+      >
+        Ir a Presupuesto
+      </Button>
+      <Button
+        v-else
         type="button"
         variant="primary"
         size="sm"

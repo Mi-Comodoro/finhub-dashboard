@@ -26,7 +26,11 @@ export default defineEventHandler(async event => {
             message: translateBackendMessage(msg) ?? msg
           })
         }
-        validateError(event, response.status)
+        validateError(
+          event,
+          response.status,
+          (response._data as { message?: string | string[] } | null)?.message
+        )
       }
     }
   )
