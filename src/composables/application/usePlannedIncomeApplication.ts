@@ -137,11 +137,11 @@ export function usePlannedIncomeApplication() {
           await fetchByBudget(store.budgetId)
         }
 
-        // 3. Refrescar transacciones
+        // 3. Refrescar transacciones y totales (Ingreso recibido, Disponible)
         if (store.budgetId) {
           const { useTransactionApplication } = await import('./useTransactionApplication')
-          const { fetchByBudget } = useTransactionApplication()
-          await fetchByBudget(store.budgetId)
+          const { refreshAfterMutation } = useTransactionApplication()
+          await refreshAfterMutation(store.budgetId)
         }
       }
 
