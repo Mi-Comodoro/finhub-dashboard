@@ -3,10 +3,10 @@
 
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
-  import { useToast } from '@/components/organisms/toast/useToast'
   import { useBetaAccessApplication } from '@/composables/application/useBetaAccessApplication'
   import { useTimezone } from '@/composables/useTimezone'
   import type { BetaAccessRequest, BetaAccessStatus, BetaInvite } from '@/types/beta-access.types'
+  import { getInviteEmailBadge } from '@/utils/beta-invite-email'
 
   definePageMeta({
     layout: 'dashboard',
@@ -20,8 +20,7 @@
 
   const { requests, summary, isLoading, error, refresh, approve, reject, buildInviteLink } =
     useBetaAccessApplication()
-  const { show: showToast } = useToast()
-  const { formatDate } = useTimezone()
+  const { formatDate, formatDateTime } = useTimezone()
 
   const filters: { value: Filter; label: string }[] = [
     { value: 'pending', label: 'Pendientes' },
@@ -54,7 +53,40 @@
   const showInviteModal = computed({
     get: () => invite.value !== null,
     set: open => {
-      if (!open) invite.value = null
+      if (!open) {
+        invite.value = null
+        copyNotice.value = null
+      }
+    }
+  })
+
+  // Errors and confirmations are shown inside the screen, never as toasts
+  const pageError = ref<string | null>(null)
+  const pageNotice = ref<string | null>(null)
+  const resendError = ref<string | null>(null)
+  const rejectError = ref<string | null>(null)
+  const copyNotice = ref<{ ok: boolean; text: string } | null>(null)
+
+  const inviteEmail = computed(() => getInviteEmailBadge(invite.value?.inviteEmailStatus ?? null))
+  const inviteEmailMessage = computed(() => {
+    switch (invite.value?.inviteEmailStatus) {
+      case 'sent':
+        return 'Enviamos la invitación al correo de la solicitud. También puedes copiar el enlace y mandarlo tú.'
+      case 'failed':
+        return 'La invitación sigue valiendo, pero no se pudo enviar el correo. Copia el enlace y envíalo a mano.'
+      default:
+        return 'El envío de correo está desactivado. Copia el enlace y envíalo a mano.'
+    }
+  })
+
+  const requestToResend = ref<BetaAccessRequest | null>(null)
+  const showResendModal = computed({
+    get: () => requestToResend.value !== null,
+    set: open => {
+      if (!open) {
+        requestToResend.value = null
+        resendError.value = null
+      }
     }
   })
 
@@ -62,7 +94,10 @@
   const showRejectModal = computed({
     get: () => requestToReject.value !== null,
     set: open => {
-      if (!open) requestToReject.value = null
+      if (!open) {
+        requestToReject.value = null
+        rejectError.value = null
+      }
     }
   })
 
@@ -75,67 +110,73 @@
     () => !!summary.value && summary.value.used >= summary.value.maxUsers
   )
 
-  const handleApprove = async (item: BetaAccessRequest) => {
+  // Approves a pending request, or re-issues the invitation of an approved one
+  const issueInvite = async (item: BetaAccessRequest): Promise<string | null> => {
     workingId.value = item.id
     const result = await approve(item.id)
     workingId.value = null
 
     if (!result.success || !result.invite) {
-      showToast({
-        title: 'No se pudo aprobar',
-        description: result.error ?? 'Inténtalo de nuevo',
-        type: 'error'
-      })
-      return
+      return result.error ?? 'No se pudo emitir la invitación. Inténtalo de nuevo.'
     }
 
     invite.value = result.invite
     await load()
+    return null
+  }
+
+  const handleApprove = async (item: BetaAccessRequest) => {
+    pageNotice.value = null
+    pageError.value = await issueInvite(item)
+  }
+
+  const confirmResend = async () => {
+    const item = requestToResend.value
+    if (!item) return
+    resendError.value = null
+    const failure = await issueInvite(item)
+    if (failure) {
+      resendError.value = failure
+      return
+    }
+    requestToResend.value = null
   }
 
   const confirmReject = async () => {
     const item = requestToReject.value
     if (!item) return
+    rejectError.value = null
     workingId.value = item.id
     const result = await reject(item.id)
     workingId.value = null
-    requestToReject.value = null
 
     if (!result.success) {
-      showToast({
-        title: 'No se pudo rechazar',
-        description: result.error ?? 'Inténtalo de nuevo',
-        type: 'error'
-      })
+      rejectError.value = result.error ?? 'No se pudo rechazar la solicitud. Inténtalo de nuevo.'
       return
     }
 
-    showToast({
-      title: 'Solicitud rechazada',
-      description: 'Se borrará en 30 días',
-      type: 'success'
-    })
+    requestToReject.value = null
+    pageNotice.value = 'Solicitud rechazada. Se borrará en 30 días.'
     await load()
   }
 
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(inviteLink.value)
-      showToast({
-        title: 'Enlace copiado',
-        description: 'Envíalo a la persona invitada',
-        type: 'success'
-      })
+      copyNotice.value = { ok: true, text: 'Enlace copiado. Envíalo a la persona invitada.' }
     } catch {
-      showToast({
-        title: 'No se pudo copiar',
-        description: 'Selecciona el enlace y cópialo a mano',
-        type: 'error'
-      })
+      copyNotice.value = {
+        ok: false,
+        text: 'No se pudo copiar. Selecciona el enlace y cópialo a mano.'
+      }
     }
   }
 
-  watch(filter, load)
+  watch(filter, () => {
+    pageError.value = null
+    pageNotice.value = null
+    load()
+  })
   onMounted(load)
 </script>
 
@@ -185,6 +226,11 @@
         </button>
       </div>
 
+      <AlertBanner v-if="pageError" variant="danger" title="No se pudo completar la acción">
+        {{ pageError }}
+      </AlertBanner>
+      <AlertBanner v-if="pageNotice" variant="success">{{ pageNotice }}</AlertBanner>
+
       <div v-if="isLoading && !requests.length" class="beta-page__skeleton-list">
         <div v-for="n in 4" :key="n" class="beta-page__skeleton-row" />
       </div>
@@ -209,6 +255,7 @@
               <th class="beta-page__th">Estado</th>
               <th class="beta-page__th">Solicitud</th>
               <th class="beta-page__th">Invitación vence</th>
+              <th class="beta-page__th">Correo de invitación</th>
               <th class="beta-page__th beta-page__th--right">Acciones</th>
             </tr>
           </thead>
@@ -226,17 +273,38 @@
               <td class="beta-page__td beta-page__td--muted">
                 {{ item.inviteExpiresAt ? formatDate(item.inviteExpiresAt) : '—' }}
               </td>
+              <td class="beta-page__td">
+                <div v-if="item.status === 'approved'" class="beta-page__email-status">
+                  <Badge :variant="getInviteEmailBadge(item.inviteEmailStatus).variant" size="sm">
+                    {{ getInviteEmailBadge(item.inviteEmailStatus).label }}
+                  </Badge>
+                  <span v-if="item.inviteEmailSentAt" class="beta-page__td--muted">
+                    {{ formatDateTime(item.inviteEmailSentAt) }}
+                  </span>
+                </div>
+                <span v-else class="beta-page__td--muted">—</span>
+              </td>
               <td class="beta-page__td beta-page__td--right">
                 <div class="beta-page__actions">
                   <Button
-                    v-if="item.status === 'pending' || item.status === 'approved'"
+                    v-if="item.status === 'pending'"
                     variant="primary"
                     size="sm"
                     :loading="workingId === item.id"
                     :disabled="workingId !== null"
                     @click="handleApprove(item)"
                   >
-                    {{ item.status === 'pending' ? 'Aprobar' : 'Nueva invitación' }}
+                    Aprobar
+                  </Button>
+                  <Button
+                    v-if="item.status === 'approved'"
+                    variant="primary"
+                    size="sm"
+                    :loading="workingId === item.id"
+                    :disabled="workingId !== null"
+                    @click="requestToResend = item"
+                  >
+                    Reenviar invitación
                   </Button>
                   <Button
                     v-if="item.status === 'pending' || item.status === 'approved'"
@@ -278,6 +346,13 @@
           Vence el {{ formatDate(invite.inviteExpiresAt) }} y solo se puede usar una vez.
         </Text>
 
+        <div class="beta-modal__email">
+          <Badge :variant="inviteEmail.variant" size="sm">{{ inviteEmail.label }}</Badge>
+          <Text size="xs" color="muted">
+            {{ inviteEmailMessage }}
+          </Text>
+        </div>
+
         <div class="beta-modal__link">
           <input
             class="beta-modal__input"
@@ -290,12 +365,58 @@
           <Button variant="primary" size="sm" icon="content_copy" @click="copyLink">Copiar</Button>
         </div>
 
+        <Text v-if="copyNotice" size="xs" color="muted" role="status">
+          {{ copyNotice.text }}
+        </Text>
+
         <AlertBanner variant="warning" title="Este enlace se muestra solo ahora">
-          Si lo pierdes, usa «Nueva invitación»: el enlace anterior deja de funcionar.
+          Si lo pierdes, usa «Reenviar invitación»: el enlace anterior deja de funcionar.
         </AlertBanner>
 
         <div class="beta-modal__actions">
           <Button variant="ghost" size="sm" @click="showInviteModal = false">Cerrar</Button>
+        </div>
+      </div>
+    </ModalWizard>
+
+    <!-- Confirmación de reenvío: regenerar invalida el enlace anterior -->
+    <ModalWizard v-model:show="showResendModal" :protect-unsaved="false">
+      <div v-if="requestToResend" class="beta-modal">
+        <CardInfo
+          title="Reenviar invitación"
+          sub-title="Se crea un enlace nuevo para esta persona"
+          icon="mail"
+          title-size="xl"
+          weight="extrabold"
+          level="h1"
+          color="black"
+          sub-title-size="xs"
+          sub-title-color="muted"
+          icon-size="md"
+          icon-variant="primary"
+        />
+        <Text size="sm">
+          Se enviará una invitación nueva a
+          <strong>{{ requestToResend.email }}.</strong>
+          El enlace anterior dejará de funcionar, aunque la persona ya lo tenga.
+        </Text>
+        <Text size="sm" color="muted">
+          Si el envío de correo está desactivado o falla, el enlace nuevo se mostrará aquí para que
+          lo copies y lo envíes a mano.
+        </Text>
+        <AlertBanner v-if="resendError" variant="danger" title="No se pudo reenviar">
+          {{ resendError }}
+        </AlertBanner>
+        <div class="beta-modal__actions">
+          <Button variant="ghost" size="sm" @click="showResendModal = false">Mejor no</Button>
+          <Button
+            variant="primary"
+            size="sm"
+            :loading="workingId === requestToResend.id"
+            @click="confirmResend"
+          >
+            Reenviar invitación
+          </Button>
         </div>
       </div>
     </ModalWizard>
@@ -321,6 +442,9 @@
           <strong>{{ requestToReject.email }}</strong>
           y se borrará a los 30 días. Si ya tenía una invitación, deja de funcionar.
         </Text>
+        <AlertBanner v-if="rejectError" variant="danger" title="No se pudo rechazar">
+          {{ rejectError }}
+        </AlertBanner>
         <div class="beta-modal__actions">
           <Button variant="ghost" size="sm" @click="showRejectModal = false">Mejor no</Button>
           <Button
@@ -438,6 +562,14 @@
 
   .beta-modal {
     @apply flex flex-col gap-4 p-1;
+  }
+
+  .beta-page__email-status {
+    @apply flex flex-col items-start gap-1;
+  }
+
+  .beta-modal__email {
+    @apply flex flex-col items-start gap-1;
   }
 
   .beta-modal__link {
