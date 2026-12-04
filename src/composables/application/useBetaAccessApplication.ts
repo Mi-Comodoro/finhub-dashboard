@@ -1,6 +1,7 @@
 import { storeToRefs } from 'pinia'
 
 import { useBetaAccessApi } from '~/composables/api/useBetaAccessApi'
+import { useBetaSummary } from '~/composables/application/useBetaSummary'
 import { useBetaAccessStore } from '~/stores/beta-access.store'
 import type { BetaAccessStatus, BetaInvite } from '~/types/beta-access.types'
 
@@ -12,18 +13,9 @@ const errorMessage = (err: unknown, fallback: string): string => {
 /** Admin use cases: review beta access requests and issue invitations */
 export const useBetaAccessApplication = () => {
   const store = useBetaAccessStore()
-  const { requests, summary, isLoading, error } = storeToRefs(store)
+  const { requests, isLoading, error } = storeToRefs(store)
+  const { summary, loadSummary } = useBetaSummary()
   const api = useBetaAccessApi()
-
-  const loadSummary = async () => {
-    try {
-      const { success, result } = await api.getSummary()
-      if (success) store.setSummary(result)
-      return { success }
-    } catch {
-      return { success: false }
-    }
-  }
 
   const loadRequests = async (status?: BetaAccessStatus) => {
     try {

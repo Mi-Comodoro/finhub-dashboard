@@ -101,7 +101,11 @@
     }
   })
 
-  const load = () => refresh(filter.value === 'all' ? undefined : filter.value)
+  let syncedSignature = ''
+  const load = async () => {
+    await refresh(filter.value === 'all' ? undefined : filter.value)
+    syncedSignature = JSON.stringify(summary.value)
+  }
 
   const quotaLabel = computed(() =>
     summary.value ? `${summary.value.used} de ${summary.value.maxUsers}` : '—'
@@ -171,6 +175,12 @@
       }
     }
   }
+
+  // The sidebar polls the summary; when it changes (another admin, a new request) reload the list
+  const summarySignature = (): string => JSON.stringify(summary.value)
+  watch(summary, () => {
+    if (summarySignature() !== syncedSignature) load()
+  })
 
   watch(filter, () => {
     pageError.value = null
