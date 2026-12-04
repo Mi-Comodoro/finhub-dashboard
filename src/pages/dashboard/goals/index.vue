@@ -245,14 +245,12 @@
     closeSavingDistributionForm()
   }
 
-  const onSavingAllocationError = () => {
-    if (goalsError.value) {
-      show({
-        title: goalsError.value.title,
-        description: goalsError.value.message,
-        type: 'error'
-      })
-    }
+  const onSavingAllocationError = (error?: { title: string; message: string } | null) => {
+    show({
+      title: error?.title ?? 'No se pudo guardar la distribución',
+      description: error?.message ?? 'Revisa los porcentajes e inténtalo de nuevo.',
+      type: 'error'
+    })
   }
 
   const reasonTextMap: Record<string, string> = {
@@ -337,10 +335,11 @@
     })
     closeDistributionEditForm()
   }
-  const onDistributionEditError = () => {
+  const onDistributionEditError = (error?: { title: string; message: string } | null) => {
     show({
       title: '¡Ups! Algo falló',
-      description: 'No se pudo actualizar la distribución. Intenta de nuevo.',
+      description:
+        error?.message?.trim() || 'No se pudo actualizar la distribución. Intenta de nuevo.',
       type: 'error'
     })
   }

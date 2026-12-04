@@ -2,6 +2,7 @@
   import AlertBanner from '@/components/atoms/alert-banner/AlertBanner.vue'
   import Form from '@/components/organisms/forms/Form.vue'
   import { useBudgetActions } from '@/composables/application/useBudgetActions'
+  import { useFeedback } from '@/composables/useFeedBack'
   import { useSubmitLock } from '@/composables/useSubmitLock'
   import type { CustomBucket } from '~/types/domain'
 
@@ -95,6 +96,7 @@
     savingsLimit?: number
   }) => {
     const { handleCreate, handleUpdate } = useBudgetActions()
+    const { error: errorToast } = useFeedback()
 
     const payload = {
       name: data.name,
@@ -107,7 +109,7 @@
       customBuckets: data.strategy === 'CUSTOM' ? (formData.value.customBuckets ?? []) : []
     }
 
-    const { success } =
+    const { success, message } =
       props.mode === 'create'
         ? await handleCreate(payload)
         : await handleUpdate(props.budgetId!, payload)
@@ -115,6 +117,13 @@
     if (success) {
       emit('onSuccess')
       emit('onClose')
+    } else {
+      errorToast(
+        props.mode === 'create'
+          ? 'No se pudo crear el presupuesto'
+          : 'No se pudo guardar el presupuesto',
+        message ?? 'Inténtalo de nuevo en unos minutos.'
+      )
     }
   }
 

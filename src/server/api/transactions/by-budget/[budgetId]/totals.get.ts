@@ -28,7 +28,12 @@ export default defineEventHandler(async event => {
     data: { transactions: Transaction[] }
   }>(url, {
     headers: { authorization: `Bearer ${token}` },
-    onResponseError: ({ response }) => validateError(event, response.status)
+    onResponseError: ({ response }) =>
+      validateError(
+        event,
+        response.status,
+        (response._data as { message?: string | string[] } | null)?.message
+      )
   })
 
   const transactions = data?.transactions ?? []

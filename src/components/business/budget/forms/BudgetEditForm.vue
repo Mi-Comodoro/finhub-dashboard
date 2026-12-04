@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Form from '@/components/organisms/forms/Form.vue'
   import { useBudgetActions } from '@/composables/application/useBudgetActions'
+  import { useFeedback } from '@/composables/useFeedBack'
   import { useSubmitLock } from '@/composables/useSubmitLock'
   import { replaceUnderscoresWithSpaces } from '@/utils/strings'
 
@@ -47,6 +48,7 @@
     savingsLimit?: number
   }) => {
     const { handleUpdate } = useBudgetActions()
+    const { error: errorToast } = useFeedback()
 
     const payload = {
       name: data.name.replace(/ /g, '_'),
@@ -56,8 +58,15 @@
       savingsLimit: data.strategy === 'BALANCED' ? 20 : Number(data.savingsLimit ?? 20)
     }
 
-    const { success } = await handleUpdate(props.budgetId, payload)
-    if (success) emit('onClose')
+    const { success, message } = await handleUpdate(props.budgetId, payload)
+    if (success) {
+      emit('onClose')
+    } else {
+      errorToast(
+        'No se pudo guardar el presupuesto',
+        message ?? 'Inténtalo de nuevo en unos minutos.'
+      )
+    }
   }
 
   const submitOnce = useSubmitLock(handleSubmit)

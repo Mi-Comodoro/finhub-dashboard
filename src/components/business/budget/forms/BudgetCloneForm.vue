@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Form from '@/components/organisms/forms/Form.vue'
   import { useBudgetActions } from '@/composables/application/useBudgetActions'
+  import { useFeedback } from '@/composables/useFeedBack'
   import { useSubmitLock } from '@/composables/useSubmitLock'
   import { replaceUnderscoresWithSpaces } from '@/utils/strings'
 
@@ -48,8 +49,9 @@
   // Submit handler
   const handleSubmit = async (data: { month: number; year: number }) => {
     const { handleClone } = useBudgetActions()
+    const { error: errorToast } = useFeedback()
 
-    const { success } = await handleClone(
+    const { success, message } = await handleClone(
       props.sourceBudgetId,
       Number(data.month),
       Number(data.year)
@@ -58,6 +60,11 @@
     if (success) {
       emit('onSuccess')
       emit('onClose')
+    } else {
+      errorToast(
+        'No se pudo clonar el presupuesto',
+        message ?? 'Inténtalo de nuevo en unos minutos.'
+      )
     }
   }
 

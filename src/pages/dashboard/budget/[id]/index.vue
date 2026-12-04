@@ -230,6 +230,13 @@
     showSavingDistributionForm.value = false
   }
 
+  const onSavingDistributionError = (error?: { title: string; message: string } | null) => {
+    errorToast(
+      error?.title ?? 'No se pudo guardar la distribución',
+      error?.message ?? 'Revisa los porcentajes e inténtalo de nuevo.'
+    )
+  }
+
   const { activeBills, importBillsToBudget } = useBillsApplication()
   const { findAllExpenses } = useExpenseApi()
   const expenseSectionRef = ref<{ refresh: () => void } | null>(null)
@@ -510,6 +517,7 @@
       <SavingDistributionForm
         @on-close="closeSavingDistributionForm"
         @on-success="closeSavingDistributionForm"
+        @on-error="onSavingDistributionError"
       />
     </ModalWizard>
 

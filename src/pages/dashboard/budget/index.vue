@@ -191,12 +191,12 @@
   }
 
   const handleEnable = async (budget: CurrentBudgetPlan) => {
-    const { success } = await enableBudget(budget.id)
+    const { success, message } = await enableBudget(budget.id)
     if (success) {
       successToast('Reactivado', `El presupuesto ${budget.name} fue reactivado.`)
       await loadBudgets(selectedYear.value)
     } else {
-      errorToast('Error', 'No se pudo reactivar el presupuesto.')
+      errorToast('No se pudo reactivar el presupuesto', message ?? 'Inténtalo de nuevo.')
     }
   }
 
@@ -222,12 +222,12 @@
   }
 
   const confirmDelete = async (budgetId: string) => {
-    const { success } = await handleDelete(budgetId)
+    const { success, message } = await handleDelete(budgetId)
     if (success) {
       successToast('Eliminado', 'El presupuesto fue eliminado.')
       await loadBudgets(selectedYear.value)
     } else {
-      errorToast('Error', 'No se pudo eliminar el presupuesto.')
+      errorToast('No se pudo eliminar el presupuesto', message ?? 'Inténtalo de nuevo.')
     }
   }
 

@@ -23,7 +23,12 @@ export default defineEventHandler(async event => {
     }[]
   }>(`${config.public.apiBase}/planned-incomes/`, {
     headers: { authorization: `Bearer ${token}` },
-    onResponseError: ({ response }) => validateError(event, response.status)
+    onResponseError: ({ response }) =>
+      validateError(
+        event,
+        response.status,
+        (response._data as { message?: string | string[] } | null)?.message
+      )
   })
 
   return { success, result: data }

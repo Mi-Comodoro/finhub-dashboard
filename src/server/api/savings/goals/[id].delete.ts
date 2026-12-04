@@ -13,7 +13,12 @@ export default defineEventHandler(async event => {
   const { success } = await $fetch<{ success: boolean }>(`${config.public.apiBase}/goals/${id}`, {
     method: 'DELETE',
     headers: { authorization: `Bearer ${token}` },
-    onResponseError: ({ response }) => validateError(event, response.status)
+    onResponseError: ({ response }) =>
+      validateError(
+        event,
+        response.status,
+        (response._data as { message?: string | string[] } | null)?.message
+      )
   })
   return { success }
 })
