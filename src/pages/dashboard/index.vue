@@ -71,7 +71,12 @@
 
   const { currentBudget, budgetStatus } = useCommon()
 
-  const { available: realAvailable, committed, unplannedExpenses } = useBudgetBalancePresenter()
+  const {
+    available: realAvailable,
+    committed,
+    unplannedExpenses,
+    unplannedNeeds
+  } = useBudgetBalancePresenter()
 
   const { expectedAmount, buckets } = usePlannedIncomeApplication()
 
@@ -183,16 +188,18 @@
     const budgetExpenses = expenses.value ?? []
     const isActive = budgetStatus.value !== 'PLANNED'
 
-    const needsSpent = budgetExpenses
-      .filter(expense => expense.status === 'PAID' && expense.bucket === 'needs')
-      .reduce((total, expense) => total + Number(expense.expectedAmount || 0), 0)
+    // Unplanned real expenses go to the bucket of their category: needs (Fijos) or the rest (Variables)
+    const needsSpent =
+      budgetExpenses
+        .filter(expense => expense.status === 'PAID' && expense.bucket === 'needs')
+        .reduce((total, expense) => total + Number(expense.expectedAmount || 0), 0) +
+      (isActive ? unplannedNeeds.value : 0)
 
-    // Unplanned real expenses are shown under Variables (see note in the template)
     const wantsSpent =
       budgetExpenses
         .filter(expense => expense.status === 'PAID' && expense.bucket === 'wants')
         .reduce((total, expense) => total + Number(expense.expectedAmount || 0), 0) +
-      (isActive ? unplannedExpenses.value : 0)
+      (isActive ? unplannedExpenses.value - unplannedNeeds.value : 0)
 
     const savingsSpent = realSavings.value || 0
 
