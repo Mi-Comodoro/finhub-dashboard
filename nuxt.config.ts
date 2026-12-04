@@ -1,5 +1,10 @@
 import { fileURLToPath } from 'node:url'
 
+import { resolveLegalConfig } from './src/common/constants/legal-defaults'
+
+// Datos legales: reales por variable; por defecto solo en app-dev/local (ver legal-defaults.ts)
+const legal = resolveLegalConfig(process.env, process.env.NODE_ENV === 'development')
+
 const resolvePath = (relativePath: string) => fileURLToPath(new URL(relativePath, import.meta.url))
 
 export default defineNuxtConfig({
@@ -70,11 +75,13 @@ export default defineNuxtConfig({
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:3005/api/v1',
       wsBase: process.env.NUXT_PUBLIC_WS_BASE || 'http://localhost:3005',
-      // Datos legales del registro: se cargan en el despliegue, nunca en el repo
-      legalControllerName: process.env.NUXT_PUBLIC_LEGAL_CONTROLLER_NAME || '',
-      legalContactEmail: process.env.NUXT_PUBLIC_LEGAL_CONTACT_EMAIL || '',
-      legalPrivacyUrl: process.env.NUXT_PUBLIC_LEGAL_PRIVACY_URL || '',
-      legalTermsUrl: process.env.NUXT_PUBLIC_LEGAL_TERMS_URL || ''
+      // Datos legales del registro: variables reales o, solo en app-dev/local, los valores por defecto
+      legalControllerName: legal.controllerName,
+      legalContactEmail: legal.contactEmail,
+      legalPrivacyUrl: legal.privacyUrl,
+      legalTermsUrl: legal.termsUrl,
+      // true si alguno de los 4 viene del valor por defecto: la UI avisa que son datos provisionales
+      legalUsingDefaults: legal.usingDefaults
     },
     FB_API_KEY: process.env.FB_API_KEY,
     FB_AUTH_DOMAIN: process.env.FB_AUTH_DOMAIN,

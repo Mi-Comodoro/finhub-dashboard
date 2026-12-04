@@ -16,6 +16,7 @@
   const {
     legalInfo,
     missingLegalInfo,
+    legalUsingDefaults,
     dataProcessingVersion,
     adultAndTermsVersion,
     signupConsentsReady
@@ -54,6 +55,10 @@
     </p>
 
     <template v-else>
+      <p v-if="legalUsingDefaults" class="signup-consents__test-banner" role="status">
+        {{ CONSENT_TEXTS.testEnvironment }}
+      </p>
+
       <p class="signup-consents__notice">
         <template v-for="(segment, index) in noticeSegments" :key="index">
           <template v-if="segment.type === 'text'">{{ segment.value }}</template>
@@ -149,6 +154,11 @@
   .signup-consents__notice {
     @apply rounded-lg bg-neutral-50 p-3 text-xs leading-relaxed text-neutral-700;
     @apply dark:bg-neutral-800 dark:text-neutral-200;
+  }
+
+  .signup-consents__test-banner {
+    @apply rounded-lg border border-warning-300 bg-warning-50 p-3 text-xs font-semibold text-warning-800;
+    @apply dark:border-warning-700 dark:bg-warning-900/20 dark:text-warning-200;
   }
 
   .signup-consents__item {

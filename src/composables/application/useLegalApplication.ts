@@ -25,6 +25,8 @@ export const useLegalApplication = () => {
     privacyUrl: String(publicConfig.legalPrivacyUrl ?? '').trim(),
     termsUrl: String(publicConfig.legalTermsUrl ?? '').trim()
   }))
+  // True while any of the 4 values comes from the test-environment default
+  const legalUsingDefaults = computed(() => publicConfig.legalUsingDefaults === true)
   const missingLegalInfo = computed(() =>
     Object.entries(legalInfo.value)
       .filter(([, value]) => !value)
@@ -99,6 +101,7 @@ export const useLegalApplication = () => {
     adultAndTermsVersion,
     legalInfo,
     missingLegalInfo,
+    legalUsingDefaults,
     signupConsentsReady,
     buildSignupConsents,
     loadVersions,
