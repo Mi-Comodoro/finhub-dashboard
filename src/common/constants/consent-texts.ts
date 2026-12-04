@@ -17,6 +17,7 @@ export const CONSENT_TEXTS = {
     'Soy mayor de edad y acepto los {termsLink} de la prueba cerrada (versión {version}).',
   privacyLinkLabel: 'política de privacidad',
   termsLinkLabel: 'términos de uso',
+  testEnvironment: 'Entorno de pruebas: estos datos son provisionales.',
   hint: 'Para continuar debes marcar las dos casillas.',
   checkboxRequired: 'Debes marcar esta casilla para continuar.',
   unavailable:
