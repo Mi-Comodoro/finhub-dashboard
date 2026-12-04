@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import { useLegalApi } from '@/composables/api/useLegalApi'
 import { useLegalStore } from '@/stores/legal.store'
+import type { SignupConsentsPayload } from '@/types/legal.types'
 
 // Business logic: authorization to process personal data (Ley 1581). The server decides whether
 // accepting the policy is mandatory (LEGAL_CONSENT_REQUIRED); until it is, nothing changes in the UI.
@@ -13,6 +14,39 @@ export const useLegalApplication = () => {
   const consentRequired = computed(() => store.consentRequired)
   const policyVersion = computed(() => store.policyVersion)
   const needsAcceptance = computed(() => store.needsAcceptance)
+  const dataProcessingVersion = computed(() => store.dataProcessingVersion)
+  const adultAndTermsVersion = computed(() => store.adultAndTermsVersion)
+
+  // Public data of the data controller: loaded at deploy time (runtimeConfig.public), never in the repo
+  const publicConfig = useRuntimeConfig().public
+  const legalInfo = computed(() => ({
+    controllerName: String(publicConfig.legalControllerName ?? '').trim(),
+    contactEmail: String(publicConfig.legalContactEmail ?? '').trim(),
+    privacyUrl: String(publicConfig.legalPrivacyUrl ?? '').trim(),
+    termsUrl: String(publicConfig.legalTermsUrl ?? '').trim()
+  }))
+  const missingLegalInfo = computed(() =>
+    Object.entries(legalInfo.value)
+      .filter(([, value]) => !value)
+      .map(([key]) => key)
+  )
+
+  // The sign-up consents can be shown only with the controller data and the server versions
+  const signupConsentsReady = computed(
+    () =>
+      missingLegalInfo.value.length === 0 &&
+      !!store.dataProcessingVersion &&
+      !!store.adultAndTermsVersion
+  )
+
+  // Fields the server expects when the account is created (never acceptedAt: the server sets the date)
+  const buildSignupConsents = (): SignupConsentsPayload => ({
+    ...(store.consentRequired ? { acceptedPolicyVersion: store.policyVersion } : {}),
+    acceptedDataProcessing: true,
+    dataProcessingVersion: store.dataProcessingVersion,
+    acceptedAdultAndTerms: true,
+    adultAndTermsVersion: store.adultAndTermsVersion
+  })
 
   // Public: used by the login and signup screens
   const loadVersions = async () => {
@@ -61,6 +95,12 @@ export const useLegalApplication = () => {
     consentRequired,
     policyVersion,
     needsAcceptance,
+    dataProcessingVersion,
+    adultAndTermsVersion,
+    legalInfo,
+    missingLegalInfo,
+    signupConsentsReady,
+    buildSignupConsents,
     loadVersions,
     loadConsentStatus,
     acceptPolicy
