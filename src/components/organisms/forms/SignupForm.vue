@@ -1,11 +1,11 @@
 <script setup lang="ts">
   import { parsePhoneNumberFromString } from 'libphonenumber-js'
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import Button from '@/components/atoms/button/Button.vue'
   import Label from '@/components/atoms/typography/Label.vue'
   import Text from '@/components/atoms/typography/Text.vue'
-  import ConsentCheckbox from '@/components/business/legal/ConsentCheckbox.vue'
+  import SignupConsents from '@/components/business/legal/SignupConsents.vue'
   import CardInfo from '@/components/molecules/card-info/CardInfo.vue'
   import Input from '@/components/molecules/input/Input.vue'
   import PasswordInput from '@/components/molecules/input/PasswordInput.vue'
@@ -31,10 +31,13 @@
 
   const { signup, error: authError } = useAuth()
 
-  // Data-policy authorization (Ley 1581): the checkbox only appears when the server makes it mandatory
-  const { consentRequired, policyVersion, loadVersions } = useLegalApplication()
-  const consentAccepted = ref(false)
-  const showConsentInvalid = ref(false)
+  // Sign-up acceptances (Ley 1581 + adult and terms): two unchecked boxes, nothing is remembered
+  const { signupConsentsReady, buildSignupConsents, loadVersions } = useLegalApplication()
+  const acceptedDataProcessing = ref(false)
+  const acceptedAdultAndTerms = ref(false)
+  const consentsComplete = computed(
+    () => signupConsentsReady.value && acceptedDataProcessing.value && acceptedAdultAndTerms.value
+  )
 
   // Closed beta: when the person arrived with an invitation, the email is the invited one
   const { invitedEmail } = useBetaInvitation()
@@ -133,9 +136,8 @@
     if (password.value !== confirmPassword.value) {
       return 'Las contraseñas no coinciden'
     }
-    if (consentRequired.value && !consentAccepted.value) {
-      showConsentInvalid.value = true
-      return 'Debes autorizar el tratamiento de tus datos personales para crear tu cuenta'
+    if (!consentsComplete.value) {
+      return 'Debes marcar las dos casillas para crear tu cuenta'
     }
     return null
   }
@@ -150,18 +152,24 @@
     isLoading.value = true
     error.value = null
 
-    const { success } = await signup({
+    const { success, consentOutdated } = await signup({
       email: email.value,
       password: password.value,
       name: name.value,
       displayName: name.value,
       handle: handleValue.value,
       phone: `${dialCode.value}${phoneNumber.value}`,
-      ...(consentRequired.value ? { acceptedPolicyVersion: policyVersion.value } : {})
+      ...buildSignupConsents()
     })
 
     if (!success) {
       error.value = authError.value || 'Error desconocido al crear la cuenta'
+      if (consentOutdated) {
+        // The texts changed: reload them and ask again (the boxes must be checked again)
+        acceptedDataProcessing.value = false
+        acceptedAdultAndTerms.value = false
+        await loadVersions()
+      }
     } else {
       await navigateTo('/dashboard')
     }
@@ -279,12 +287,10 @@
           error-message="Las contraseñas no coinciden"
         />
 
-        <ConsentCheckbox
-          v-if="consentRequired"
-          id="signup-consent"
-          v-model="consentAccepted"
-          :policy-version="policyVersion"
-          :invalid="showConsentInvalid && !consentAccepted"
+        <SignupConsents
+          id="signup-consents"
+          v-model:data-processing="acceptedDataProcessing"
+          v-model:adult-and-terms="acceptedAdultAndTerms"
         />
 
         <Button
@@ -293,7 +299,7 @@
           variant="primary"
           size="sm"
           :loading="isLoading"
-          :disabled="isLoading"
+          :disabled="isLoading || !consentsComplete"
         >
           Crear cuenta
         </Button>

@@ -69,7 +69,12 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:3005/api/v1',
-      wsBase: process.env.NUXT_PUBLIC_WS_BASE || 'http://localhost:3005'
+      wsBase: process.env.NUXT_PUBLIC_WS_BASE || 'http://localhost:3005',
+      // Datos legales del registro: se cargan en el despliegue, nunca en el repo
+      legalControllerName: process.env.NUXT_PUBLIC_LEGAL_CONTROLLER_NAME || '',
+      legalContactEmail: process.env.NUXT_PUBLIC_LEGAL_CONTACT_EMAIL || '',
+      legalPrivacyUrl: process.env.NUXT_PUBLIC_LEGAL_PRIVACY_URL || '',
+      legalTermsUrl: process.env.NUXT_PUBLIC_LEGAL_TERMS_URL || ''
     },
     FB_API_KEY: process.env.FB_API_KEY,
     FB_AUTH_DOMAIN: process.env.FB_AUTH_DOMAIN,

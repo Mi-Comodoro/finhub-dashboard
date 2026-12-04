@@ -11,13 +11,19 @@ import { useBudgetStore } from '@/stores/budget.store'
 import { useFinancesStore } from '@/stores/finances.store'
 import { useUserStore } from '@/stores/user.store'
 import type { FirebasePlugin } from '@/types/firebase'
+import type { SignupConsentsPayload } from '@/types/legal.types'
 
 // Google credentials kept in memory while the person accepts the data policy (new accounts only),
 // so the Google popup does not have to be shown twice.
 let pendingGoogle: { idToken: string; name: string } | null = null
 
-const isConsentRequired = (err: unknown): boolean =>
-  (err as { data?: { data?: { code?: string } } } | null)?.data?.data?.code === 'CONSENT_REQUIRED'
+const errorCode = (err: unknown): string | undefined =>
+  (err as { data?: { data?: { code?: string } } } | null)?.data?.data?.code
+
+const isConsentRequired = (err: unknown): boolean => errorCode(err) === 'CONSENT_REQUIRED'
+
+// The version the person saw is no longer the current one: the texts must be reloaded
+const isConsentOutdated = (err: unknown): boolean => errorCode(err) === 'CONSENT_VERSION_OUTDATED'
 
 export const useAuth = () => {
   const error = ref('')
@@ -123,16 +129,22 @@ export const useAuth = () => {
     }
   }
 
-  const signup = async (data: {
-    email: string
-    password: string
-    name: string
-    displayName?: string
-    handle?: string
-    phone?: string
-    gender?: string
-    country?: string
-  }): Promise<{ onboardingStatus: string; success: boolean }> => {
+  const signup = async (
+    data: {
+      email: string
+      password: string
+      name: string
+      displayName?: string
+      handle?: string
+      phone?: string
+      gender?: string
+      country?: string
+    } & Partial<SignupConsentsPayload>
+  ): Promise<{
+    onboardingStatus: string
+    success: boolean
+    consentOutdated?: boolean
+  }> => {
     error.value = ''
 
     try {
@@ -169,15 +181,24 @@ export const useAuth = () => {
         raw?.data?.message ??
         (err instanceof Error ? err.message : null) ??
         'Error al crear la cuenta'
-      return { success: false, onboardingStatus: 'PENDING' }
+      return {
+        success: false,
+        onboardingStatus: 'PENDING',
+        ...(isConsentOutdated(err) ? { consentOutdated: true } : {})
+      }
     }
   }
 
   const loginWithGoogle = async (
-    acceptedPolicyVersion?: string
-  ): Promise<{ onboardingStatus: string; success: boolean; consentRequired?: boolean }> => {
+    consents?: SignupConsentsPayload
+  ): Promise<{
+    onboardingStatus: string
+    success: boolean
+    consentRequired?: boolean
+    consentOutdated?: boolean
+  }> => {
     error.value = ''
-    let credentials = acceptedPolicyVersion ? pendingGoogle : null
+    let credentials = consents ? pendingGoogle : null
 
     try {
       if (!credentials) {
@@ -199,7 +220,7 @@ export const useAuth = () => {
         credentials.idToken,
         credentials.name,
         undefined,
-        acceptedPolicyVersion,
+        consents,
         invitation.token.value ?? undefined
       )
 
@@ -225,6 +246,18 @@ export const useAuth = () => {
         // New account: ask for the authorization and retry with the same Google credentials
         pendingGoogle = credentials
         return { success: false, onboardingStatus: 'PENDING', consentRequired: true }
+      }
+
+      if (isConsentOutdated(err) && credentials) {
+        // Keep the Google credentials: after reloading the texts the person accepts again
+        pendingGoogle = credentials
+        error.value = getReadableError(err)
+        return {
+          success: false,
+          onboardingStatus: 'PENDING',
+          consentRequired: true,
+          consentOutdated: true
+        }
       }
 
       pendingGoogle = null

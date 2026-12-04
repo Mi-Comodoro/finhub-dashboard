@@ -20,10 +20,21 @@ export default defineEventHandler(async event => {
   const response = await $fetch<AuthResponse>(`${config.public.apiBase}/auth/signup`, {
     method: 'POST',
     body,
+    // The server stores the real browser as evidence of the acceptance
+    headers: { 'user-agent': getRequestHeader(event, 'user-agent') ?? '' },
     onResponseError: ({ response }) => {
       const backendData = response._data as { message?: string | string[]; error?: string } | null
       const raw = backendData?.message
       const message = Array.isArray(raw) ? raw.join('. ') : (raw ?? null)
+
+      // The version shown is no longer the current one: the screen reloads the texts
+      if (response.status === 400 && backendData?.error === 'ConsentVersionOutdated') {
+        throw createError({
+          statusCode: 400,
+          message: message ?? 'La versión que viste ya no es la vigente. Recarga la página.',
+          data: { code: 'CONSENT_VERSION_OUTDATED' }
+        })
+      }
 
       // Closed beta: no valid invitation for this email
       if (response.status === 403 && backendData?.error === 'BetaInviteRequired') {
