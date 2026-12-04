@@ -85,11 +85,15 @@
       const customBucketId = data.customBucketId || null
 
       if (isEditMode.value && props.expenseId) {
-        const { success, message } = await updateExpense(props.expenseId, {
-          ...data,
-          customBucketId,
-          ...(isoDate ? { dueDate: isoDate as unknown as Date } : {})
-        })
+        const { success, message } = await updateExpense(
+          props.expenseId,
+          {
+            ...data,
+            customBucketId,
+            ...(isoDate ? { dueDate: isoDate as unknown as Date } : {})
+          },
+          props.budgetId
+        )
         if (success) {
           emit('success')
         } else if (message) {

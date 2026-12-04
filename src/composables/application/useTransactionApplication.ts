@@ -10,6 +10,8 @@ import { useFinancesStore } from '@/stores/finances.store'
 import { usePlannedSavingStore } from '@/stores/planned-saving.store'
 import type { TransactionFilters } from '~/types/domain'
 
+import { useBudgetNotActiveModal } from './useBudgetNotActiveModal'
+
 // Business logic: construir query params
 const buildQueryParams = (budgetId: string, filters: Partial<TransactionFilters>): string => {
   const params = new URLSearchParams()
@@ -56,6 +58,7 @@ export const useTransactionApplication = () => {
   const categoryApplication = useCategoryApplication()
   const transactionApi = useTransactionApi()
   const savingsApi = useSavingsApi()
+  const { guardBudget, handleError: handleBudgetNotActive } = useBudgetNotActiveModal()
 
   const transactions = computed(() => transactionStore.items)
   const pagination = computed(() => transactionStore.pagination)
@@ -217,6 +220,9 @@ export const useTransactionApplication = () => {
 
   // Orchestration: create transaction
   const createTransaction = async (data: Record<string, unknown>) => {
+    if (guardBudget(String(data['budgetId'] ?? ''))) {
+      return { success: false, message: undefined as string | undefined, budgetNotActive: true }
+    }
     try {
       transactionStore.setLoading(true)
       const { success } = await transactionApi.createTransaction(data as unknown as TransactionData)
@@ -231,10 +237,13 @@ export const useTransactionApplication = () => {
         await refreshAfterMutation(budgetId)
       }
 
-      return { success, message: undefined as string | undefined }
+      return { success, message: undefined as string | undefined, budgetNotActive: false }
     } catch (err) {
       transactionStore.setError(createErrorMessage(err as FetchError))
-      return { success: false, message: getErrorReason(err as FetchError) }
+      if (handleBudgetNotActive(err)) {
+        return { success: false, message: undefined as string | undefined, budgetNotActive: true }
+      }
+      return { success: false, message: getErrorReason(err as FetchError), budgetNotActive: false }
     } finally {
       transactionStore.setLoading(false)
     }
@@ -245,6 +254,9 @@ export const useTransactionApplication = () => {
     data: Record<string, unknown>,
     savingsPercentage: number
   ) => {
+    if (guardBudget(String(data['budgetId'] ?? ''))) {
+      return { success: false, message: undefined as string | undefined, budgetNotActive: true }
+    }
     try {
       transactionStore.setLoading(true)
 
@@ -255,7 +267,7 @@ export const useTransactionApplication = () => {
           title: 'Error al crear ingreso',
           message: 'No se pudo registrar el ingreso'
         })
-        return { success: false, message: undefined as string | undefined }
+        return { success: false, message: undefined as string | undefined, budgetNotActive: false }
       }
 
       const budgetId = String(data['budgetId'] ?? '')
@@ -269,10 +281,13 @@ export const useTransactionApplication = () => {
 
       await refreshAfterMutation(budgetId || transactionStore.budgetId)
 
-      return { success: true, message: undefined as string | undefined }
+      return { success: true, message: undefined as string | undefined, budgetNotActive: false }
     } catch (err) {
       transactionStore.setError(createErrorMessage(err as FetchError))
-      return { success: false, message: getErrorReason(err as FetchError) }
+      if (handleBudgetNotActive(err)) {
+        return { success: false, message: undefined as string | undefined, budgetNotActive: true }
+      }
+      return { success: false, message: getErrorReason(err as FetchError), budgetNotActive: false }
     } finally {
       transactionStore.setLoading(false)
     }
@@ -280,6 +295,7 @@ export const useTransactionApplication = () => {
 
   // Orchestration: update transaction
   const updateTransaction = async (id: string, data: Record<string, unknown>) => {
+    if (guardBudget(transactionStore.budgetId)) return { success: false, budgetNotActive: true }
     try {
       transactionStore.setLoading(true)
       const { success } = await transactionApi.updateTransaction(
@@ -296,10 +312,10 @@ export const useTransactionApplication = () => {
         await refreshAfterMutation(transactionStore.budgetId)
       }
 
-      return { success }
+      return { success, budgetNotActive: false }
     } catch (err) {
       transactionStore.setError(createErrorMessage(err as FetchError))
-      return { success: false }
+      return { success: false, budgetNotActive: handleBudgetNotActive(err) }
     } finally {
       transactionStore.setLoading(false)
     }

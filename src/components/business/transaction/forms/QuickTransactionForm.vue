@@ -277,7 +277,7 @@
       } else {
         const budgetId = effectiveBudgetId.value
         const categoryId = String(data['categoryId'] ?? '')
-        const { success, message } = await createTransaction({
+        const { success, message, budgetNotActive } = await createTransaction({
           type: type as 'income' | 'expense',
           amount,
           transactionDate: toDateString(date),
@@ -297,7 +297,7 @@
             type: 'success'
           })
           emit('onClose')
-        } else {
+        } else if (!budgetNotActive) {
           show({
             title: 'Error al guardar',
             description: message ?? 'No se pudo registrar el movimiento. Inténtalo de nuevo.',
@@ -335,6 +335,7 @@
 
       let success = false
       let failureReason: string | undefined
+      let notActive = false
 
       if (createSavingsPlan.value) {
         const result = await createTransactionWithSavingsPlan(
@@ -343,10 +344,12 @@
         )
         success = result.success
         failureReason = result.message
+        notActive = result.budgetNotActive
       } else {
         const result = await createTransaction(transactionPayload)
         success = result.success
         failureReason = result.message
+        notActive = result.budgetNotActive
       }
 
       if (success) {
@@ -355,7 +358,7 @@
           : 'Ingreso registrado correctamente.'
         show({ title: 'Ingreso registrado', description: msg, type: 'success' })
         emit('onClose')
-      } else {
+      } else if (!notActive) {
         show({
           title: 'Error al guardar',
           description: failureReason ?? 'No se pudo registrar el ingreso. Inténtalo de nuevo.',

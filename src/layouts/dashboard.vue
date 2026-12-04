@@ -3,10 +3,12 @@
   import { computed, provide } from 'vue'
   import { THEME_KEY } from 'vue-echarts'
 
+  import BudgetNotActiveModal from '@/components/business/budget/BudgetNotActiveModal.vue'
   import PolicyUpdateModal from '@/components/business/legal/PolicyUpdateModal.vue'
   import DeletionBanner from '@/components/business/privacy/DeletionBanner.vue'
   import DashboardHeader from '@/components/organisms/header/DashboardHeader.vue'
   import DashboardSidebar from '@/components/organisms/sidebar/DashboardSidebar.vue'
+  import { useBudgetNotActiveModal } from '@/composables/application/useBudgetNotActiveModal'
   import { useNotificationsApplication } from '@/composables/application/useNotificationsApplication'
   import { useNotificationsSocket } from '@/composables/useNotificationsSocket'
   import { useSidebar } from '@/composables/useSidebar'
@@ -28,6 +30,12 @@
     get: () => sidebar.isOpen.value,
     set: val => (sidebar.isOpen.value = val)
   })
+
+  const { isOpen: isBudgetNotActiveOpen, close: closeBudgetNotActive } = useBudgetNotActiveModal()
+  const goToBudget = async () => {
+    closeBudgetNotActive()
+    await navigateTo('/dashboard/budget')
+  }
 
   const { loadNotifications } = useNotificationsApplication()
   const { connect } = useNotificationsSocket()
@@ -83,6 +91,11 @@
 
     <!-- Last in the DOM: it must stay above any other modal -->
     <ClientOnly>
+      <BudgetNotActiveModal
+        :show="isBudgetNotActiveOpen"
+        @close="closeBudgetNotActive"
+        @go-to-budget="goToBudget"
+      />
       <PolicyUpdateModal />
     </ClientOnly>
   </div>
