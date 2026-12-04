@@ -102,15 +102,30 @@ export const useTransactionApplication = () => {
     await fetchByBudget(budgetId, filters ?? {})
   }
 
-  const fetchTotals = async (budgetId: string, filters?: Partial<TransactionFilters>) => {
+  const fetchTotals = async (
+    budgetId: string,
+    filters?: Partial<TransactionFilters>,
+    keepCurrent = false
+  ) => {
     try {
-      transactionStore.setTotals(null)
+      if (!keepCurrent) transactionStore.setTotals(null)
       const query = buildQueryParams(budgetId, { ...filters, page: undefined, limit: undefined })
       const { success, result } = await transactionApi.getTransactionTotals(budgetId, query)
       if (success && result) transactionStore.setTotals(result)
     } catch {
       // totals are non-critical; silently fail
     }
+  }
+
+  // Orchestration: after any create/update/delete the list AND the totals must be reloaded,
+  // otherwise cards such as "Total gastos" or "Ingreso recibido" keep the pre-mutation values.
+  // Totals use the same filters as the visible list and keep the old value until the new one arrives.
+  const refreshAfterMutation = async (budgetId: string) => {
+    if (!budgetId) return
+    await Promise.all([
+      fetchByBudget(budgetId),
+      fetchTotals(budgetId, transactionStore.filters, true)
+    ])
   }
 
   // Business rule: available balance = real income - real expenses - real savings.
@@ -213,7 +228,7 @@ export const useTransactionApplication = () => {
         })
       } else {
         const budgetId = String(data['budgetId'] ?? '') || transactionStore.budgetId
-        if (budgetId) await fetchByBudget(budgetId)
+        await refreshAfterMutation(budgetId)
       }
 
       return { success, message: undefined as string | undefined }
@@ -252,9 +267,7 @@ export const useTransactionApplication = () => {
         await plannedSavingStore.fetchByBudget(budgetId)
       }
 
-      if (transactionStore.budgetId) {
-        await fetchByBudget(transactionStore.budgetId)
-      }
+      await refreshAfterMutation(budgetId || transactionStore.budgetId)
 
       return { success: true, message: undefined as string | undefined }
     } catch (err) {
@@ -280,10 +293,7 @@ export const useTransactionApplication = () => {
           message: 'No se pudo actualizar la transacción'
         })
       } else {
-        // Reload transactions for current budget
-        if (transactionStore.budgetId) {
-          await fetchByBudget(transactionStore.budgetId)
-        }
+        await refreshAfterMutation(transactionStore.budgetId)
       }
 
       return { success }
@@ -307,10 +317,7 @@ export const useTransactionApplication = () => {
           message: 'No se pudo eliminar la transacción'
         })
       } else {
-        // Reload transactions for current budget
-        if (transactionStore.budgetId) {
-          await fetchByBudget(transactionStore.budgetId)
-        }
+        await refreshAfterMutation(transactionStore.budgetId)
       }
 
       return { success }
@@ -341,6 +348,7 @@ export const useTransactionApplication = () => {
     loadInitialData,
     setBudgetId,
     fetchByBudget,
+    refreshAfterMutation,
     createTransaction,
     createTransactionWithSavingsPlan,
     updateTransaction,
