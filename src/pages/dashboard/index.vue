@@ -519,7 +519,7 @@
           </div>
           <Text v-if="showUnplannedNote" size="xs" color="muted" class="dashboard-page__note">
             Incluye {{ formatCurrency(unplannedExpenses, currency) }} en gastos no planificados,
-            asignados a Gastos Variables.
+            sumados a Gastos Fijos o Variables según la categoría.
           </Text>
         </section>
 
