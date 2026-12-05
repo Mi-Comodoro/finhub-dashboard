@@ -15,6 +15,8 @@ export interface TransactionSummary {
   toAccountId?: string
   toAccount?: { id: string; name: string }
   plannedIncomeId?: string
+  /** Aporte tardío: presupuesto cerrado cuyo ahorro separado se aporta; no cuenta en este Disponible */
+  carriedFromBudgetId?: string
   plannedExpenseId?: string
   description?: string
   createdAt?: string
