@@ -272,8 +272,8 @@
     medical_services: 'text-rose-600 dark:text-rose-400',
     payments: 'text-green-600 dark:text-green-400',
     trending_up: 'text-emerald-600 dark:text-emerald-400',
-    directions_car: 'text-indigo-600 dark:text-indigo-400',
-    shopping_cart: 'text-purple-600 dark:text-purple-400'
+    directions_car: 'text-neutral-600 dark:text-neutral-400',
+    shopping_cart: 'text-secondary-600 dark:text-secondary-400'
   }
 
   // 2. Mapa para el color de fondo (Contenedor)
@@ -286,8 +286,8 @@
     medical_services: 'bg-rose-100 dark:bg-rose-900/30',
     payments: 'bg-green-100 dark:bg-green-900/30',
     trending_up: 'bg-emerald-100 dark:bg-emerald-900/30',
-    directions_car: 'bg-indigo-100 dark:bg-indigo-900/30',
-    shopping_cart: 'bg-purple-100 dark:bg-purple-900/30'
+    directions_car: 'bg-neutral-100 dark:bg-neutral-800/50',
+    shopping_cart: 'bg-secondary-100 dark:bg-secondary-900/30'
   }
 
   function frequencyVariant(frequency: CompoundingFrequency): BadgeVariant {

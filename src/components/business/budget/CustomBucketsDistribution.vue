@@ -31,7 +31,7 @@
 
   const isValid = computed(() => total.value === 100)
 
-  const CUSTOM_BUCKET_COLORS = ['#7c3aed', '#ea580c', '#db2777', '#0891b2', '#16a34a', '#ca8a04']
+  const CUSTOM_BUCKET_COLORS = ['#0891b2', '#ea580c', '#65a30d', '#475569', '#16a34a', '#ca8a04']
   const getBucketColor = (index: number) =>
     CUSTOM_BUCKET_COLORS[index % CUSTOM_BUCKET_COLORS.length]!
 
