@@ -7,6 +7,7 @@
   import Icon from '@/components/atoms/icons/Icon.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
   import { useRecoveryPlanApplication } from '@/composables/application/useRecoveryPlanApplication'
   import { useSavingPlannedApplication } from '@/composables/application/useSavingPlannedApplication'
@@ -52,6 +53,10 @@
 
   const currency = computed(() => financesStore.defaultCurrency)
   const assigningItemId = ref<string | null>(null)
+  const { isEditableById, hintById } = useBudgetEditable()
+  const isEditable = computed(() => isEditableById(props.budgetId))
+  const blockHint = computed(() => (isEditable.value ? undefined : hintById(props.budgetId)))
+
   const openGoalPickerFor = ref<string | null>(null)
 
   const toggleGoalPicker = (itemId: string) => {
@@ -298,6 +303,8 @@
                     >
                       <button
                         class="planned-saving-list__assign-btn"
+                        :disabled="!isEditable"
+                        :title="blockHint"
                         @click.stop="toggleGoalPicker(item.id)"
                       >
                         <span class="material-symbols-outlined planned-saving-list__assign-icon">
@@ -360,6 +367,8 @@
                       icon="check"
                       size="sm"
                       icon-only
+                      :disabled="!isEditable"
+                      :title="blockHint"
                       @click.stop="done(item.id)"
                     />
                     <Button icon="skip_next" size="sm" icon-only />

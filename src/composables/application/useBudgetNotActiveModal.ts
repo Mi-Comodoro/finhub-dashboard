@@ -1,13 +1,15 @@
 import { ref } from 'vue'
 
-import { useBudgetStore } from '@/stores/budget.store'
+import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
+import { useFeedback } from '@/composables/useFeedBack'
 import { isBudgetNotActiveError } from '@/utils/budget-not-active'
 
 // Shared by every caller: one modal, mounted once in the dashboard layout
 const isOpen = ref(false)
 
 export const useBudgetNotActiveModal = () => {
-  const budgetStore = useBudgetStore()
+  const { findBudget, isEditable, hint } = useBudgetEditable()
+  const { error } = useFeedback()
 
   const open = () => {
     isOpen.value = true
@@ -17,16 +19,12 @@ export const useBudgetNotActiveModal = () => {
     isOpen.value = false
   }
 
-  // Before sending: a closed budget never accepts changes. Only CLOSED is checked locally because
-  // PLANNED/ACTIVE can be stale on screen; for those the server answer is the source of truth.
+  // Before sending: a budget that is not editable (same rule as the disabled controls) is not sent.
+  // The modal is only the safety net when the server rejects, so here the hint goes in a toast.
   const guardBudget = (budgetId?: string): boolean => {
-    if (!budgetId) return false
-    const budget =
-      [...budgetStore.budgetPlans, budgetStore.currentBudgetPlan, budgetStore.budgetSelected].find(
-        item => item?.id === budgetId
-      ) ?? null
-    if (budget?.status !== 'CLOSED') return false
-    open()
+    const budget = findBudget(budgetId)
+    if (!budget || isEditable(budget)) return false
+    error('No se pudo guardar', hint(budget))
     return true
   }
 

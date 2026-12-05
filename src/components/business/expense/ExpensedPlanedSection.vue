@@ -3,6 +3,7 @@
 
   import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import type { Column, RowData } from '@/components/organisms/datatable/types'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useExpenseApplication } from '@/composables/application/useExpenseApplication'
   import { useExpenseSectionApplication } from '@/composables/application/useExpenseSectionApplication'
   import { useBudgetBalancePresenter } from '@/composables/presenters/useBudgetBalancePresenter'
@@ -32,6 +33,9 @@
   const { error: errorToast } = useFeedback()
   const { canPlanExpenses: canPlanFor } = useBudgetBalancePresenter()
   const canPlanExpenses = computed(() => canPlanFor(props.budgetId))
+  const { isEditableById, hintById } = useBudgetEditable()
+  const isEditable = computed(() => isEditableById(props.budgetId))
+  const blockHint = computed(() => (isEditable.value ? undefined : hintById(props.budgetId)))
 
   // 🔍 search local (UI)
   const search = ref('')
@@ -165,7 +169,8 @@
           variant="secondary"
           size="sm"
           icon="add"
-          :disabled="!canPlanExpenses"
+          :disabled="!canPlanExpenses || !isEditable"
+          :title="blockHint"
           @click="openForm"
         >
           Añadir Gastos
@@ -174,7 +179,8 @@
           variant="secondary"
           size="sm"
           icon="sync"
-          :disabled="!canPlanExpenses"
+          :disabled="!canPlanExpenses || !isEditable"
+          :title="blockHint"
           @click="openBillImport"
         >
           Importar Facturas
@@ -245,7 +251,8 @@
                 icon-only
                 variant="ghost"
                 size="sm"
-                :disabled="markingAsPaidId === row.id"
+                :disabled="markingAsPaidId === row.id || !isEditable"
+                :title="blockHint"
                 @click="markAsPayed(row)"
               />
               <Button
@@ -262,6 +269,8 @@
                 icon-only
                 variant="secondary"
                 size="sm"
+                :disabled="!isEditable"
+                :title="blockHint"
                 @click="edit(row)"
               />
               <Button
@@ -270,6 +279,8 @@
                 icon-only
                 variant="danger"
                 size="sm"
+                :disabled="!isEditable"
+                :title="blockHint"
                 @click="remove(row)"
               />
             </div>

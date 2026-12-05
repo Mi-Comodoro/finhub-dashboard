@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { usePlannedIncomeApplication } from '@/composables/application/usePlannedIncomeApplication'
   import { usePlannedSavingApplication } from '@/composables/application/usePlannedSavingApplication'
   import { useTransactionApplication } from '@/composables/application/useTransactionApplication'
@@ -8,6 +9,10 @@
   const props = withDefaults(defineProps<{ budgetId?: string }>(), {
     budgetId: ''
   })
+
+  const { isEditableById, hintById } = useBudgetEditable()
+  const isEditable = computed(() => isEditableById(props.budgetId))
+  const blockHint = computed(() => (isEditable.value ? undefined : hintById(props.budgetId)))
 
   const { markAsReceived, error, summary, processingIncomeId } = usePlannedIncomeApplication()
   const {
@@ -86,6 +91,8 @@
               v-else
               size="sm"
               :loading="processingIncomeId === item.id"
+              :disabled="!isEditable"
+              :title="blockHint"
               @click="markPlannedIncomeAsReceived(item.id)"
             >
               Recibir
