@@ -44,10 +44,14 @@ export interface TransactionTotals {
   /** Parte de `income` sin ingreso esperado asociado (ingreso adicional). */
   additionalIncome: number
   expense: number
+  /** Aportes a metas; no incluye el rendimiento. */
   savings: number
+  /** Rendimiento de las metas: crece dentro de la meta y no resta del Disponible. */
+  interest: number
   countIncome: number
   countExpense: number
   countSavings: number
+  countInterest: number
 }
 
 export interface TransactionState {

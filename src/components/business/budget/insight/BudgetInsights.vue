@@ -93,6 +93,7 @@
       id: 'generated-savings',
       title: 'Ahorro Generado',
       subtitle: `${pctSavingsExecuted.value}% Ejecutado`,
+      textFooter: 'Los rendimientos no están en este monto; crecen dentro de cada meta.',
       amount: generatedSavings.value,
       currencyCode: currency.value,
       iconName: 'savings',

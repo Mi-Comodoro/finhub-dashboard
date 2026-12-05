@@ -24,7 +24,8 @@ export function useTransactionFiltersPresenter(onFilter: (resetPage?: boolean) =
     { label: 'Todos', value: 'all' },
     { label: 'Ingresos', value: 'income' },
     { label: 'Gastos', value: 'expense' },
-    { label: 'Ahorros', value: 'savings' }
+    { label: 'Ahorros', value: 'savings' },
+    { label: 'Rendimiento', value: 'interest' }
   ]
 
   // Objeto de filtros listo para pasar al fetch
