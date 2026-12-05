@@ -72,6 +72,7 @@ const BACKEND_MESSAGES_ES: Record<string, string> = {
   'Source is required': 'El origen del ingreso es obligatorio.',
   'Budget not found': 'No encontramos el presupuesto.',
   'Planned Income not found': 'No encontramos el ingreso planificado.',
+  'Planned income already received': 'Este ingreso ya se marcó como recibido.',
   'Account not found': 'No encontramos esa cuenta. Elige otra e inténtalo de nuevo.'
 }
 
