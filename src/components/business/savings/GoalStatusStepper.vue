@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import AlertBanner from '@/components/atoms/alert-banner/AlertBanner.vue'
   import type { GoalStatus } from '@/utils/goals.utils'
 
   const props = defineProps<{ status: GoalStatus }>()
@@ -45,12 +46,9 @@
 
 <template>
   <div class="goal-stepper">
-    <div v-if="isPaused" class="goal-stepper__paused-banner">
-      <span class="material-symbols-outlined goal-stepper__paused-icon">pause_circle</span>
-      <span class="goal-stepper__paused-text">
-        Meta pausada. Reanúdala para seguir acumulando intereses.
-      </span>
-    </div>
+    <AlertBanner v-if="isPaused" variant="neutral" icon="pause_circle">
+      Meta pausada. Reanúdala para seguir acumulando intereses.
+    </AlertBanner>
 
     <div class="goal-stepper__track">
       <div
@@ -100,20 +98,6 @@
 <style scoped lang="postcss">
   .goal-stepper {
     @apply flex flex-col gap-3;
-  }
-
-  /* Banner pausada */
-  .goal-stepper__paused-banner {
-    @apply flex items-center gap-2 rounded-lg border border-secondary-200 bg-secondary-50 px-3 py-2;
-    @apply dark:border-secondary-800 dark:bg-secondary-900/20;
-  }
-
-  .goal-stepper__paused-icon {
-    @apply shrink-0 text-base text-secondary-600 dark:text-secondary-400;
-  }
-
-  .goal-stepper__paused-text {
-    @apply text-xs font-medium text-secondary-700 dark:text-secondary-300;
   }
 
   /* Track principal */
