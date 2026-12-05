@@ -23,18 +23,24 @@ export default defineEventHandler(async event => {
 
   const url = `${config.public.apiBase}/transactions/budget/${budgetId}?${params.toString()}`
 
-  const { data } = await $fetch<{
-    success: boolean
-    data: { transactions: Transaction[] }
-  }>(url, {
-    headers: { authorization: `Bearer ${token}` },
-    onResponseError: ({ response }) =>
-      validateError(
-        event,
-        response.status,
-        (response._data as { message?: string | string[] } | null)?.message
-      )
-  })
+  const onResponseError = ({ response }: { response: { status: number; _data?: unknown } }) =>
+    validateError(
+      event,
+      response.status,
+      (response._data as { message?: string | string[] } | null)?.message
+    )
+
+  // El ahorro separado y sin aportar son los planes pendientes del presupuesto
+  const [{ data }, plannedSavings] = await Promise.all([
+    $fetch<{
+      success: boolean
+      data: { transactions: Transaction[] }
+    }>(url, { headers: { authorization: `Bearer ${token}` }, onResponseError }),
+    $fetch<{ success: boolean; data: { status?: string; amount?: number | string }[] }>(
+      `${config.public.apiBase}/planned-savings/budget/${budgetId}`,
+      { headers: { authorization: `Bearer ${token}` }, onResponseError }
+    )
+  ])
 
   const transactions = data?.transactions ?? []
 
@@ -57,6 +63,10 @@ export default defineEventHandler(async event => {
     .filter(t => t.type === 'interest')
     .reduce((a, t) => a + Number(t.amount ?? 0), 0)
 
+  const reserved = (plannedSavings?.data ?? [])
+    .filter(plan => plan.status === 'pending')
+    .reduce((a, plan) => a + Number(plan.amount ?? 0), 0)
+
   return {
     success: true,
     result: {
@@ -66,6 +76,7 @@ export default defineEventHandler(async event => {
       expense,
       savings,
       interest,
+      reserved,
       countIncome: transactions.filter(t => t.type === 'income').length,
       countExpense: transactions.filter(t => t.type === 'expense').length,
       countSavings: transactions.filter(t => t.type === 'savings').length,

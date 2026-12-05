@@ -131,7 +131,8 @@ export const useTransactionApplication = () => {
     ])
   }
 
-  // Business rule: available balance = real income - real expenses - real savings.
+  // Business rule: available balance = real income - real expenses - separated savings
+  // (contributed + pending to contribute).
   // Calculated over the whole budget (no page filters) so it cannot be skewed by the UI.
   const getAvailableBalance = async (budgetId: string) => {
     if (!budgetId) return { success: false, balance: 0, hasIncome: false }
@@ -142,7 +143,10 @@ export const useTransactionApplication = () => {
       )
       if (!success || !result) return { success: false, balance: 0, hasIncome: false }
       const balance =
-        Number(result.income ?? 0) - Number(result.expense ?? 0) - Number(result.savings ?? 0)
+        Number(result.income ?? 0) -
+        Number(result.expense ?? 0) -
+        Number(result.savings ?? 0) -
+        Number(result.reserved ?? 0)
       return { success: true, balance, hasIncome: Number(result.countIncome ?? 0) > 0 }
     } catch {
       return { success: false, balance: 0, hasIncome: false }
