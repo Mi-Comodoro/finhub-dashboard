@@ -11,7 +11,8 @@ import { addAmounts, subtractAmounts } from '@/utils/currency'
 /**
  * Single source of truth for the balance figures shown on Dashboard and Budget detail.
  *
- * - Available (Disponible)   = real income - real expenses - real savings
+ * - Available (Disponible)   = real income - real expenses - separated savings
+ *   (contributed + pending to contribute; the yield is not included).
  *   (same rule used by the expense form to validate balance).
  * - Committed (Comprometido) = pending planned expenses + pending planned savings.
  */
@@ -35,10 +36,19 @@ export function useBudgetBalancePresenter() {
     () => transactionStore.totals?.savings ?? transactionStore.totalSavings
   )
 
+  // Ahorro separado sin aportar: los planes pendientes del presupuesto
+  const reservedSavings = computed(
+    () => transactionStore.totals?.reserved ?? plannedSavingStore.totalSavingPending
+  )
+
   const available = computed(() =>
     subtractAmounts(
-      subtractAmounts(realIncome.value ?? 0, realExpenses.value ?? 0, currency.value),
-      realSavings.value ?? 0,
+      subtractAmounts(
+        subtractAmounts(realIncome.value ?? 0, realExpenses.value ?? 0, currency.value),
+        realSavings.value ?? 0,
+        currency.value
+      ),
+      reservedSavings.value ?? 0,
       currency.value
     )
   )
@@ -94,6 +104,7 @@ export function useBudgetBalancePresenter() {
     realIncome,
     realExpenses,
     realSavings,
+    reservedSavings,
     available,
     canPlanExpenses,
     committedExpenses,

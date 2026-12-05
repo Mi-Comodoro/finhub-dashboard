@@ -48,6 +48,8 @@ export interface TransactionTotals {
   savings: number
   /** Rendimiento de las metas: crece dentro de la meta y no resta del Disponible. */
   interest: number
+  /** Ahorro separado al recibir y aún sin aportar (planes pendientes); ya no está en el Disponible. */
+  reserved: number
   countIncome: number
   countExpense: number
   countSavings: number

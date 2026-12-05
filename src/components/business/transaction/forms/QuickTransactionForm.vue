@@ -228,7 +228,8 @@
       const date = data['date'] as Date | string | null
       const description = data['description'] ? String(data['description']) : undefined
 
-      if ((type === 'expense' || type === 'saving') && !(await ensureSufficientBalance(amount))) {
+      // El aporte a una meta lo valida el servidor: la parte que cubre su plan ya está separada
+      if (type === 'expense' && !(await ensureSufficientBalance(amount))) {
         return
       }
 
