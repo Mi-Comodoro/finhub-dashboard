@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { useDebounceFn } from '@vueuse/core'
 
+  import AlertBanner from '@/components/atoms/alert-banner/AlertBanner.vue'
   import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import type { Column, RowData } from '@/components/organisms/datatable/types'
   import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
@@ -189,13 +190,10 @@
     </template>
     <template #default>
       <!-- ⛔ Nothing to back the planned expenses with -->
-      <div v-if="!canPlanExpenses" class="expense-section__notice" role="status">
-        <span class="material-symbols-outlined expense-section__notice-icon">info</span>
-        <Text size="sm" color="muted">
-          Para planificar gastos, este presupuesto necesita un ingreso esperado o saldo disponible.
-          Agrega un ingreso esperado o registra un ingreso recibido.
-        </Text>
-      </div>
+      <AlertBanner v-if="!canPlanExpenses" variant="warning" icon="info">
+        Para planificar gastos, este presupuesto necesita un ingreso esperado o saldo disponible.
+        Agrega un ingreso esperado o registra un ingreso recibido.
+      </AlertBanner>
 
       <!-- 🔍 SEARCH -->
       <div class="expense-section">
@@ -308,15 +306,6 @@
 
   .expense-section {
     @apply flex w-full flex-col space-y-2;
-  }
-
-  .expense-section__notice {
-    @apply mb-3 flex items-start gap-2 rounded-xl border border-warning-200 bg-warning-50 p-3;
-    @apply dark:border-warning-700 dark:bg-warning-900/20;
-  }
-
-  .expense-section__notice-icon {
-    @apply text-warning-700 dark:text-warning-400;
   }
 
   .expense-section__filters {
