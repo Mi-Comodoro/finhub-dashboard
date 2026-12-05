@@ -39,6 +39,10 @@ export interface TransactionPagination {
 
 export interface TransactionTotals {
   income: number
+  /** Parte de `income` que viene de ingresos esperados (transacción con plannedIncomeId). */
+  receivedFromPlanned: number
+  /** Parte de `income` sin ingreso esperado asociado (ingreso adicional). */
+  additionalIncome: number
   expense: number
   savings: number
   countIncome: number

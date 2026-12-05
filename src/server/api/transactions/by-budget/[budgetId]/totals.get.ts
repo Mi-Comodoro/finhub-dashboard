@@ -41,6 +41,11 @@ export default defineEventHandler(async event => {
   const income = transactions
     .filter(t => t.type === 'income')
     .reduce((a, t) => a + Number(t.amount ?? 0), 0)
+  // Desglose del ingreso: `income` sigue siendo la suma de ambos
+  const receivedFromPlanned = transactions
+    .filter(t => t.type === 'income' && t.plannedIncomeId)
+    .reduce((a, t) => a + Number(t.amount ?? 0), 0)
+  const additionalIncome = income - receivedFromPlanned
   const expense = transactions
     .filter(t => t.type === 'expense')
     .reduce((a, t) => a + Number(t.amount ?? 0), 0)
@@ -52,6 +57,8 @@ export default defineEventHandler(async event => {
     success: true,
     result: {
       income,
+      receivedFromPlanned,
+      additionalIncome,
       expense,
       savings,
       countIncome: transactions.filter(t => t.type === 'income').length,

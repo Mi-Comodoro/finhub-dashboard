@@ -19,6 +19,14 @@ export function useBudgetInsightsPresenter() {
   const receivedIncome = computed(
     () => transactionStore.totals?.income ?? transactionStore.totalIncomeReceived
   )
+  // Desglose de lo recibido: lo esperado que ya llegó y lo adicional (la suma es receivedIncome)
+  const receivedFromPlanned = computed(
+    () => transactionStore.totals?.receivedFromPlanned ?? transactionStore.incomeFromPlanned
+  )
+  const additionalIncome = computed(
+    () =>
+      transactionStore.totals?.additionalIncome ?? receivedIncome.value - receivedFromPlanned.value
+  )
   const generatedSavings = computed(
     () => transactionStore.totals?.savings ?? plannedSavingStore.totalSavingTarget
   )
@@ -29,6 +37,8 @@ export function useBudgetInsightsPresenter() {
     currency,
     plan,
     receivedIncome,
+    receivedFromPlanned,
+    additionalIncome,
     generatedSavings,
     pendingSavings
   }

@@ -36,6 +36,13 @@ export const useTransactionStore = defineStore('transaction', {
         .reduce((acc, t) => acc + Number(t.amount ?? 0), 0)
     },
 
+    incomeFromPlanned(state): number {
+      if (!state.items) return 0
+      return state.items
+        .filter(t => t.type === 'income' && t.plannedIncomeId)
+        .reduce((acc, t) => acc + Number(t.amount ?? 0), 0)
+    },
+
     totalExpensesPaid(state): number {
       if (!state.items) return 0
       return state.items
