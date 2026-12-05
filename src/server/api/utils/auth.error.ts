@@ -71,7 +71,8 @@ const BACKEND_MESSAGES_ES: Record<string, string> = {
   'Amount must be greater than 0': 'El monto debe ser mayor a 0.',
   'Source is required': 'El origen del ingreso es obligatorio.',
   'Budget not found': 'No encontramos el presupuesto.',
-  'Planned Income not found': 'No encontramos el ingreso planificado.'
+  'Planned Income not found': 'No encontramos el ingreso planificado.',
+  'Account not found': 'No encontramos esa cuenta. Elige otra e inténtalo de nuevo.'
 }
 
 export const translateBackendMessage = (
