@@ -409,9 +409,9 @@
     @apply truncate;
   }
 
-  /* En oscuro la marca de agua es más tenue para no restar contraste al texto que cubre */
+  /* El icono ya usa el tono -200 (pastel): en claro necesita opacidad alta para notarse; en oscuro es más tenue para no restar contraste al texto que cubre */
   .financial-progress-card__bg-icon {
-    @apply pointer-events-none absolute -bottom-8 -right-8 opacity-[0.08] dark:opacity-[0.06];
+    @apply pointer-events-none absolute -bottom-8 -right-8 opacity-30 dark:opacity-[0.06];
   }
 
   /* Las tarjetas oscuras de variante accent conservan su marca de agua visible */
