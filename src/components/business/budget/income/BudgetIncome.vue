@@ -21,7 +21,8 @@
     transactions
   } = useTransactionApplication()
   const { fetchByBudget: fetchPlannedSavings } = usePlannedSavingApplication()
-  const { currency, receivedIncome } = useBudgetInsightsPresenter()
+  const { currency, receivedIncome, receivedFromPlanned, additionalIncome } =
+    useBudgetInsightsPresenter()
   const { success: successToast } = useFeedback()
   const { handleError } = useApiHandler()
 
@@ -124,10 +125,16 @@
       </template>
 
       <div class="budget-income__total">
-        <Text size="xs">Total Recibido:</Text>
-        <Heading weight="extrabold" size="lg">
-          {{ formatCurrency(receivedIncome, currency) }}
-        </Heading>
+        <div class="budget-income__total-row">
+          <Text size="xs">Total recibido:</Text>
+          <Heading weight="extrabold" size="lg">
+            {{ formatCurrency(receivedIncome, currency) }}
+          </Heading>
+        </div>
+        <Text v-if="additionalIncome > 0" size="xs" color="muted">
+          ({{ formatCurrency(receivedFromPlanned, currency) }} esperado +
+          {{ formatCurrency(additionalIncome, currency) }} adicional)
+        </Text>
       </div>
     </Card>
   </div>
@@ -163,6 +170,10 @@
   }
 
   .budget-income__total {
+    @apply flex flex-col gap-1;
+  }
+
+  .budget-income__total-row {
     @apply flex items-center justify-between;
   }
 </style>

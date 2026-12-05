@@ -101,7 +101,7 @@
     <div class="incomes-trend-chart__header">
       <Heading level="h3" size="lg" weight="semibold">Tendencia de ingresos</Heading>
       <Text size="sm" color="muted" class="incomes-trend-chart__subtitle">
-        Compara por mes los ingresos planificados frente a los realmente recibidos.
+        Compara cada mes lo esperado con lo que realmente recibiste, adicionales incluidos.
       </Text>
     </div>
 
