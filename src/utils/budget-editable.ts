@@ -61,6 +61,18 @@ export const isBudgetMonthPast = (
   return year < current.year || (year === current.year && month < current.month)
 }
 
+// Month after the one of the source budget (December -> January of the next year). Duplicating
+// always targets this month. Returns null when the source month is not recognized.
+export const getNextBudgetMonth = (
+  budget: BudgetEditableInput | null | undefined
+): { month: number; year: number } | null => {
+  const raw = (budget?.month ?? '').trim().toLowerCase()
+  const month = MONTH_NUMBER_BY_NAME[raw] ?? Number(raw)
+  const year = budget?.year
+  if (!year || !Number.isInteger(month) || month < 1 || month > 12) return null
+  return month === 12 ? { month: 1, year: year + 1 } : { month: month + 1, year }
+}
+
 export const isBudgetEditable = (
   budget: BudgetEditableInput | null | undefined,
   timezone?: string | null

@@ -3,6 +3,7 @@
   import { useBudgetActions } from '@/composables/application/useBudgetActions'
   import { useFeedback } from '@/composables/useFeedBack'
   import { useSubmitLock } from '@/composables/useSubmitLock'
+  import { getNextBudgetMonth } from '@/utils/budget-editable'
   import { replaceUnderscoresWithSpaces } from '@/utils/strings'
 
   import { budgetCloneFieldsSchema } from './schema/budget-clone.fields.schema'
@@ -10,11 +11,15 @@
   interface Props {
     sourceBudgetId?: string
     sourceBudgetName?: string
+    sourceBudgetMonth?: string
+    sourceBudgetYear?: number
   }
 
   const props = withDefaults(defineProps<Props>(), {
     sourceBudgetId: '',
-    sourceBudgetName: ''
+    sourceBudgetName: '',
+    sourceBudgetMonth: '',
+    sourceBudgetYear: undefined
   })
   const emit = defineEmits(['onClose', 'onSuccess'])
 
@@ -34,7 +39,21 @@
     { label: 'Diciembre', value: 12 }
   ])
 
+  // The destination is always the month after the source budget's (December -> January next year)
+  const nextMonth = computed(() =>
+    getNextBudgetMonth({ month: props.sourceBudgetMonth, year: props.sourceBudgetYear })
+  )
+
+  const targetMonthOptions = computed(() =>
+    nextMonth.value
+      ? monthOptions.value.filter(option => option.value === nextMonth.value?.month)
+      : monthOptions.value
+  )
+
   const yearOptions = computed(() => {
+    if (nextMonth.value) {
+      return [{ label: String(nextMonth.value.year), value: nextMonth.value.year }]
+    }
     const currentYear = new Date().getFullYear()
     return [
       { label: String(currentYear), value: currentYear },
@@ -43,8 +62,15 @@
     ]
   })
 
+  const formModel = ref<Record<string, unknown>>({
+    month: nextMonth.value?.month,
+    year: nextMonth.value?.year
+  })
+
   // Schema
-  const cloneSchema = computed(() => budgetCloneFieldsSchema(monthOptions.value, yearOptions.value))
+  const cloneSchema = computed(() =>
+    budgetCloneFieldsSchema(targetMonthOptions.value, yearOptions.value)
+  )
 
   // Submit handler
   const handleSubmit = async (data: { month: number; year: number }) => {
@@ -88,7 +114,7 @@
     />
 
     <div class="budget-clone-form__body">
-      <Form :schema="cloneSchema" @submit="submitOnce">
+      <Form v-model="formModel" :schema="cloneSchema" @submit="submitOnce">
         <template #actions>
           <div class="budget-clone-form__actions">
             <Button type="button" variant="ghost" size="sm" @click="emit('onClose')">

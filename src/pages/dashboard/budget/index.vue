@@ -449,6 +449,8 @@
         v-if="selectedBudget"
         :source-budget-id="selectedBudget.id"
         :source-budget-name="selectedBudget.name"
+        :source-budget-month="selectedBudget.month"
+        :source-budget-year="selectedBudget.year"
         @on-close="showCloneModal = false"
         @on-success="onFormSuccess"
       />
