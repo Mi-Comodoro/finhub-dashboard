@@ -14,6 +14,7 @@
   import SidebarPage from '@/components/templates/SidebarPage.vue'
   import { useAccountSavingsApplication } from '@/composables/application/useAccountSavingsApplication'
   import { useActiveBudgetApplication } from '@/composables/application/useActiveBudgetApplication'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useFinancesApplication } from '@/composables/application/useFinancesApplication'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
   import { useSavingDistributionApplication } from '@/composables/application/useSavingDistributionApplication'
@@ -67,7 +68,16 @@
     enabled
   } = useActiveBudgetApplication()
   const { currentBudgetId } = useSetupApplication()
-  const { budgetStatus } = useCommon()
+  const { budgetStatus, currentBudget } = useCommon()
+  const { isEditable: isBudgetEditable, hint: budgetHint } = useBudgetEditable()
+
+  // A planned budget can still be distributed (activation checklist); a closed or expired one cannot
+  const isDistributionBlocked = computed(
+    () => budgetStatus.value !== 'PLANNED' && !isBudgetEditable(currentBudget.value)
+  )
+  const distributionHint = computed(() =>
+    isDistributionBlocked.value ? budgetHint(currentBudget.value) : undefined
+  )
   const { currency } = useFinancesApplication()
 
   const goalTransactionsMap = ref<Record<string, Transaction[]>>({})
@@ -440,6 +450,8 @@
             size="sm"
             icon="tune"
             variant="secondary"
+            :disabled="isDistributionBlocked"
+            :title="distributionHint"
             @click="openDistributionEditForm"
           >
             Reajustar distribución
@@ -868,7 +880,14 @@
                 </span>
               </div>
 
-              <Button size="sm" variant="ghost" icon="edit" @click="openDistributionEditForm">
+              <Button
+                size="sm"
+                variant="ghost"
+                icon="edit"
+                :disabled="isDistributionBlocked"
+                :title="distributionHint"
+                @click="openDistributionEditForm"
+              >
                 Editar distribución
               </Button>
             </template>
