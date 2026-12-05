@@ -8,14 +8,12 @@
   import { useBudgetClose } from '@/composables/application/useBudgetClose'
   import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useBudgetListApplication } from '@/composables/application/useBudgetListApplication'
-  import { useExpenseApplication } from '@/composables/application/useExpenseApplication'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
   import { useTransactionApplication } from '@/composables/application/useTransactionApplication'
+  import { useBudgetBalancePresenter } from '@/composables/presenters/useBudgetBalancePresenter'
   import { useBudgetListPresenter } from '@/composables/presenters/useBudgetListPresenter'
   import { useFeedback } from '@/composables/useFeedBack'
-  import { useExpensesStore } from '@/stores/expense.store'
   import { useGoalsStore } from '@/stores/goals.store'
-  import { useTransactionStore } from '@/stores/transaction.store'
   import DateUtils from '@/utils/date'
   import type { CurrentBudgetPlan, PlannedIncomeSummary } from '~/types/domain'
 
@@ -43,9 +41,8 @@
   const { fetchGoals } = useGoalsApplication()
   const goalsStore = useGoalsStore()
   const { fetchTotals } = useTransactionApplication()
-  const transactionStore = useTransactionStore()
-  const { fetchExpenses } = useExpenseApplication()
-  const expensesStore = useExpensesStore()
+  // Disponible real (ingreso recibido − gastos pagados − ahorros hechos): el mismo que ve la persona
+  const { available } = useBudgetBalancePresenter()
 
   const {
     showSurplusModal,
@@ -171,13 +168,9 @@
 
   const close = async (budget: CurrentBudgetPlan) => {
     closingBudget.value = budget
-    expensesStore.setBudget(budget.id)
-    await Promise.all([fetchTotals(budget.id), fetchExpenses()])
-    const totals = transactionStore.totals
-    const income = totals?.income ?? 0
-    const savings = totals?.savings ?? 0
-    const committed = expensesStore.totalCommitted
-    const excedente = income - savings - committed
+    await fetchTotals(budget.id)
+    // El excedente es el Disponible real del presupuesto; es lo que mueve el servidor al cerrar
+    const excedente = available.value
     const normalizedExcedente = isNaN(excedente) ? 0 : excedente
     await initiateClosure(budget, normalizedExcedente)
     // excedente === 0 closes the budget directly (no modal). Handle cleanup here.
