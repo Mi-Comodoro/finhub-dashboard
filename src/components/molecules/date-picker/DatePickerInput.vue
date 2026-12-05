@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue'
+  import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
   import DatePicker from '@/components/atoms/datepicker/DatePicker.vue'
   import Icon from '@/components/atoms/icons/Icon.vue'
@@ -65,6 +65,21 @@
     pendingDate.value = value.value
     closePicker()
   }
+
+  // Escape closes only the picker: the listener runs first (capture) and stops the event before it
+  // reaches a modal that holds the focus, which would otherwise close too and lose what was typed
+  function onEscape(event: KeyboardEvent) {
+    if (event.key !== 'Escape') return
+    event.stopPropagation()
+    handleCancel()
+  }
+
+  watch(showPicker, open => {
+    if (open) window.addEventListener('keydown', onEscape, true)
+    else window.removeEventListener('keydown', onEscape, true)
+  })
+
+  onBeforeUnmount(() => window.removeEventListener('keydown', onEscape, true))
 </script>
 
 <template>
