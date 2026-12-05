@@ -51,12 +51,12 @@ const BACKEND_BUDGET_NOT_ACTIVE = 'Budget is not active'
 
 const BACKEND_MESSAGES_ES: Record<string, string> = {
   [BACKEND_BUDGET_NOT_ACTIVE]:
-    'Este presupuesto no está activo: puede estar cerrado, vencido o aún sin activar. Revisa su estado desde Presupuesto; para activarlo completa tus metas de ahorro y la distribución del ahorro.',
+    'Este presupuesto no está activo: puede estar cerrado, vencido o sin activar. Revisa su estado en Presupuesto. Para activarlo, completa tus metas de ahorro y su distribución.',
   // TODO: confirm the exact text when the server rule (fix/presupuesto-editable-en-servidor) lands
   'Cannot activate a budget from a past month':
     'No puedes activar un presupuesto de un mes anterior. Crea o renueva el del mes actual desde Presupuesto.',
   'Budget already exists for the selected month and year':
-    'Ya tienes un presupuesto para ese mes y año. Elige otro período o edita el existente desde Presupuesto.',
+    'Ya tienes un presupuesto para ese mes y año. Elige otro período o edita el que tienes en Presupuesto.',
   'No budget found for current month': NO_CURRENT_BUDGET_ES,
   'Finances not found for user':
     'No encontramos tus finanzas. Completa la configuración inicial e inténtalo de nuevo.',
@@ -64,7 +64,7 @@ const BACKEND_MESSAGES_ES: Record<string, string> = {
   'Month must be between 1 and 12': 'El mes debe estar entre 1 y 12.',
   'Invalid year value': 'El año no es válido.',
   'Source budget does not belong to the authenticated finances':
-    'El presupuesto de origen no te pertenece.',
+    'No encontramos el presupuesto de origen en tu cuenta.',
   'Planned income not found in this budget':
     'No encontramos ese ingreso planificado en este presupuesto.',
   'Invalid income amount': 'El monto del ingreso no es válido.',
@@ -125,7 +125,9 @@ export const validateError = (
     case 409:
       throw createError({
         statusCode: 409,
-        message: backendMessage ?? 'Esta acción entra en conflicto con datos que ya existen'
+        message:
+          backendMessage ??
+          'Esta acción choca con datos que ya existen. Revisa e inténtalo de nuevo.'
       })
     default:
       throw apiError.internal(backendMessage ?? 'Error inesperado en el servidor')

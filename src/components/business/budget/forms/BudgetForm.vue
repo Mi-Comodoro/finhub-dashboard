@@ -120,8 +120,8 @@
     } else {
       errorToast(
         props.mode === 'create'
-          ? 'No se pudo crear el presupuesto'
-          : 'No se pudo guardar el presupuesto',
+          ? 'No pudimos crear el presupuesto'
+          : 'No pudimos guardar el presupuesto',
         message ?? 'Inténtalo de nuevo en unos minutos.'
       )
     }

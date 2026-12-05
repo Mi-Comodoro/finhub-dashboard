@@ -247,8 +247,8 @@
 
   const onSavingAllocationError = (error?: { title: string; message: string } | null) => {
     show({
-      title: error?.title ?? 'No se pudo guardar la distribución',
-      description: error?.message ?? 'Revisa los porcentajes e inténtalo de nuevo.',
+      title: error?.title ?? 'No pudimos guardar la distribución',
+      description: error?.message ?? 'Revisa los porcentajes e inténtalo otra vez.',
       type: 'error'
     })
   }
@@ -339,7 +339,7 @@
     show({
       title: '¡Ups! Algo falló',
       description:
-        error?.message?.trim() || 'No se pudo actualizar la distribución. Intenta de nuevo.',
+        error?.message?.trim() || 'No pudimos actualizar la distribución. Inténtalo otra vez.',
       type: 'error'
     })
   }

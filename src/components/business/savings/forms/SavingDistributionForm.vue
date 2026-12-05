@@ -129,8 +129,7 @@
     <AlertBanner v-else-if="!resolvedBudgetId" icon="event_busy" variant="warning">
       <Text size="xs" color="warning">
         <strong>No tienes presupuesto para este mes.</strong>
-        Para distribuir tus ahorros necesitas un presupuesto del mes actual. Crea o renueva el de
-        este mes desde Presupuesto.
+        Para distribuir tus ahorros necesitas uno del mes actual. Créalo o renuévalo en Presupuesto.
       </Text>
     </AlertBanner>
 
