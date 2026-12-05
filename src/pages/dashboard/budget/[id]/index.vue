@@ -232,8 +232,8 @@
 
   const onSavingDistributionError = (error?: { title: string; message: string } | null) => {
     errorToast(
-      error?.title ?? 'No se pudo guardar la distribución',
-      error?.message ?? 'Revisa los porcentajes e inténtalo de nuevo.'
+      error?.title ?? 'No pudimos guardar la distribución',
+      error?.message ?? 'Revisa los porcentajes e inténtalo otra vez.'
     )
   }
 

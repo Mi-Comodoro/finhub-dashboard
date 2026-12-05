@@ -199,7 +199,7 @@
       successToast('Reactivado', `El presupuesto ${budget.name} fue reactivado.`)
       await loadBudgets(selectedYear.value)
     } else {
-      errorToast('No se pudo reactivar el presupuesto', message ?? 'Inténtalo de nuevo.')
+      errorToast('No pudimos reactivar el presupuesto', message ?? 'Inténtalo de nuevo.')
     }
   }
 
@@ -230,7 +230,7 @@
       successToast('Eliminado', 'El presupuesto fue eliminado.')
       await loadBudgets(selectedYear.value)
     } else {
-      errorToast('No se pudo eliminar el presupuesto', message ?? 'Inténtalo de nuevo.')
+      errorToast('No pudimos eliminar el presupuesto', message ?? 'Inténtalo de nuevo.')
     }
   }
 

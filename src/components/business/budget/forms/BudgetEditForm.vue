@@ -63,7 +63,7 @@
       emit('onClose')
     } else {
       errorToast(
-        'No se pudo guardar el presupuesto',
+        'No pudimos guardar el presupuesto',
         message ?? 'Inténtalo de nuevo en unos minutos.'
       )
     }

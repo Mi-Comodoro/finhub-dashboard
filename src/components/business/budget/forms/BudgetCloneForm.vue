@@ -62,7 +62,7 @@
       emit('onClose')
     } else {
       errorToast(
-        'No se pudo clonar el presupuesto',
+        'No pudimos duplicar el presupuesto',
         message ?? 'Inténtalo de nuevo en unos minutos.'
       )
     }
