@@ -83,16 +83,18 @@ export const useActiveBudgetApplication = () => {
   ])
 
   // Activates a specific budget, but only when the savings setup is complete
-  const activate = async (budgetId: string): Promise<{ success: boolean; blocked: boolean }> => {
+  const activate = async (
+    budgetId: string
+  ): Promise<{ success: boolean; blocked: boolean; message?: string }> => {
     if (!canActive.value) return { success: false, blocked: true }
-    const { success } = await enableBudget(budgetId)
-    return { success, blocked: false }
+    const { success, message } = await enableBudget(budgetId)
+    return { success, blocked: false, message }
   }
 
   const enabled = async () => {
     const budgetId = budgetStore.currentBudgetPlan?.id ?? ''
     if (!budgetId) return
-    // Un presupuesto cerrado no se reactiva: hay que crear el del mes actual
+    // La activación automática no reabre un presupuesto cerrado; se reactiva a propósito desde la lista de Presupuestos
     if (budgetStore.currentBudgetPlan?.status === 'CLOSED') return
 
     // 2. Usa la función ya desestructurada arriba

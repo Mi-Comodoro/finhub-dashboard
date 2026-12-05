@@ -1,6 +1,11 @@
 import type { H3Event } from 'h3'
 
-import { ACCESS_TOKEN, ACCOUNT_TYPE, TOKEN_EXPIRES_AT } from '~/common/constants'
+import {
+  ACCESS_TOKEN,
+  ACCOUNT_TYPE,
+  BUDGET_NOT_ACTIVE_CODE,
+  TOKEN_EXPIRES_AT
+} from '~/common/constants'
 
 import { apiError } from './api-error'
 
@@ -42,9 +47,14 @@ export const logoutError = (event: H3Event, status: number): never => {
 const NO_CURRENT_BUDGET_ES =
   'No tienes presupuesto para este mes. Crea o renueva el del mes actual desde Presupuesto.'
 
+const BACKEND_BUDGET_NOT_ACTIVE = 'Budget is not active'
+
 const BACKEND_MESSAGES_ES: Record<string, string> = {
-  'Budget is not active':
+  [BACKEND_BUDGET_NOT_ACTIVE]:
     'Este presupuesto no está activo: puede estar cerrado, vencido o aún sin activar. Revisa su estado desde Presupuesto; para activarlo completa tus metas de ahorro y la distribución del ahorro.',
+  // TODO: confirm the exact text when the server rule (fix/presupuesto-editable-en-servidor) lands
+  'Cannot activate a budget from a past month':
+    'No puedes activar un presupuesto de un mes anterior. Crea o renueva el del mes actual desde Presupuesto.',
   'Budget already exists for the selected month and year':
     'Ya tienes un presupuesto para ese mes y año. Elige otro período o edita el existente desde Presupuesto.',
   'No budget found for current month': NO_CURRENT_BUDGET_ES,
@@ -79,6 +89,14 @@ export const translateBackendMessage = (
   return message
 }
 
+// Machine-readable reason for the client (it must not parse the Spanish text)
+export const backendErrorData = (
+  rawMessage?: string | string[] | null
+): { code: string } | undefined =>
+  (Array.isArray(rawMessage) ? rawMessage.join('. ') : rawMessage) === BACKEND_BUDGET_NOT_ACTIVE
+    ? { code: BUDGET_NOT_ACTIVE_CODE }
+    : undefined
+
 export const validateError = (
   event: H3Event,
   status: number,
@@ -94,7 +112,10 @@ export const validateError = (
 
   switch (status) {
     case 400:
-      throw apiError.badRequest(backendMessage ?? 'Solicitud inválida')
+      throw apiError.badRequest(
+        backendMessage ?? 'Solicitud inválida',
+        backendErrorData(rawMessage)
+      )
     case 422:
       throw apiError.badRequest(backendMessage ?? 'Datos inválidos')
     case 403:

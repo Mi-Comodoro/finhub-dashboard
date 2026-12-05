@@ -90,7 +90,7 @@
     if (isActivating.value) return
     isActivating.value = true
     try {
-      const { success, blocked } = await activate(budgetId)
+      const { success, blocked, message } = await activate(budgetId)
       if (blocked) {
         errorToast(
           'Falta un paso para activar tu presupuesto',
@@ -103,7 +103,7 @@
         successToast('Presupuesto activado', 'Ya puedes recibir ingresos y registrar gastos.')
         await loadBudgetDetail(budgetId)
       } else {
-        errorToast('No se pudo activar', 'Inténtalo de nuevo en unos segundos.')
+        errorToast('No se pudo activar', message ?? 'Inténtalo de nuevo en unos segundos.')
       }
     } finally {
       isActivating.value = false

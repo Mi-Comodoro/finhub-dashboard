@@ -6,6 +6,7 @@
   import type { Column } from '@/components/organisms/datatable/types'
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import { useActiveBudgetApplication } from '@/composables/application/useActiveBudgetApplication'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
   import { useTransactionApplication } from '@/composables/application/useTransactionApplication'
   import { useTransactionFiltersPresenter } from '@/composables/presenters/useTransactionFiltersPresenter'
@@ -65,7 +66,15 @@
   const isBudgetPending = computed(
     () => !!selectedBudgetStatus.value && selectedBudgetStatus.value === 'PLANNED'
   )
-  const isBudgetClosed = computed(() => selectedBudgetStatus.value === 'CLOSED')
+  // Closed, or active but from a past month (same rule as the server)
+  const { isEditableById, hintById } = useBudgetEditable()
+  const isBudgetEditable = computed(() => isEditableById(budgetSelect.value))
+  const blockHint = computed(() =>
+    isBudgetEditable.value ? undefined : hintById(budgetSelect.value)
+  )
+  const isBudgetClosed = computed(
+    () => !isBudgetEditable.value && !isBudgetPending.value && !!selectedBudgetStatus.value
+  )
   const isActivatingBudget = ref(false)
 
   const goToSavingsSetup = () => navigateTo('/dashboard/goals')
@@ -74,7 +83,7 @@
     if (isActivatingBudget.value) return
     isActivatingBudget.value = true
     try {
-      const { success, blocked } = await activate(budgetSelect.value)
+      const { success, blocked, message } = await activate(budgetSelect.value)
       if (blocked) {
         await goToSavingsSetup()
         return
@@ -83,7 +92,7 @@
         successToast('Presupuesto activado', 'Ya puedes registrar ingresos y gastos.')
         await loadInitialData(financeId.value, new Date().getFullYear())
       } else {
-        errorToast('No se pudo activar', 'Inténtalo de nuevo en unos segundos.')
+        errorToast('No se pudo activar', message ?? 'Inténtalo de nuevo en unos segundos.')
       }
     } finally {
       isActivatingBudget.value = false
@@ -342,7 +351,8 @@
           variant="primary"
           size="sm"
           icon="add"
-          :disabled="isBudgetPending || isBudgetClosed"
+          :disabled="!isBudgetEditable"
+          :title="blockHint"
           @click="openQuickModal"
         >
           Nueva transacción
@@ -367,7 +377,8 @@
       icon="warning"
     >
       <Text size="sm" color="warning">
-        El presupuesto seleccionado está cerrado. Crea el del mes actual para registrar movimientos.
+        El presupuesto seleccionado está cerrado o vencido. Crea el del mes actual para registrar
+        movimientos.
       </Text>
       <Button variant="primary" size="sm" @click="navigateTo('/dashboard/budget?crear=1')">
         Ir a Presupuestos
@@ -472,6 +483,8 @@
               size="sm"
               icon="edit"
               icon-only
+              :disabled="!isBudgetEditable"
+              :title="blockHint"
               @click="handleEditTransaction(row)"
             />
 
@@ -480,6 +493,8 @@
               size="sm"
               icon="delete"
               icon-only
+              :disabled="!isBudgetEditable"
+              :title="blockHint"
               @click="handleDeleteTransaction(row)"
             />
           </div>
@@ -652,6 +667,8 @@
             variant="primary"
             size="sm"
             icon="edit"
+            :disabled="!isBudgetEditable"
+            :title="blockHint"
             @click="handleEditFromDetails(selectedTransaction)"
           >
             Editar

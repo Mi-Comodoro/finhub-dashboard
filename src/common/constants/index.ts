@@ -1,4 +1,6 @@
 export const ACCESS_TOKEN = `access-token`
+// Code the BFF attaches to the error when the server rejects a change on a budget that is not active
+export const BUDGET_NOT_ACTIVE_CODE = `BUDGET_NOT_ACTIVE`
 export const REFRESH_TOKEN = `refresh-token`
 export const ACCOUNT_TYPE = `account-type`
 export const TOKEN_EXPIRES_AT = `token-expires-at`

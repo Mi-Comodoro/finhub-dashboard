@@ -1,6 +1,6 @@
 import { ACCESS_TOKEN } from '~/common/constants'
 
-import { translateBackendMessage, validateError } from '../utils/auth.error'
+import { backendErrorData, translateBackendMessage, validateError } from '../utils/auth.error'
 
 export default defineEventHandler(async event => {
   const config = useRuntimeConfig()
@@ -23,7 +23,8 @@ export default defineEventHandler(async event => {
             : (raw?.message ?? 'Datos inválidos')
           throw createError({
             statusCode: response.status,
-            message: translateBackendMessage(msg) ?? msg
+            message: translateBackendMessage(msg) ?? msg,
+            data: backendErrorData(raw?.message)
           })
         }
         validateError(

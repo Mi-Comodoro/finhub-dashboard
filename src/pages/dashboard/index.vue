@@ -19,6 +19,7 @@
   import OnboardingWizard from '@/components/organisms/wizard/OnboardingWizard.vue'
   import { useAccountsPayableApplication } from '@/composables/application/useAccountsPayableApplication'
   import { useAnalyticsApplication } from '@/composables/application/useAnalyticsApplication'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useDashboardApplication } from '@/composables/application/useDashboardApplication'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
   import { usePlannedIncomeApplication } from '@/composables/application/usePlannedIncomeApplication'
@@ -70,6 +71,9 @@
   })
 
   const { currentBudget, budgetStatus } = useCommon()
+  const { isEditable: isBudgetEditable, hint: budgetHint } = useBudgetEditable()
+  const canAddTransaction = computed(() => isBudgetEditable(currentBudget.value))
+  const addTransactionHint = computed(() => budgetHint(currentBudget.value))
 
   const {
     available: realAvailable,
@@ -324,10 +328,11 @@
         <Button variant="ghost" size="sm" icon="download" disabled>Reporte</Button>
 
         <Button
-          v-if="budgetStatus === 'ACTIVE'"
           variant="primary"
           size="sm"
           icon="add"
+          :disabled="!canAddTransaction"
+          :title="addTransactionHint"
           @click="openQuickModal"
         >
           Nueva Transacción

@@ -6,6 +6,7 @@
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import { useBudgetActions } from '@/composables/application/useBudgetActions'
   import { useBudgetClose } from '@/composables/application/useBudgetClose'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useBudgetListApplication } from '@/composables/application/useBudgetListApplication'
   import { useExpenseApplication } from '@/composables/application/useExpenseApplication'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
@@ -189,6 +190,8 @@
       }
     }
   }
+
+  const { isMonthPast } = useBudgetEditable()
 
   const handleEnable = async (budget: CurrentBudgetPlan) => {
     const { success, message } = await enableBudget(budget.id)
@@ -379,7 +382,13 @@
             >
               Ver
             </Button>
-            <Button variant="secondary" size="sm" icon="restart_alt" @click="handleEnable(budget)">
+            <Button
+              v-if="!isMonthPast(budget)"
+              variant="secondary"
+              size="sm"
+              icon="restart_alt"
+              @click="handleEnable(budget)"
+            >
               Reactivar
             </Button>
             <Button variant="primary" size="sm" icon="content_copy" @click="openClone(budget)">
