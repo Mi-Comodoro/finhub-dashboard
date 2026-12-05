@@ -189,6 +189,10 @@
 
   const { isMonthPast } = useBudgetEditable()
 
+  // Un presupuesto en planificación de un mes que ya pasó no se puede usar: solo queda eliminarlo
+  const isExpiredPlanned = (budget: CurrentBudgetPlan) =>
+    budget.status === 'PLANNED' && isMonthPast(budget)
+
   const handleEnable = async (budget: CurrentBudgetPlan) => {
     const { success, message } = await enableBudget(budget.id)
     if (success) {
@@ -432,6 +436,24 @@
             </Button>
           </template>
         </div>
+
+        <!-- Presupuesto en planificación de un mes pasado: la única salida es eliminarlo -->
+        <div v-if="isExpiredPlanned(budget)" class="budget-index__expired">
+          <IconBadge icon="event_busy" variant="warning" size="lg" />
+          <Heading level="h2" size="lg" weight="extrabold" color="black">
+            Este presupuesto ya no se puede usar
+          </Heading>
+          <Text size="sm" color="muted">
+            Es de {{ getMonthName(budget.month).toLowerCase() }} y ese mes ya pasó.
+          </Text>
+          <Button variant="danger" size="sm" icon="delete" @click="openDelete(budget)">
+            Eliminar presupuesto
+          </Button>
+          <Text size="xs" color="muted">
+            Solo se puede eliminar porque no tiene movimientos. Luego, duplica tu último presupuesto
+            para seguir.
+          </Text>
+        </div>
       </div>
     </div>
 
@@ -621,8 +643,13 @@
   }
 
   .budget-index__card {
-    @apply flex flex-col rounded-xl bg-white p-4 transition-shadow;
+    @apply relative flex flex-col rounded-xl bg-white p-4 transition-shadow;
     @apply dark:bg-neutral-800;
+  }
+
+  .budget-index__expired {
+    @apply absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-xl p-4 text-center;
+    @apply bg-white/95 backdrop-blur-sm dark:bg-neutral-800/95;
   }
 
   .budget-index__card--active-current {
