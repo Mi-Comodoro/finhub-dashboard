@@ -14,6 +14,8 @@ export interface Transaction {
   plannedIncomeId?: string
   accountId?: string
   savingGoalId?: string
+  /** Aporte tardío: presupuesto cerrado cuyo ahorro separado se está aportando; no cuenta en este Disponible */
+  carriedFromBudgetId?: string
 
   // tipo
   type: TransactionType

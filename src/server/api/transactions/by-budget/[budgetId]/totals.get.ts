@@ -56,8 +56,9 @@ export default defineEventHandler(async event => {
     .filter(t => t.type === 'expense')
     .reduce((a, t) => a + Number(t.amount ?? 0), 0)
   // El ahorro son solo los aportes: el rendimiento crece dentro de la meta y no resta del Disponible
+  // Un aporte tardío paga el ahorro separado de un mes cerrado: no baja el Disponible de este presupuesto
   const savings = transactions
-    .filter(t => t.type === 'savings')
+    .filter(t => t.type === 'savings' && !t.carriedFromBudgetId)
     .reduce((a, t) => a + Number(t.amount ?? 0), 0)
   const interest = transactions
     .filter(t => t.type === 'interest')
@@ -79,7 +80,7 @@ export default defineEventHandler(async event => {
       reserved,
       countIncome: transactions.filter(t => t.type === 'income').length,
       countExpense: transactions.filter(t => t.type === 'expense').length,
-      countSavings: transactions.filter(t => t.type === 'savings').length,
+      countSavings: transactions.filter(t => t.type === 'savings' && !t.carriedFromBudgetId).length,
       countInterest: transactions.filter(t => t.type === 'interest').length
     }
   }
