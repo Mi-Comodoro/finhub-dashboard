@@ -74,7 +74,7 @@
 <template>
   <div class="budget-clone-form">
     <CardInfo
-      title="Clonar presupuesto"
+      title="Duplicar presupuesto"
       title-size="xl"
       weight="extrabold"
       level="h1"
@@ -94,7 +94,7 @@
             <Button type="button" variant="ghost" size="sm" @click="emit('onClose')">
               Cancelar
             </Button>
-            <Button type="submit" variant="primary" size="sm">Clonar presupuesto</Button>
+            <Button type="submit" variant="primary" size="sm">Duplicar presupuesto</Button>
           </div>
         </template>
       </Form>
