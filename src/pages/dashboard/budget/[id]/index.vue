@@ -52,7 +52,7 @@
 
   const { loadBudgetDetail, refreshSpentAmounts, budgetSelected, expectedIncome, defaultCurrency } =
     useBudgetDetailApplication()
-  const { deleteExpense } = useExpenseApplication()
+  const { deleteExpense, fetchExpenses } = useExpenseApplication()
   const { fetchByBudget: fetchTransactions, fetchTotals } = useTransactionApplication()
   const { fetchByBudget: fetchPlannedSavings } = usePlannedSavingApplication()
   const { success: successToast, error: errorToast } = useFeedback()
@@ -239,7 +239,6 @@
 
   const { activeBills, importBillsToBudget } = useBillsApplication()
   const { findAllExpenses } = useExpenseApi()
-  const expenseSectionRef = ref<{ refresh: () => void } | null>(null)
   const showBillImport = ref(false)
   const selectedBillIds = ref<string[]>([])
   const alreadyImportedBillIds = ref<Set<string>>(new Set())
@@ -267,10 +266,18 @@
       billIds: selectedBillIds.value
     })
     showBillImport.value = false
-    if (success) {
-      successToast('Facturas importadas', `Se crearon ${imported} gastos planificados.`)
-      expenseSectionRef.value?.refresh()
+    if (!success) {
+      errorToast('No pudimos importar las facturas', 'Inténtalo otra vez.')
+      return
     }
+    successToast('Facturas importadas', `Se crearon ${imported} gastos planificados.`)
+    // Sin recargar: la lista, los totales y lo gastado se actualizan con lo importado
+    await Promise.all([
+      fetchExpenses(),
+      fetchTransactions(budgetId),
+      fetchTotals(budgetId),
+      refreshSpentAmounts(budgetId)
+    ])
   }
 
   const handleMarkExpenseAsPaid = async (_row: { id: string }) => {
@@ -471,7 +478,6 @@
         <BudgetInsights :budget-status="planStatus" />
         <PlannedSavingList :budget-id="budgetId" :savings-percentage="plan?.limits?.savings" />
         <ExpensePlannedSection
-          ref="expenseSectionRef"
           :budget-id="budgetId"
           @open-form="openForm"
           @open-bill-import="openBillImport"
