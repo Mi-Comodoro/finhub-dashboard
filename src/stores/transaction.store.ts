@@ -52,9 +52,12 @@ export const useTransactionStore = defineStore('transaction', {
 
     totalSavings(state): number {
       if (!state.items) return 0
-      return state.items
-        .filter(t => t.type === 'savings')
-        .reduce((acc, t) => acc + (t.amount ?? 0), 0)
+      return (
+        state.items
+          // Un aporte tardío no baja el Disponible de este presupuesto
+          .filter(t => t.type === 'savings' && !t.carriedFromBudgetId)
+          .reduce((acc, t) => acc + (t.amount ?? 0), 0)
+      )
     },
 
     totalInterest(state): number {
