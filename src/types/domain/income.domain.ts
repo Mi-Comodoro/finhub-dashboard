@@ -53,7 +53,7 @@ export interface PlannedSavingSummary {
   id: string
   amount: number
   date: Date | string
-  status: 'pending' | 'completed'
+  status: 'pending' | 'completed' | 'skipped'
   completedAt?: string | null
   savingGoal?: { id: string; name: string; reason: string }
   account?: { id: string; name: string }

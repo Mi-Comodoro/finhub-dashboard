@@ -4,7 +4,9 @@
 
   import Text from '@/components/atoms/typography/Text.vue'
   import CardInfo from '@/components/molecules/card-info/CardInfo.vue'
+  import InfoHint from '@/components/molecules/info-hint/InfoHint.vue'
   import SidebarPage from '@/components/templates/SidebarPage.vue'
+  import { INDICATOR_HINTS } from '@/data/indicatorHints'
   import type { GoalsData } from '@/types/api'
   import type { Currency } from '@/utils/currency'
   import { formatCompactCurrency, formatCurrency } from '@/utils/currency'
@@ -199,17 +201,28 @@
           icon="favorite"
           icon-variant="danger"
           icon-size="md"
-        />
+        >
+          <template #title-suffix>
+            <InfoHint :text="INDICATOR_HINTS.healthScore" label="¿Qué es la salud financiera?" />
+          </template>
+        </CardInfo>
 
         <div class="dashboard-sidebar__score-row">
-          <span class="dashboard-sidebar__score-number" :class="scoreClass">
-            {{ score }}
+          <span
+            class="dashboard-sidebar__score-number"
+            :class="isEmpty ? 'dashboard-sidebar__score--none' : scoreClass"
+            :aria-label="isEmpty ? 'Sin puntaje todavía' : undefined"
+          >
+            {{ isEmpty ? '—' : score }}
           </span>
           <div class="dashboard-sidebar__score-meta">
-            <span class="dashboard-sidebar__score-label" :class="scoreClass">
-              {{ scoreLevelLabel }}
+            <span
+              class="dashboard-sidebar__score-label"
+              :class="isEmpty ? 'dashboard-sidebar__score--none' : scoreClass"
+            >
+              {{ isEmpty ? 'Sin datos suficientes' : scoreLevelLabel }}
             </span>
-            <Text size="xs" color="muted">de 100 pts</Text>
+            <Text v-if="!isEmpty" size="xs" color="muted">de 100 pts</Text>
           </div>
         </div>
 
@@ -232,7 +245,7 @@
           </div>
         </div>
         <Text v-else size="xs" color="muted">
-          Registra tu primer ingreso o gasto para ver los indicadores.
+          Registra tu primer ingreso o gasto para calcular tu puntaje.
         </Text>
 
         <button class="dashboard-sidebar__link" @click="router.push('/dashboard/analytics')">
@@ -258,7 +271,14 @@
           icon="savings"
           icon-variant="warning"
           icon-size="md"
-        />
+        >
+          <template #title-suffix>
+            <InfoHint
+              :text="INDICATOR_HINTS.savings"
+              label="¿Qué significan planificado, sugerido y real?"
+            />
+          </template>
+        </CardInfo>
 
         <div class="dashboard-sidebar__savings">
           <div class="dashboard-sidebar__savings-row">
@@ -377,19 +397,24 @@
   }
 
   .dashboard-sidebar__score--optimal {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .dashboard-sidebar__score--healthy {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .dashboard-sidebar__score--regular {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .dashboard-sidebar__score--critical {
     @apply text-danger-600 dark:text-danger-400;
+  }
+
+  /* Sin movimientos no hay puntaje: se muestra neutro, sin color de nivel */
+  .dashboard-sidebar__score--none {
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   .dashboard-sidebar__score-meta {
@@ -419,7 +444,7 @@
   }
 
   .dashboard-sidebar__pillar-note {
-    @apply text-neutral-400 dark:text-neutral-500;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   .dashboard-sidebar__pillar-fill {
@@ -512,16 +537,16 @@
   }
 
   .dashboard-sidebar__bill-days--soon {
-    @apply text-warning-600;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .dashboard-sidebar__bill-days--ok {
-    @apply text-slate-500 dark:text-neutral-400;
+    @apply text-slate-600 dark:text-neutral-400;
   }
 
   /* Link */
   .dashboard-sidebar__link {
-    @apply flex items-center gap-1 text-xs font-medium text-primary-600 transition-colors hover:text-primary-800;
+    @apply flex items-center gap-1 text-xs font-medium text-primary-700 transition-colors hover:text-primary-800 dark:text-primary-400;
     @apply dark:text-primary-400 dark:hover:text-primary-300;
   }
 
@@ -544,11 +569,11 @@
   }
 
   .dashboard-sidebar__savings-real--success {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .dashboard-sidebar__savings-real--warning {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .dashboard-sidebar__savings-real--danger {
@@ -556,7 +581,7 @@
   }
 
   .dashboard-sidebar__savings-real--neutral {
-    @apply text-neutral-500 dark:text-neutral-400;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   /* Skeleton */

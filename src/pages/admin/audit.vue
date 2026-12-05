@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onMounted, ref } from 'vue'
 
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { useAdminApplication } from '@/composables/application/useAdminApplication'
@@ -48,15 +49,22 @@
 
   const filterAction = ref('')
   const filterTargetType = ref('')
+  const filterUserId = ref('')
   const filterFrom = ref('')
   const filterTo = ref('')
   const expandedId = ref<string | null>(null)
 
   const totalPages = computed(() => Math.ceil(auditTotal.value / LIMIT))
 
+  const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+  const userIdInvalid = computed(
+    () => filterUserId.value.trim() !== '' && !UUID_PATTERN.test(filterUserId.value.trim())
+  )
+
   const buildFilters = (page = 1): AuditLogFilters => ({
     action: filterAction.value || undefined,
     targetType: filterTargetType.value || undefined,
+    userId: filterUserId.value.trim() || undefined,
     from: filterFrom.value || undefined,
     to: filterTo.value || undefined,
     page
@@ -113,10 +121,19 @@
         </option>
       </select>
 
+      <input
+        v-model="filterUserId"
+        class="audit-page__input audit-page__input--user"
+        :class="{ 'audit-page__input--error': userIdInvalid }"
+        type="text"
+        maxlength="36"
+        placeholder="ID de usuario"
+        title="Acciones del usuario y las hechas sobre su cuenta (UUID)"
+      />
       <input v-model="filterFrom" class="audit-page__input" type="date" title="Desde" />
       <input v-model="filterTo" class="audit-page__input" type="date" title="Hasta" />
 
-      <button class="audit-page__search-btn" @click="applyFilters">
+      <button class="audit-page__search-btn" :disabled="userIdInvalid" @click="applyFilters">
         <span class="material-symbols-outlined">search</span>
         Buscar
       </button>
@@ -128,10 +145,12 @@
         <div v-for="n in 8" :key="n" class="audit-page__skeleton-row" />
       </div>
 
-      <div v-else-if="!auditLogs.length" class="audit-page__empty">
-        <span class="material-symbols-outlined audit-page__empty-icon">manage_search</span>
-        <Text size="sm" color="muted">No hay registros de auditoría con los filtros actuales</Text>
-      </div>
+      <EmptyState
+        v-else-if="!auditLogs.length"
+        size="sm"
+        title="Sin registros de auditoría"
+        description="No hay registros que coincidan con los filtros actuales."
+      />
 
       <table v-else class="audit-page__table">
         <thead>
@@ -234,8 +253,17 @@
     @apply rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white;
   }
 
+  .audit-page__input--user {
+    @apply w-72 max-w-full;
+  }
+
+  .audit-page__input--error {
+    @apply border-red-400 focus:border-red-400 focus:ring-red-100;
+  }
+
   .audit-page__search-btn {
     @apply flex items-center gap-1.5 rounded-lg bg-primary-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .audit-page__search-btn .material-symbols-outlined {
@@ -254,20 +282,12 @@
     @apply h-10 w-full animate-pulse rounded-xl bg-slate-100;
   }
 
-  .audit-page__empty {
-    @apply flex flex-col items-center gap-3 py-12 text-center;
-  }
-
-  .audit-page__empty-icon {
-    @apply text-5xl text-neutral-300;
-  }
-
   .audit-page__table {
     @apply w-full border-collapse;
   }
 
   .audit-page__th {
-    @apply border-b border-neutral-200 bg-neutral-50 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:border-neutral-700 dark:bg-neutral-700 dark:text-neutral-400;
+    @apply border-b border-neutral-200 bg-neutral-50 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:border-neutral-700 dark:bg-neutral-700 dark:text-neutral-400;
   }
 
   .audit-page__th--icon {
@@ -287,7 +307,7 @@
   }
 
   .audit-page__td--date {
-    @apply whitespace-nowrap text-xs text-neutral-500;
+    @apply whitespace-nowrap text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .audit-page__td--mono {
@@ -303,7 +323,7 @@
   }
 
   .audit-page__chevron {
-    @apply text-base text-neutral-400;
+    @apply text-base text-neutral-600 dark:text-neutral-400;
   }
 
   .audit-page__action-badge {

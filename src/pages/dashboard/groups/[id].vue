@@ -6,6 +6,7 @@
   import VueECharts from 'vue-echarts'
 
   import Badge from '@/components/atoms/badge/Badge.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import IconBadge from '@/components/atoms/icons/IconBadge.vue'
   import ExpensePlannedForm from '@/components/business/expense/forms/ExpensePlannedForm.vue'
   import GroupExpenseForm from '@/components/business/groups/forms/GroupExpenseForm.vue'
@@ -202,7 +203,7 @@
     return {
       description: e.description,
       amount: e.amount,
-      dueDate: typeof e.dueDate === 'string' ? e.dueDate.split('T')[0] : String(e.dueDate),
+      dueDate: typeof e.dueDate === 'string' ? (e.dueDate.split('T')[0] ?? '') : String(e.dueDate),
       responsibleUserId: e.responsibleUserId
     }
   })
@@ -1337,12 +1338,13 @@
           </div>
         </div>
 
-        <div v-if="availableFriends.length === 0" class="group-detail__invite-empty">
-          <span class="material-symbols-outlined group-detail__invite-empty-icon">group</span>
-          <Text size="sm" color="muted">
-            Todos tus amigos ya son miembros o no tienes amigos aún.
-          </Text>
-        </div>
+        <EmptyState
+          v-if="availableFriends.length === 0"
+          size="sm"
+          title="Sin amigos para invitar"
+          description="Todos tus amigos ya son miembros o aún no tienes amigos."
+          class="group-detail__invite-empty"
+        />
         <ul v-else class="group-detail__friends-list">
           <li
             v-for="friend in availableFriends"
@@ -1350,7 +1352,7 @@
             class="group-detail__friend-row"
           >
             <div class="group-detail__friend-avatar">
-              {{ (friend.displayName ?? friend.handle ?? '?')[0].toUpperCase() }}
+              {{ (friend.displayName ?? friend.handle ?? '?')[0]?.toUpperCase() ?? '?' }}
             </div>
             <div class="group-detail__friend-info">
               <Text size="sm" weight="medium">
@@ -1477,7 +1479,7 @@
           icon-variant="primary"
         />
         <GroupExpenseForm
-          v-if="expenseToEditId"
+          v-if="expenseToEditId && expenseToEditInitialData"
           :group-id="groupId"
           :members="activeMembers"
           :expense-id="expenseToEditId"
@@ -1593,14 +1595,14 @@
             </ul>
 
             <!-- Sin gastos disponibles -->
-            <div v-else class="group-detail__link-empty">
-              <span class="material-symbols-outlined group-detail__link-empty-icon">
-                receipt_long
-              </span>
-              <Text size="sm" color="muted">
-                No tienes gastos planificados disponibles para vincular.
-              </Text>
-            </div>
+            <EmptyState
+              v-else
+              size="sm"
+              illustration="no-budget"
+              title="Sin gastos para vincular"
+              description="No tienes gastos planificados disponibles para vincular."
+              class="group-detail__link-empty"
+            />
           </template>
 
           <div class="group-detail__link-footer">
@@ -1762,7 +1764,7 @@
   }
 
   .group-detail__progress-percent {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .group-detail__progress-bar {
@@ -1830,7 +1832,7 @@
   }
 
   .group-detail__budget-set-goal-btn {
-    @apply font-medium text-primary-600 underline hover:text-primary-700;
+    @apply font-medium text-primary-700 underline hover:text-primary-700 dark:text-primary-400;
     @apply dark:text-primary-400 dark:hover:text-primary-300;
   }
 
@@ -1843,7 +1845,7 @@
   }
 
   .group-detail__budget-expense-icon {
-    @apply shrink-0 text-base text-neutral-400;
+    @apply shrink-0 text-base text-neutral-600 dark:text-neutral-400;
   }
 
   .group-detail__budget-expense-name {
@@ -1881,12 +1883,8 @@
   }
 
   .group-detail__link-empty {
-    @apply flex flex-col items-center gap-2 rounded-xl border border-neutral-100 py-8 text-center;
+    @apply rounded-xl border border-neutral-100;
     @apply dark:border-neutral-700;
-  }
-
-  .group-detail__link-empty-icon {
-    @apply text-4xl text-neutral-300 dark:text-neutral-600;
   }
 
   .group-detail__link-footer {
@@ -1899,11 +1897,11 @@
   }
 
   .group-detail__expense-metric--paid :last-child {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .group-detail__expense-metric--pending :last-child {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .group-detail__expense-metrics-footer {
@@ -1953,7 +1951,7 @@
   }
 
   .group-detail__expense-icon-btn {
-    @apply flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400;
+    @apply flex h-8 w-8 items-center justify-center rounded-lg text-neutral-600 dark:text-neutral-400;
     @apply hover:bg-neutral-100 hover:text-neutral-600;
     @apply dark:hover:bg-neutral-700 dark:hover:text-neutral-300;
   }
@@ -1990,12 +1988,8 @@
   }
 
   .group-detail__invite-empty {
-    @apply flex flex-col items-center gap-2 rounded-xl border border-neutral-100 py-8 text-center;
+    @apply rounded-xl border border-neutral-100;
     @apply dark:border-neutral-700;
-  }
-
-  .group-detail__invite-empty-icon {
-    @apply text-4xl text-neutral-300;
   }
 
   .group-detail__friends-list {
@@ -2027,7 +2021,7 @@
   }
 
   .group-detail__invite-trip-icon {
-    @apply shrink-0 text-xl text-warning-600 dark:text-warning-400;
+    @apply shrink-0 text-xl text-warning-700 dark:text-warning-400;
   }
 
   .group-detail__invite-trip-info {
@@ -2151,11 +2145,11 @@
   }
 
   .group-detail__trip-info-icon {
-    @apply shrink-0 text-base text-neutral-400 dark:text-neutral-500;
+    @apply shrink-0 text-base text-neutral-600 dark:text-neutral-400;
   }
 
   .group-detail__trip-info-label {
-    @apply flex-1 text-xs text-neutral-500 dark:text-neutral-400;
+    @apply flex-1 text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .group-detail__trip-info-value {

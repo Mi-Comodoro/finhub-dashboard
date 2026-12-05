@@ -127,20 +127,24 @@ export const useAccountsReceivableApplication = () => {
       { label: '31–60 días', color: '#F97316', value: 0 },
       { label: '+60 días', color: CHART_COLORS.expense, value: 0 }
     ]
+    const addToBucket = (index: number, amount: number) => {
+      const bucket = buckets[index]
+      if (bucket) bucket.value += amount
+    }
 
     for (const account of accounts.value) {
       if (account.status === 'collected') continue
       if (!account.dueDate) {
-        buckets[0].value += Number(account.currentBalance)
+        addToBucket(0, Number(account.currentBalance))
         continue
       }
       const diff = Math.floor(
         (today.getTime() - new Date(account.dueDate).getTime()) / (1000 * 60 * 60 * 24)
       )
-      if (diff <= 0) buckets[0].value += Number(account.currentBalance)
-      else if (diff <= 30) buckets[1].value += Number(account.currentBalance)
-      else if (diff <= 60) buckets[2].value += Number(account.currentBalance)
-      else buckets[3].value += Number(account.currentBalance)
+      if (diff <= 0) addToBucket(0, Number(account.currentBalance))
+      else if (diff <= 30) addToBucket(1, Number(account.currentBalance))
+      else if (diff <= 60) addToBucket(2, Number(account.currentBalance))
+      else addToBucket(3, Number(account.currentBalance))
     }
 
     return buckets

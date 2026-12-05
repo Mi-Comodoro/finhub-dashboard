@@ -1,24 +1,29 @@
 <script setup lang="ts">
   import VChart from 'vue-echarts'
 
+  import Button from '@/components/atoms/button/Button.vue'
   import Card from '@/components/atoms/card/Card.vue'
-  import EmptyStateIllustration from '@/components/atoms/empty-state-illustration/EmptyStateIllustration.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { useAnalyticsExpensesApplication } from '@/composables/application/useAnalyticsExpensesApplication'
-  import { useExpensesPresenter } from '@/composables/presenters/useExpensesPresenter'
+  import {
+    type BreakdownChartItem,
+    useExpensesPresenter
+  } from '@/composables/presenters/useExpensesPresenter'
   import type { useAnalyticsPeriod } from '@/composables/useAnalyticsPeriod'
   import { formatCurrency } from '@/utils/currency'
 
   const period = inject<ReturnType<typeof useAnalyticsPeriod>>('analyticsPeriod')!
   const { selectedYear, selectedMonth } = period
 
-  const { fetchExpensesByPeriod, currency } = useAnalyticsExpensesApplication()
-  const { groupByBucket, groupByCategory } = useExpensesPresenter()
+  const { fetchExpensesByCategory, breakdown, breakdownError, currency } =
+    useAnalyticsExpensesApplication()
+  const { buildBreakdownChartItems, buildBreakdownRows } = useExpensesPresenter()
 
-  const { data: expenses, status } = await useAsyncData(
-    'analytics-expenses',
-    () => fetchExpensesByPeriod(selectedYear.value, selectedMonth.value),
+  const { status, refresh } = await useAsyncData(
+    'analytics-expenses-by-category',
+    () => fetchExpensesByCategory(selectedYear.value, selectedMonth.value),
     { watch: [selectedYear, selectedMonth], server: false }
   )
 
@@ -27,22 +32,27 @@
 
   const currentLevel = ref<'bucket' | 'category'>('category')
 
-  const byBucket = computed(() => groupByBucket(expenses.value ?? []))
-  const byCategory = computed(() => groupByCategory(expenses.value ?? []))
+  const hasData = computed(() => (breakdown.value?.count ?? 0) > 0)
 
   const chartData = computed(() =>
-    currentLevel.value === 'bucket' ? byBucket.value : byCategory.value
+    breakdown.value && hasData.value
+      ? buildBreakdownChartItems(breakdown.value, currentLevel.value)
+      : []
   )
 
-  const total = computed(() => chartData.value.reduce((sum, item) => sum + item.value, 0))
+  const rows = computed(() =>
+    breakdown.value && hasData.value ? buildBreakdownRows(breakdown.value) : []
+  )
 
-  const hasData = computed(() => (expenses.value ?? []).length > 0)
+  const total = computed(() => breakdown.value?.total ?? 0)
+
+  const formatPercentage = (value: number) => `${Number(value).toFixed(1)}%`
 
   const chartOption = computed(() => ({
     tooltip: {
       trigger: 'item',
-      formatter: (params: { name: string; value: number; percent: number }) =>
-        `${params.name}: ${formatCurrency(params.value, currency.value)} (${params.percent}%)`
+      formatter: (params: { name: string; value: number; data: BreakdownChartItem }) =>
+        `${params.name}: ${formatCurrency(params.value, currency.value)} (${formatPercentage(params.data.percentage)})`
     },
     legend: { show: false },
     series: [
@@ -69,15 +79,24 @@
   <div class="gastos-view">
     <div v-if="pending" class="gastos-view__skeleton" />
 
+    <EmptyState
+      v-else-if="breakdownError"
+      title="No se pudieron cargar los gastos"
+      :description="breakdownError"
+    >
+      <Button variant="primary" size="sm" @click="refresh()">Reintentar</Button>
+    </EmptyState>
+
     <template v-else>
-      <div v-if="!hasData" class="analytics-view__empty">
-        <EmptyStateIllustration type="no-transactions" class="analytics-view__empty-illustration" />
-        <p class="analytics-view__empty-title">Sin gastos este período</p>
-        <p class="analytics-view__empty-description">Tus gastos por categoría aparecerán aquí</p>
+      <EmptyState
+        v-if="!hasData"
+        title="Sin gastos este período"
+        description="Tus gastos por categoría aparecerán aquí"
+      >
         <NuxtLink to="/dashboard/budget" class="analytics-view__empty-cta">
           Ver presupuesto
         </NuxtLink>
-      </div>
+      </EmptyState>
 
       <template v-else>
         <Card class="gastos-view__card">
@@ -129,20 +148,33 @@
                 </Text>
               </div>
 
-              <div v-for="item in chartData" :key="item.name" class="gastos-table__row">
+              <div
+                v-for="row in rows"
+                :key="row.key"
+                :class="['gastos-table__row', `gastos-table__row--${row.level}`]"
+                :data-testid="`gastos-row-${row.level}`"
+              >
                 <div class="gastos-table__name">
-                  <span
-                    class="gastos-table__dot"
-                    :style="{ backgroundColor: item.itemStyle.color }"
-                  />
-                  <Text size="sm">{{ item.name }}</Text>
+                  <span class="gastos-table__dot" :style="{ backgroundColor: row.color }" />
+                  <Text size="sm" :weight="row.level === 'bucket' ? 'semibold' : 'normal'">
+                    {{ row.name }}
+                  </Text>
                 </div>
                 <Text size="sm" weight="medium" class="gastos-table__cell--right">
-                  {{ formatCurrency(item.value, currency) }}
+                  {{ formatCurrency(row.total, currency) }}
                 </Text>
                 <Text size="sm" color="muted" class="gastos-table__cell--right">
-                  {{ total > 0 ? ((item.value / total) * 100).toFixed(1) : '0.0' }}%
+                  {{ formatPercentage(row.percentage) }}
                 </Text>
+                <div class="gastos-table__bar">
+                  <div
+                    class="gastos-table__bar-fill"
+                    :style="{
+                      width: `${Math.min(100, Math.max(0, row.percentage))}%`,
+                      backgroundColor: row.color
+                    }"
+                  />
+                </div>
               </div>
 
               <div class="gastos-table__footer">
@@ -170,26 +202,8 @@
     @apply dark:bg-neutral-700;
   }
 
-  .analytics-view__empty {
-    @apply flex flex-col items-center gap-3 py-12 text-center;
-  }
-
-  .analytics-view__empty-illustration {
-    @apply mx-auto h-32 w-32;
-  }
-
-  .analytics-view__empty-title {
-    @apply text-base font-semibold text-neutral-800;
-    @apply dark:text-neutral-200;
-  }
-
-  .analytics-view__empty-description {
-    @apply max-w-xs text-sm text-neutral-500;
-    @apply dark:text-neutral-400;
-  }
-
   .analytics-view__empty-cta {
-    @apply text-sm font-medium text-primary-600 underline;
+    @apply text-sm font-medium text-primary-700 underline dark:text-primary-400;
   }
 
   .gastos-view__card {
@@ -206,7 +220,7 @@
   }
 
   .gastos-toggle__btn {
-    @apply rounded-md px-3 py-1.5 text-sm font-medium text-neutral-500 transition-all duration-150;
+    @apply rounded-md px-3 py-1.5 text-sm font-medium text-neutral-600 transition-all duration-150 dark:text-neutral-400;
     @apply hover:bg-white hover:text-neutral-700 hover:shadow-sm;
     @apply dark:hover:bg-neutral-800 dark:hover:text-neutral-200;
   }
@@ -246,7 +260,28 @@
   }
 
   .gastos-table__row {
-    @apply grid grid-cols-[1fr,auto,auto] items-center gap-3 py-2.5;
+    @apply grid grid-cols-[1fr,auto,auto] items-center gap-x-3 gap-y-1.5 py-2.5;
+  }
+
+  .gastos-table__row--category .gastos-table__name {
+    @apply pl-4;
+  }
+
+  .gastos-table__row--subcategory {
+    @apply py-1.5;
+  }
+
+  .gastos-table__row--subcategory .gastos-table__name {
+    @apply pl-9;
+  }
+
+  .gastos-table__bar {
+    @apply col-span-3 h-1.5 overflow-hidden rounded-full bg-slate-100;
+    @apply dark:bg-neutral-700;
+  }
+
+  .gastos-table__bar-fill {
+    @apply h-full rounded-full;
   }
 
   .gastos-table__footer {
@@ -263,6 +298,6 @@
   }
 
   .gastos-table__cell--right {
-    @apply text-right;
+    @apply whitespace-nowrap text-right;
   }
 </style>

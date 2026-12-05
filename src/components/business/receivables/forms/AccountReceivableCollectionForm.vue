@@ -9,6 +9,7 @@
   import { useFinancesStore } from '@/stores/finances.store'
   import type { AccountReceivable } from '@/types/accounts-receivable.types'
   import { formatCurrency } from '@/utils/currency'
+  import DateUtils from '@/utils/date'
 
   import { collectionFieldsSchema } from './schema/collection.fields.schema'
 
@@ -39,7 +40,7 @@
   const initialData = { collectionDate: new Date(), categoryId: '' }
 
   const toDateString = (val: unknown): string => {
-    if (val instanceof Date) return val.toISOString().split('T')[0] ?? ''
+    if (val instanceof Date) return DateUtils.toDateOnly(val)
     return String(val)
   }
 
@@ -66,8 +67,10 @@
         return
       }
 
+      // Solo un presupuesto activo admite ingresos; cerrado o planificado se trata como sin presupuesto
+      const activeBudgetId = currentBudget.value?.status === 'ACTIVE' ? currentBudget.value.id : ''
       let incomeCreated = false
-      if (currentBudget.value?.id) {
+      if (activeBudgetId) {
         const { success: txSuccess } = await createTransaction({
           type: 'income',
           amount: Number(data.amount),
@@ -75,7 +78,7 @@
           categoryId: data.categoryId ? String(data.categoryId) : undefined,
           description: data.notes ? String(data.notes) : `Cobro: ${props.account.name}`,
           source: 'manual',
-          budgetId: currentBudget.value.id
+          budgetId: activeBudgetId
         })
         incomeCreated = txSuccess
         if (!txSuccess) {
@@ -86,7 +89,7 @@
         }
       }
 
-      if (incomeCreated || !currentBudget.value?.id) {
+      if (incomeCreated || !activeBudgetId) {
         successToast(
           'Cobro registrado',
           incomeCreated
@@ -124,7 +127,7 @@
       </Heading>
     </div>
 
-    <div v-if="currentBudget" class="collection-form__budget-info">
+    <div v-if="currentBudget?.status === 'ACTIVE'" class="collection-form__budget-info">
       <span class="material-symbols-outlined collection-form__budget-icon">account_balance</span>
       <Text size="xs" color="muted">Se registrará como ingreso en el presupuesto activo</Text>
     </div>
@@ -158,7 +161,7 @@
   }
 
   .collection-form__budget-icon {
-    @apply text-sm text-primary-600 dark:text-primary-400;
+    @apply text-sm text-primary-700 dark:text-primary-400;
   }
 
   .collection-form__actions {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { usePlannedIncomeApplication } from '@/composables/application/usePlannedIncomeApplication'
   import { usePlannedSavingApplication } from '@/composables/application/usePlannedSavingApplication'
   import { useTransactionApplication } from '@/composables/application/useTransactionApplication'
@@ -9,10 +10,19 @@
     budgetId: ''
   })
 
+  const { isEditableById, hintById } = useBudgetEditable()
+  const isEditable = computed(() => isEditableById(props.budgetId))
+  const blockHint = computed(() => (isEditable.value ? undefined : hintById(props.budgetId)))
+
   const { markAsReceived, error, summary, processingIncomeId } = usePlannedIncomeApplication()
-  const { fetchByBudget: fetchTransactions, transactions } = useTransactionApplication()
+  const {
+    fetchByBudget: fetchTransactions,
+    fetchTotals,
+    transactions
+  } = useTransactionApplication()
   const { fetchByBudget: fetchPlannedSavings } = usePlannedSavingApplication()
-  const { currency, receivedIncome } = useBudgetInsightsPresenter()
+  const { currency, receivedIncome, receivedFromPlanned, additionalIncome } =
+    useBudgetInsightsPresenter()
   const { success: successToast } = useFeedback()
   const { handleError } = useApiHandler()
 
@@ -30,7 +40,11 @@
     if (success) {
       successToast('Ingreso recibido', 'El ingreso planificado se actualizó correctamente.')
       // Recargar en paralelo para actualizar contadores y transacciones
-      await Promise.all([fetchTransactions(props.budgetId), fetchPlannedSavings(props.budgetId)])
+      await Promise.all([
+        fetchTransactions(props.budgetId),
+        fetchTotals(props.budgetId),
+        fetchPlannedSavings(props.budgetId)
+      ])
       return
     }
     if (error.value && error.value.status) {
@@ -78,6 +92,8 @@
               v-else
               size="sm"
               :loading="processingIncomeId === item.id"
+              :disabled="!isEditable"
+              :title="blockHint"
               @click="markPlannedIncomeAsReceived(item.id)"
             >
               Recibir
@@ -88,7 +104,7 @@
       <!-- Ingresos espontáneos -->
       <template v-if="spontaneousIncomes.length > 0">
         <div class="budget-income__section-label">
-          <Text size="xs" color="muted">Ingresos Adicionales</Text>
+          <Text size="xs" color="muted">Ingresos adicionales</Text>
         </div>
         <div v-for="item in spontaneousIncomes" :key="item.id" class="budget-income__item-wrapper">
           <Card class="budget-income__item-card">
@@ -109,10 +125,16 @@
       </template>
 
       <div class="budget-income__total">
-        <Text size="xs">Total Recibido:</Text>
-        <Heading weight="extrabold" size="lg">
-          {{ formatCurrency(receivedIncome, currency) }}
-        </Heading>
+        <div class="budget-income__total-row">
+          <Text size="xs">Total recibido:</Text>
+          <Heading weight="extrabold" size="lg">
+            {{ formatCurrency(receivedIncome, currency) }}
+          </Heading>
+        </div>
+        <Text v-if="additionalIncome > 0" size="xs" color="muted">
+          ({{ formatCurrency(receivedFromPlanned, currency) }} esperado +
+          {{ formatCurrency(additionalIncome, currency) }} adicional)
+        </Text>
       </div>
     </Card>
   </div>
@@ -148,6 +170,10 @@
   }
 
   .budget-income__total {
+    @apply flex flex-col gap-1;
+  }
+
+  .budget-income__total-row {
     @apply flex items-center justify-between;
   }
 </style>

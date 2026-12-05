@@ -8,8 +8,8 @@ export const apiError = {
   notFound(errorMessage = 'No encontrado') {
     throw createError({ statusCode: 404, message: errorMessage })
   },
-  badRequest(errorMessage = 'Petición inválida') {
-    throw createError({ statusCode: 400, message: errorMessage })
+  badRequest(errorMessage = 'Petición inválida', data?: Record<string, unknown>) {
+    throw createError({ statusCode: 400, message: errorMessage, data })
   },
   internal(errorMessage = 'Error interno') {
     throw createError({ statusCode: 500, message: errorMessage })

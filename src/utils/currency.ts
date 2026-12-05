@@ -24,12 +24,17 @@ const CURRENCY_CONFIG: Record<Currency, CurrencyConfig> = {
 // ─── Arithmetic helpers ───────────────────────────────────────────────────────
 
 /**
- * Round to N decimal places using "round half away from zero".
- * Prevents the classic JS drift: round(1.005, 2) → 1.01, not 1.00.
+ * Round to N decimal places using "round half away from zero": round(10.075, 2) → 10.08.
+ * The decimal point is shifted on the decimal text because binary multiplication fails on half
+ * cents (10.075 * 100 = 1007.4999999999999); 15 significant digits drop earlier arithmetic noise.
  */
 export function round(value: number, decimals: number): number {
-  const factor = Math.pow(10, decimals)
-  return Math.round((value + Number.EPSILON) * factor) / factor
+  if (!Number.isFinite(value)) return value
+  const text = String(Number(Math.abs(value).toPrecision(15)))
+  // Exponential notation: either negligible (1e-7) or too large to have decimals
+  if (text.includes('e')) return Math.abs(value) < 1 ? 0 : value
+  const rounded = Number(`${Math.round(Number(`${text}e${decimals}`))}e-${decimals}`)
+  return rounded === 0 ? 0 : Math.sign(value) * rounded
 }
 
 /** Returns the natural decimal precision for a currency. */
@@ -62,24 +67,27 @@ export function subtractAmounts(a: number, b: number, currency: Currency): numbe
 // ─── Formatting ──────────────────────────────────────────────────────────────
 
 /**
- * Format a numeric amount as a currency string.
- * Uses the correct locale and decimal places for each currency:
- *   COP → $ 1.250.000
- *   USD → $1,250.00
- *   EUR → 1.250,00 €
+ * Format a numeric amount as a currency string that always ends with the
+ * currency code. Amounts are rounded (half away from zero) to the displayed decimals:
+ *   COP → $ 1.250.000,00 COP
+ *   USD → $1,250.00 USD
+ *   EUR → 1.250,00 € EUR
  *
  * @param decimals - optional override for displayed decimal places
  */
-export function formatCurrency(amount: number, currency?: Currency, decimals?: number): string {
-  const resolved: Currency = currency && CURRENCY_CONFIG[currency] ? currency : 'COP'
+/** Una moneda desconocida o vacía se formatea como COP */
+export function formatCurrency(amount: number, currency?: string, decimals?: number): string {
+  const known = currency as Currency | undefined
+  const resolved: Currency = known && CURRENCY_CONFIG[known] ? known : 'COP'
   const { locale } = CURRENCY_CONFIG[resolved]
   const d = decimals ?? CURRENCY_CONFIG[resolved].decimals
-  return new Intl.NumberFormat(locale, {
+  const formatted = new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: resolved,
     minimumFractionDigits: d,
     maximumFractionDigits: d
-  }).format(amount)
+  }).format(round(Number(amount) || 0, d))
+  return `${formatted} ${resolved}`
 }
 
 /**
@@ -102,18 +110,35 @@ export function formatNumber(
 }
 
 /**
- * Format an amount in compact notation for tight spaces (chart axes, badges).
- *   COP 5_000_000 → "$5.00M COP"
- *   COP   750_000 → "$750.00K COP"
- *   USD     1_500 → "$1.50K USD"
+ * Compact numbers follow Spanish conventions whatever the currency: the interface is in Spanish, so the
+ * decimal separator is a comma and units are "k" (miles) and "M" (millones). Intl gives the right unit
+ * for each magnitude; note that in Spanish "B" is a billón (10^12), not a thousand million.
+ */
+const COMPACT_LOCALE = 'es-CO'
+const compactFormatter = new Intl.NumberFormat(COMPACT_LOCALE, {
+  notation: 'compact',
+  compactDisplay: 'short',
+  maximumFractionDigits: 2
+})
+
+/**
+ * Format an amount in compact notation for tight spaces (chart axes, badges). Trailing zeros are dropped,
+ * unlike formatCurrency, which always shows 2 decimals.
+ *   COP 5_000_000 → "$5 M COP"
+ *   COP 4_500_000 → "$4,5 M COP"
+ *   COP   750_000 → "$750 k COP"
+ *   COP     1_500 → "$1,5 k COP"
+ *   COP     1_000 → "$1 k COP"
  */
 export function formatCompactCurrency(amount: number, currency: Currency): string {
-  const { symbol } = CURRENCY_CONFIG[currency]
+  const resolved: Currency = currency && CURRENCY_CONFIG[currency] ? currency : 'COP'
+  const { symbol } = CURRENCY_CONFIG[resolved]
   const abs = Math.abs(amount)
+  if (abs < 1_000) return formatCurrency(amount, resolved)
   const sign = amount < 0 ? '-' : ''
-  if (abs >= 1_000_000) return `${sign}${symbol}${round(abs / 1_000_000, 2).toFixed(2)}M `
-  if (abs >= 1_000) return `${sign}${symbol}${round(abs / 1_000, 2).toFixed(2)}K `
-  return `${sign}${formatCurrency(amount, currency)}`
+  // Intl writes "1,5 K" below 10 000 and "12,5 k" above: one lowercase form for both
+  const compact = compactFormatter.format(round(abs, 2)).replace(/K$/, 'k')
+  return `${sign}${symbol}${compact} ${resolved}`
 }
 
 /** Human-readable label for a currency code, e.g. "Peso colombiano". */

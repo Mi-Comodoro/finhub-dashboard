@@ -38,7 +38,7 @@
   }
 
   .coming-soon-card__description {
-    @apply text-neutral-500;
+    @apply text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 </style>

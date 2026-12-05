@@ -127,8 +127,8 @@
   }
 
   .badge--outline.badge--secondary {
-    @apply border-indigo-300 text-indigo-700;
-    @apply dark:border-indigo-600 dark:text-indigo-300;
+    @apply border-secondary-300 text-secondary-700;
+    @apply dark:border-secondary-600 dark:text-secondary-300;
   }
 
   .badge--outline.badge--success {
@@ -165,7 +165,7 @@
   }
 
   .badge--solid.badge--secondary {
-    @apply bg-indigo-600 dark:bg-indigo-500;
+    @apply bg-secondary-600 dark:bg-secondary-500;
   }
 
   .badge--solid.badge--success {
@@ -194,7 +194,7 @@
   }
 
   .badge--interactive.badge--secondary {
-    @apply focus:ring-indigo-500;
+    @apply focus:ring-secondary-500;
   }
 
   .badge--interactive.badge--success {

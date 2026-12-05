@@ -13,6 +13,7 @@
     disabled?: boolean
     readonly?: boolean
     rows?: number
+    maxlength?: number
     pattern?: RegExp
     error?: string | boolean
     errorMessage?: string
@@ -25,6 +26,7 @@
     disabled: false,
     readonly: false,
     rows: 4,
+    maxlength: undefined,
     pattern: () => /.*/,
     error: '',
     errorMessage: 'Valor inválido',
@@ -96,12 +98,13 @@
         :required="required"
         :disabled="disabled"
         :readonly="readonly"
+        :maxlength="maxlength"
         :class="[
           'textarea',
           size === 'sm' ? 'textarea--sm' : 'textarea--default',
           hasError ? 'textarea--error' : 'textarea--normal',
           disabled ? 'textarea--disabled' : '',
-          readonly && !disabled ? 'textarea--readonly' : ''
+          $props.readonly && !disabled ? 'textarea--readonly' : ''
         ]"
         @input="handleInput"
         @blur="emit('blur')"
@@ -128,7 +131,7 @@
   }
 
   .textarea {
-    @apply w-full resize-none rounded-md border bg-white text-neutral-900 transition-colors duration-200 placeholder:text-neutral-400 focus:outline-none dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-500;
+    @apply w-full resize-none rounded-md border bg-white text-neutral-900 transition-colors duration-200 placeholder:text-neutral-500 focus:outline-none dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400;
   }
 
   .textarea--sm {
@@ -152,7 +155,7 @@
   }
 
   .textarea--readonly {
-    @apply border-dashed border-slate-300 bg-slate-50 italic text-slate-500 dark:border-slate-600 dark:bg-neutral-800 dark:text-slate-400;
+    @apply border-dashed border-slate-300 bg-slate-50 italic text-slate-600 dark:border-slate-600 dark:bg-neutral-800 dark:text-slate-400;
   }
 
   .textarea-error {

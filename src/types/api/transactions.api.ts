@@ -14,12 +14,14 @@ export interface Transaction {
   plannedIncomeId?: string
   accountId?: string
   savingGoalId?: string
+  /** Aporte tardío: presupuesto cerrado cuyo ahorro separado se está aportando; no cuenta en este Disponible */
+  carriedFromBudgetId?: string
 
   // tipo
   type: TransactionType
 
   // relaciones enriquecidas opcionales (para vistas)
-  category?: { id: string; name: string }
+  category?: { id: string; name: string; type?: string }
   account?: { id: string; name: string }
   fromAccountId?: string
   fromAccount?: { id: string; name: string }

@@ -1,15 +1,16 @@
+import { TEXT_LIMITS } from '@/utils/text-limits'
 import type { FormSchema } from '~/components/organisms/forms/Form.vue'
 
 const reasonOptions = [
   { label: 'Fondo de Emergencia', value: 'emergency', disabled: false },
-  { label: 'Jubilacion o Retiro', value: 'elderly', disabled: false },
+  { label: 'Jubilación o Retiro', value: 'elderly', disabled: false },
   { label: 'Vivienda (Compra/Reforma)', value: 'home', disabled: false },
-  { label: 'Educacion', value: 'school', disabled: false },
-  { label: 'Viajes y Recreacion', value: 'flight', disabled: false },
-  { label: 'Salud y Gastos Medicos', value: 'medical_services', disabled: false },
+  { label: 'Educación', value: 'school', disabled: false },
+  { label: 'Viajes y Recreación', value: 'flight', disabled: false },
+  { label: 'Salud y Gastos Médicos', value: 'medical_services', disabled: false },
   { label: 'Pago de Deudas', value: 'payments', disabled: false },
   { label: 'Inversiones', value: 'trending_up', disabled: false },
-  { label: 'Compra de Vehiculo', value: 'directions_car', disabled: false },
+  { label: 'Compra de Vehículo', value: 'directions_car', disabled: false },
   { label: 'Otros Gastos Mayores', value: 'shopping_cart', disabled: false }
 ]
 
@@ -20,7 +21,7 @@ export const reasonTips: Record<
   emergency: {
     title: 'Fondo de Emergencia',
     description:
-      'Un fondo ideal cubre 3-6 meses de gastos fijos. Asócialo a una cuenta de alta liquidez.',
+      'Como regla práctica común, un fondo cubre de 3 a 6 meses de gastos fijos; la cantidad depende de tu situación. Asócialo a una cuenta de alta liquidez.',
     variant: 'warning'
   },
   elderly: {
@@ -82,6 +83,7 @@ export const goalsFieldsSchema = (
   fields: {
     name: {
       type: 'text',
+      maxlength: TEXT_LIMITS.name,
       label: 'Nombre',
       placeholder: 'Ej: Mi primer apto',
       required: true,
@@ -112,7 +114,7 @@ export const goalsFieldsSchema = (
     reason: {
       type: 'select',
       label: 'Motivo de ahorro',
-      placeholder: 'Selecciona una categoria',
+      placeholder: 'Selecciona una categoría',
       options: reasonOptions,
       required: true
     },

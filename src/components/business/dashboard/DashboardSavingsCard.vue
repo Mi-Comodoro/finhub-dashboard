@@ -67,6 +67,6 @@
   }
 
   .savings-info-card__real-value {
-    @apply text-amber-600;
+    @apply text-amber-700 dark:text-amber-400;
   }
 </style>

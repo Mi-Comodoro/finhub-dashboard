@@ -223,6 +223,9 @@
     }
   }
 
+  // La sesión se hidrata en el cliente: mientras no hay datos del usuario se muestra un skeleton
+  const isLoadingProfile = computed(() => !user.value.email && !user.value.displayName)
+
   // Reactive title
   useHead({
     title: 'Perfil - Mi Comodoro'
@@ -237,8 +240,18 @@
 
 <template>
   <div class="profile-page">
+    <div v-if="isLoadingProfile" class="profile-page__loading">
+      <div class="profile-page__skeleton profile-page__skeleton--header" />
+      <div class="profile-page__skeleton-grid">
+        <div class="profile-page__skeleton profile-page__skeleton--card" />
+        <div class="profile-page__skeleton profile-page__skeleton--card" />
+      </div>
+      <div class="profile-page__skeleton profile-page__skeleton--footer" />
+    </div>
+
     <!-- Main Profile Header -->
     <ProfileHeader
+      v-else
       :user="{
         displayName: user.displayName || '',
         email: user.email || '',
@@ -251,7 +264,7 @@
       plan-label="Nivel Pro"
     />
 
-    <div class="profile-page__container">
+    <div v-if="!isLoadingProfile" class="profile-page__container">
       <!-- Two Column Layout: Personal Info + Financial Profile -->
       <div class="profile-page__grid">
         <!-- Personal Information Card -->
@@ -417,6 +430,30 @@
 <style scoped lang="postcss">
   .profile-page {
     @apply min-h-screen bg-neutral-50 dark:bg-neutral-900;
+  }
+
+  .profile-page__loading {
+    @apply mx-auto space-y-6 px-6 py-6;
+  }
+
+  .profile-page__skeleton-grid {
+    @apply grid grid-cols-1 gap-6 lg:grid-cols-2;
+  }
+
+  .profile-page__skeleton {
+    @apply animate-pulse rounded-xl bg-slate-100 dark:bg-slate-700;
+  }
+
+  .profile-page__skeleton--header {
+    @apply h-40;
+  }
+
+  .profile-page__skeleton--card {
+    @apply h-64;
+  }
+
+  .profile-page__skeleton--footer {
+    @apply h-32;
   }
 
   .profile-page__container {

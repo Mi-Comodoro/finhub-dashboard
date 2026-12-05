@@ -7,23 +7,36 @@
   import Icon from '@/components/atoms/icons/Icon.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
+  import { useRecoveryPlanApplication } from '@/composables/application/useRecoveryPlanApplication'
   import { useSavingPlannedApplication } from '@/composables/application/useSavingPlannedApplication'
   import { useFinancesStore } from '@/stores/finances.store'
   import DateUtils from '@/utils/date'
+  import { getGoalIcon } from '@/utils/goals.utils'
   import { useToast } from '~/components/organisms/toast/useToast'
   import type { PlannedSavingSummary } from '~/types/domain'
 
   const props = withDefaults(
     defineProps<{
       budgetId?: string
+      /** Porcentaje de ahorro del presupuesto; sin él se omite la cifra */
+      savingsPercentage?: number
     }>(),
     {
-      budgetId: ''
+      budgetId: '',
+      savingsPercentage: undefined
     }
   )
 
   const financesStore = useFinancesStore()
+
+  // Con el ahorro pausado por el plan de recuperación, el aviso de ahorro automático no aplica
+  const { recoveryPlan } = useRecoveryPlanApplication()
+  const savingsPaused = computed(
+    () =>
+      recoveryPlan.value?.savingsPaused === true && recoveryPlan.value.budgetId === props.budgetId
+  )
 
   const {
     isLoading,
@@ -40,6 +53,10 @@
 
   const currency = computed(() => financesStore.defaultCurrency)
   const assigningItemId = ref<string | null>(null)
+  const { isEditableById, hintById } = useBudgetEditable()
+  const isEditable = computed(() => isEditableById(props.budgetId))
+  const blockHint = computed(() => (isEditable.value ? undefined : hintById(props.budgetId)))
+
   const openGoalPickerFor = ref<string | null>(null)
 
   const toggleGoalPicker = (itemId: string) => {
@@ -103,8 +120,8 @@
     medical_services: 'text-rose-600',
     payments: 'text-green-600',
     trending_up: 'text-emerald-600',
-    directions_car: 'text-indigo-600',
-    shopping_cart: 'text-purple-600'
+    directions_car: 'text-neutral-600',
+    shopping_cart: 'text-secondary-600'
   }
 
   const reasonBgMap: Record<string, string> = {
@@ -116,8 +133,8 @@
     medical_services: 'bg-rose-100',
     payments: 'bg-green-100',
     trending_up: 'bg-emerald-100',
-    directions_car: 'bg-indigo-100',
-    shopping_cart: 'bg-purple-100'
+    directions_car: 'bg-neutral-100',
+    shopping_cart: 'bg-secondary-100'
   }
 
   const getIconClasses = (reason: string | undefined) => {
@@ -173,7 +190,11 @@
     icon="savings"
     icon-variant="primary"
     title="Plan de Ahorro"
-    sub-title="20% del total de tus Ingresos"
+    :sub-title="
+      savingsPercentage
+        ? `${savingsPercentage}% del total de tus Ingresos`
+        : 'Del total de tus Ingresos'
+    "
     class="planned-saving-list"
   >
     <template #action>
@@ -185,9 +206,14 @@
         </Text>
       </div>
     </template>
-    <AlertBanner variant="warning" icon="info">
-      Tu ahorro se activa con cada ingreso: apartamos el 20% cuando recibes dinero, para mantener tu
-      plan en marcha de forma real y constante.
+    <AlertBanner v-if="savingsPaused" variant="danger" icon="pause_circle">
+      El ahorro de este presupuesto está pausado por tu plan de recuperación: los ingresos nuevos no
+      generan ahorro. Puedes reactivarlo desde Analítica, en Salud Financiera.
+    </AlertBanner>
+    <AlertBanner v-else variant="warning" icon="info">
+      Tu ahorro se activa con cada ingreso: apartamos
+      {{ savingsPercentage ? `el ${savingsPercentage}%` : 'una parte' }}
+      cuando recibes dinero, para mantener tu plan en marcha de forma real y constante.
     </AlertBanner>
     <!-- Estado de carga -->
     <div v-if="isLoading" class="planned-saving-list__loading">
@@ -254,7 +280,7 @@
                 <!-- Izquierda: ícono + nombre + cuenta -->
                 <div class="planned-saving-list__item-info">
                   <Icon
-                    :name="item.savingGoal?.reason || 'savings'"
+                    :name="getGoalIcon(item.savingGoal?.reason)"
                     size="2xl"
                     :class-name="getIconClasses(item.savingGoal?.reason)"
                   />
@@ -277,6 +303,8 @@
                     >
                       <button
                         class="planned-saving-list__assign-btn"
+                        :disabled="!isEditable"
+                        :title="blockHint"
                         @click.stop="toggleGoalPicker(item.id)"
                       >
                         <span class="material-symbols-outlined planned-saving-list__assign-icon">
@@ -307,7 +335,7 @@
                             <span
                               class="material-symbols-outlined planned-saving-list__goal-option-icon"
                             >
-                              {{ goal.reason }}
+                              {{ getGoalIcon(goal.reason) }}
                             </span>
                             <span class="planned-saving-list__goal-option-name">
                               {{ goal.name }}
@@ -339,6 +367,8 @@
                       icon="check"
                       size="sm"
                       icon-only
+                      :disabled="!isEditable"
+                      :title="blockHint"
                       @click.stop="done(item.id)"
                     />
                     <Button icon="skip_next" size="sm" icon-only />
@@ -409,7 +439,7 @@
   }
 
   .planned-saving-list__group-icon {
-    @apply shrink-0 text-slate-500;
+    @apply shrink-0 text-slate-600 dark:text-slate-400;
   }
 
   .planned-saving-list__group-name {
@@ -479,7 +509,7 @@
   }
 
   .planned-saving-list__assign-btn {
-    @apply mt-1 flex items-center gap-1 text-xs font-medium text-primary-600 transition-colors hover:text-primary-800;
+    @apply mt-1 flex items-center gap-1 text-xs font-medium text-primary-700 transition-colors hover:text-primary-800 dark:text-primary-400;
   }
 
   .planned-saving-list__assign-icon {
@@ -500,7 +530,7 @@
   }
 
   .planned-saving-list__goal-panel-title {
-    @apply block px-2 py-1 text-xs font-semibold uppercase text-neutral-400;
+    @apply block px-2 py-1 text-xs font-semibold uppercase text-neutral-600 dark:text-neutral-400;
   }
 
   .planned-saving-list__goal-option {
@@ -509,7 +539,7 @@
   }
 
   .planned-saving-list__goal-option-icon {
-    @apply text-base text-neutral-500;
+    @apply text-base text-neutral-600 dark:text-neutral-400;
   }
 
   .planned-saving-list__goal-option-name {

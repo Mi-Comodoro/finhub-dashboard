@@ -14,6 +14,7 @@
   import SidebarPage from '@/components/templates/SidebarPage.vue'
   import { useAccountSavingsApplication } from '@/composables/application/useAccountSavingsApplication'
   import { useActiveBudgetApplication } from '@/composables/application/useActiveBudgetApplication'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useFinancesApplication } from '@/composables/application/useFinancesApplication'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
   import { useSavingDistributionApplication } from '@/composables/application/useSavingDistributionApplication'
@@ -28,6 +29,7 @@
     hasTargetAmount
   } from '@/utils/goal-formatters'
   import {
+    getGoalIcon,
     getGoalTerm,
     getStatusVariant,
     GOAL_STATUS_LABELS,
@@ -66,7 +68,16 @@
     enabled
   } = useActiveBudgetApplication()
   const { currentBudgetId } = useSetupApplication()
-  const { budgetStatus } = useCommon()
+  const { budgetStatus, currentBudget } = useCommon()
+  const { isEditable: isBudgetEditable, hint: budgetHint } = useBudgetEditable()
+
+  // A planned budget can still be distributed (activation checklist); a closed or expired one cannot
+  const isDistributionBlocked = computed(
+    () => budgetStatus.value !== 'PLANNED' && !isBudgetEditable(currentBudget.value)
+  )
+  const distributionHint = computed(() =>
+    isDistributionBlocked.value ? budgetHint(currentBudget.value) : undefined
+  )
   const { currency } = useFinancesApplication()
 
   const goalTransactionsMap = ref<Record<string, Transaction[]>>({})
@@ -159,6 +170,9 @@
     return tips
   })
 
+  // Until the goals are loaded the list is unknown: show a skeleton, never the empty state
+  const isPageLoading = ref(true)
+
   definePageMeta({
     layout: 'dashboard',
     title: 'Metas',
@@ -176,6 +190,7 @@
         })
       }
     }
+    isPageLoading.value = false
     if (currentBudgetId.value) {
       await loadSavingAllocations(currentBudgetId.value)
     }
@@ -186,6 +201,13 @@
       )
     }
   })
+
+  // Sin cuenta de ahorro no se puede crear una meta: el texto y la acción dependen de eso
+  const goalsEmptyDescription = computed(() =>
+    isAccountCreated.value
+      ? 'Crea tu primera meta y empieza a ahorrar con un propósito claro.'
+      : 'Primero crea una cuenta de ahorro; con ella podrás definir tus metas y organizar tus finanzas.'
+  )
 
   const showAccountSavingsForm = ref(false)
   const createAccountSavings = () => {
@@ -227,20 +249,18 @@
   const onSavingAllocationSuccess = () => {
     show({
       title: 'Operacion Exitosa',
-      description: 'Distribucion registrada con exito',
+      description: 'Distribución registrada con éxito',
       type: 'success'
     })
     closeSavingDistributionForm()
   }
 
-  const onSavingAllocationError = () => {
-    if (goalsError.value) {
-      show({
-        title: goalsError.value.title,
-        description: goalsError.value.message,
-        type: 'error'
-      })
-    }
+  const onSavingAllocationError = (error?: { title: string; message: string } | null) => {
+    show({
+      title: error?.title ?? 'No pudimos guardar la distribución',
+      description: error?.message ?? 'Revisa los porcentajes e inténtalo otra vez.',
+      type: 'error'
+    })
   }
 
   const reasonTextMap: Record<string, string> = {
@@ -252,8 +272,8 @@
     medical_services: 'text-rose-600 dark:text-rose-400',
     payments: 'text-green-600 dark:text-green-400',
     trending_up: 'text-emerald-600 dark:text-emerald-400',
-    directions_car: 'text-indigo-600 dark:text-indigo-400',
-    shopping_cart: 'text-purple-600 dark:text-purple-400'
+    directions_car: 'text-neutral-600 dark:text-neutral-400',
+    shopping_cart: 'text-secondary-600 dark:text-secondary-400'
   }
 
   // 2. Mapa para el color de fondo (Contenedor)
@@ -266,8 +286,8 @@
     medical_services: 'bg-rose-100 dark:bg-rose-900/30',
     payments: 'bg-green-100 dark:bg-green-900/30',
     trending_up: 'bg-emerald-100 dark:bg-emerald-900/30',
-    directions_car: 'bg-indigo-100 dark:bg-indigo-900/30',
-    shopping_cart: 'bg-purple-100 dark:bg-purple-900/30'
+    directions_car: 'bg-neutral-100 dark:bg-neutral-800/50',
+    shopping_cart: 'bg-secondary-100 dark:bg-secondary-900/30'
   }
 
   function frequencyVariant(frequency: CompoundingFrequency): BadgeVariant {
@@ -325,10 +345,11 @@
     })
     closeDistributionEditForm()
   }
-  const onDistributionEditError = () => {
+  const onDistributionEditError = (error?: { title: string; message: string } | null) => {
     show({
       title: '¡Ups! Algo falló',
-      description: 'No se pudo actualizar la distribución. Intenta de nuevo.',
+      description:
+        error?.message?.trim() || 'No pudimos actualizar la distribución. Inténtalo otra vez.',
       type: 'error'
     })
   }
@@ -393,8 +414,9 @@
       return {
         goal,
         title: goal.name,
+        titleLines: 1 as const,
         subtitle: goal.accountName,
-        iconName: goal.reason,
+        iconName: getGoalIcon(goal.reason),
         iconTextClass: reasonTextMap[goal.reason],
         iconBgClass: reasonBgMap[goal.reason],
         variant: 'custom' as const,
@@ -428,6 +450,8 @@
             size="sm"
             icon="tune"
             variant="secondary"
+            :disabled="isDistributionBlocked"
+            :title="distributionHint"
             @click="openDistributionEditForm"
           >
             Reajustar distribución
@@ -487,7 +511,12 @@
     <AllocationSummary />
     <FinancialTipCarousel :tips="displayTips" />
     <div class="goals-page__grid">
-      <div v-if="isGoalsExists" class="goals-page__goals-section">
+      <div v-if="isPageLoading && !isGoalsExists" class="goals-page__goals-section">
+        <div class="goals-page__goals-cards">
+          <div v-for="n in 4" :key="n" class="goals-page__skeleton" />
+        </div>
+      </div>
+      <div v-else-if="isGoalsExists" class="goals-page__goals-section">
         <!-- Vista tarjetas -->
         <div v-if="viewMode === 'card'" class="goals-page__goals-cards">
           <div
@@ -594,15 +623,48 @@
       <EmptyState
         v-else
         title="Aún no tienes metas"
-        description="Primero crea tus cuentas para poder definir tus metas financieras y comenzar a organizar tus finanzas de manera efectiva."
+        :description="goalsEmptyDescription"
         illustration="no-goals"
         class="goals-page__empty-section"
-      />
+      >
+        <Button
+          v-if="isAccountCreated"
+          variant="primary"
+          size="sm"
+          icon="add_task"
+          @click="createGoalsForm"
+        >
+          Crear mi primera meta
+        </Button>
+        <Button v-else variant="primary" size="sm" icon="add" @click="createAccountSavings">
+          Crear cuenta de ahorro
+        </Button>
+      </EmptyState>
 
       <div class="goals-page__sidebar">
         <SidebarPage>
           <!--  -->
-          <div v-if="budgetStatus !== 'ACTIVE'">
+          <AlertBanner
+            v-if="budgetStatus === 'CLOSED'"
+            title="Presupuesto cerrado"
+            variant="warning"
+            icon="warning"
+          >
+            <Text size="sm" color="warning">
+              Tu presupuesto ya está cerrado. Crea el del mes actual para seguir registrando
+              movimientos.
+            </Text>
+            <Button
+              variant="primary"
+              size="sm"
+              icon="add"
+              @click="navigateTo('/dashboard/budget?crear=1')"
+            >
+              Crear presupuesto
+            </Button>
+          </AlertBanner>
+
+          <div v-if="budgetStatus === 'PLANNED'">
             <div v-for="(step, index) in steps" :key="index" class="goals-page__tip-step">
               <Tips
                 v-if="step.condition"
@@ -615,7 +677,7 @@
             </div>
           </div>
 
-          <div v-if="budgetStatus !== 'ACTIVE'">
+          <div v-if="budgetStatus === 'PLANNED'">
             <FinancialProgressCard
               :title="'Setup'"
               title-color="white"
@@ -732,7 +794,7 @@
                 </Heading>
 
                 <Text size="xs" color="muted" class="goals-page__accounts-empty-text">
-                  A continuacion crea las cuentas que vas a asociar a tus metas de ahorro
+                  A continuación crea las cuentas que vas a asociar a tus metas de ahorro
                 </Text>
                 <Button type="submit" size="sm" variant="ghost" @click="createAccountSavings">
                   Agregar
@@ -818,7 +880,14 @@
                 </span>
               </div>
 
-              <Button size="sm" variant="ghost" icon="edit" @click="openDistributionEditForm">
+              <Button
+                size="sm"
+                variant="ghost"
+                icon="edit"
+                :disabled="isDistributionBlocked"
+                :title="distributionHint"
+                @click="openDistributionEditForm"
+              >
                 Editar distribución
               </Button>
             </template>
@@ -884,7 +953,7 @@
   }
 
   .goals-page__header-top {
-    @apply flex items-start justify-between gap-4;
+    @apply flex flex-wrap items-start justify-between gap-4;
   }
 
   .goals-page__header-text {
@@ -892,30 +961,31 @@
   }
 
   .goals-page__header-buttons {
-    @apply flex shrink-0 items-center gap-2;
+    @apply flex shrink-0 flex-wrap items-center gap-2;
   }
 
+  /* En pantallas angostas el selector de vista pasa a la línea de abajo en vez de salirse */
   .goals-page__header-controls {
-    @apply flex items-center justify-between gap-2;
+    @apply flex flex-wrap items-center justify-between gap-2;
   }
 
   /* Filtros */
   .goals-page__filters {
-    @apply flex gap-2;
+    @apply flex min-w-0 flex-wrap gap-2;
   }
 
   .goals-page__filter-chip {
-    @apply rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-all hover:border-primary-500 hover:bg-primary-50;
+    @apply rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-all hover:border-primary-500 hover:bg-primary-50 max-md:min-h-11;
     @apply dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:border-primary-500 dark:hover:bg-primary-900/20;
   }
 
   .goals-page__filter-chip--active {
-    @apply border-primary-500 bg-primary-500 text-white hover:bg-primary-600;
+    @apply border-primary-700 bg-primary-700 text-white hover:bg-primary-800;
   }
 
   /* Toggle vista */
   .goals-page__view-toggle {
-    @apply flex gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-1;
+    @apply ml-auto flex shrink-0 gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-1;
     @apply dark:border-neutral-700 dark:bg-neutral-800;
   }
 
@@ -939,12 +1009,21 @@
     @apply grid w-full grid-cols-1 gap-4 md:grid-cols-2;
   }
 
+  .goals-page__skeleton {
+    @apply h-36 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800;
+  }
+
   .goals-page__goal-card-wrapper {
     @apply relative cursor-pointer transition-transform hover:scale-[1.02];
   }
 
   .goals-page__goal-actions {
     @apply absolute right-2 top-2 z-20 flex gap-1;
+  }
+
+  /* The actions float over the card: keep long goal names out from under them */
+  .goals-page__goal-card-wrapper :deep(h3) {
+    @apply break-words pr-20;
   }
 
   /* Tabla */
@@ -1166,7 +1245,7 @@
   }
 
   .goals-page__distribution-empty-desc {
-    @apply max-w-[180px] text-xs text-neutral-400;
+    @apply max-w-[180px] text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .goals-page__distribution-list {

@@ -60,6 +60,6 @@
   }
 
   .percentage-input__suffix {
-    @apply flex h-8 shrink-0 select-none items-center border-l border-neutral-300 bg-neutral-50 px-2 text-xs font-medium text-neutral-500 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-400;
+    @apply flex h-8 shrink-0 select-none items-center border-l border-neutral-300 bg-neutral-50 px-2 text-xs font-medium text-neutral-600 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-400;
   }
 </style>

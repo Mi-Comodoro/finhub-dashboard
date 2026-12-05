@@ -1,3 +1,4 @@
+import { TEXT_LIMITS } from '@/utils/text-limits'
 import type { FormSchema } from '~/components/organisms/forms/Form.vue'
 
 export const billFieldsSchema = (
@@ -6,6 +7,7 @@ export const billFieldsSchema = (
   fields: {
     name: {
       type: 'text',
+      maxlength: TEXT_LIMITS.name,
       label: 'Nombre de la factura',
       placeholder: 'Ej. Netflix, Arriendo',
       required: true

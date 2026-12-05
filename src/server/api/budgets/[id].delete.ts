@@ -15,13 +15,18 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 400, message: 'Budget ID is required' })
   }
 
-  const { success } = await $fetch<{ success: boolean }>(`${config.public.apiBase}/budgets/${id}`, {
+  // El servidor responde 204 sin cuerpo: si todo salió bien no hay nada que leer
+  await $fetch(`${config.public.apiBase}/budgets/${id}`, {
     headers: { authorization: `Bearer ${token}` },
     method: 'DELETE',
     onResponseError: ({ response }) => {
-      validateError(event, response.status)
+      validateError(
+        event,
+        response.status,
+        (response._data as { message?: string | string[] } | null)?.message
+      )
     }
   })
 
-  return { success }
+  return { success: true }
 })

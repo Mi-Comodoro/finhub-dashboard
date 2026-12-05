@@ -2,6 +2,7 @@
   import { useDebounceFn } from '@vueuse/core'
 
   import Badge from '@/components/atoms/badge/Badge.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import GroupForm from '@/components/business/groups/forms/GroupForm.vue'
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import { useFriendshipsApplication } from '@/composables/application/useFriendshipsApplication'
@@ -212,11 +213,15 @@
         <div v-for="n in 3" :key="n" class="groups-page__skeleton" />
       </div>
 
-      <div v-else-if="groups.length === 0" class="groups-page__empty">
-        <span class="material-symbols-outlined groups-page__empty-icon">group</span>
-        <Heading level="h3" size="lg" weight="semibold">Sin grupos</Heading>
-        <Text size="sm" color="muted">Crea tu primer grupo para colaborar con otros.</Text>
-      </div>
+      <EmptyState
+        v-else-if="groups.length === 0"
+        title="Sin grupos"
+        description="Crea tu primer grupo para colaborar con otros."
+      >
+        <Button variant="primary" size="sm" icon="add" @click="showCreateModal = true">
+          Crear mi primer grupo
+        </Button>
+      </EmptyState>
 
       <div v-else class="groups-page__grid">
         <button
@@ -291,15 +296,16 @@
 
       <!-- Mis amigos -->
       <div v-else-if="activeFriendTab === 'friends'" class="groups-page__friend-list">
-        <div v-if="friends.length === 0" class="groups-page__empty">
-          <span class="material-symbols-outlined groups-page__empty-icon">group</span>
-          <Heading level="h3" size="lg" weight="semibold">Sin amigos aún</Heading>
-          <Text size="sm" color="muted">Agrega amigos usando su handle para empezar.</Text>
-        </div>
+        <EmptyState
+          v-if="friends.length === 0"
+          size="sm"
+          title="Aún no tienes amigos"
+          description="Agrega amigos usando su handle para empezar."
+        />
         <div v-for="friend in friends" :key="friend.friendshipId" class="groups-page__friend-item">
           <div class="groups-page__friend-avatar">
             <span class="groups-page__friend-avatar-letter">
-              {{ (friend.displayName ?? friend.handle ?? '?')[0].toUpperCase() }}
+              {{ (friend.displayName ?? friend.handle ?? '?')[0]?.toUpperCase() ?? '?' }}
             </span>
           </div>
           <div class="groups-page__friend-info">
@@ -316,11 +322,12 @@
 
       <!-- Solicitudes recibidas -->
       <div v-else-if="activeFriendTab === 'received'" class="groups-page__friend-list">
-        <div v-if="receivedRequests.length === 0" class="groups-page__empty">
-          <span class="material-symbols-outlined groups-page__empty-icon">inbox</span>
-          <Heading level="h3" size="lg" weight="semibold">Sin solicitudes</Heading>
-          <Text size="sm" color="muted">No tienes solicitudes de amistad pendientes.</Text>
-        </div>
+        <EmptyState
+          v-if="receivedRequests.length === 0"
+          size="sm"
+          title="Sin solicitudes"
+          description="No tienes solicitudes de amistad pendientes."
+        />
         <div
           v-for="request in receivedRequests"
           :key="request.friendshipId"
@@ -329,7 +336,9 @@
           <div class="groups-page__friend-avatar">
             <span class="groups-page__friend-avatar-letter">
               {{
-                (request.requester.displayName ?? request.requester.handle ?? '?')[0].toUpperCase()
+                (request.requester.displayName ??
+                  request.requester.handle ??
+                  '?')[0]?.toUpperCase() ?? '?'
               }}
             </span>
           </div>
@@ -351,11 +360,12 @@
 
       <!-- Solicitudes enviadas -->
       <div v-else class="groups-page__friend-list">
-        <div v-if="sentRequests.length === 0" class="groups-page__empty">
-          <span class="material-symbols-outlined groups-page__empty-icon">send</span>
-          <Heading level="h3" size="lg" weight="semibold">Sin solicitudes enviadas</Heading>
-          <Text size="sm" color="muted">No has enviado solicitudes pendientes.</Text>
-        </div>
+        <EmptyState
+          v-if="sentRequests.length === 0"
+          size="sm"
+          title="Sin solicitudes enviadas"
+          description="No has enviado solicitudes pendientes."
+        />
         <div
           v-for="request in sentRequests"
           :key="request.friendshipId"
@@ -364,7 +374,9 @@
           <div class="groups-page__friend-avatar">
             <span class="groups-page__friend-avatar-letter">
               {{
-                (request.addressee.displayName ?? request.addressee.handle ?? '?')[0].toUpperCase()
+                (request.addressee.displayName ??
+                  request.addressee.handle ??
+                  '?')[0]?.toUpperCase() ?? '?'
               }}
             </span>
           </div>
@@ -503,14 +515,6 @@
     @apply h-28 w-full animate-pulse rounded-xl bg-slate-100;
   }
 
-  .groups-page__empty {
-    @apply flex flex-col items-center gap-3 py-12 text-center;
-  }
-
-  .groups-page__empty-icon {
-    @apply text-5xl text-neutral-300;
-  }
-
   .groups-page__grid {
     @apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3;
   }
@@ -533,7 +537,7 @@
   }
 
   .groups-page__member-icon {
-    @apply text-base text-neutral-400;
+    @apply text-base text-neutral-600 dark:text-neutral-400;
   }
 
   /* Friends sub-tabs */
@@ -544,7 +548,7 @@
   }
 
   .groups-page__friend-tab {
-    @apply flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-neutral-500 transition-colors;
+    @apply flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-neutral-600 transition-colors dark:text-neutral-400;
     @apply hover:bg-white hover:text-neutral-900;
     @apply dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-white;
   }
@@ -596,7 +600,7 @@
   }
 
   .groups-page__modal-close {
-    @apply flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition-colors;
+    @apply flex h-8 w-8 items-center justify-center rounded-full text-neutral-600 transition-colors dark:text-neutral-400;
     @apply hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200;
   }
 
@@ -611,7 +615,7 @@
   }
 
   .groups-page__search-input {
-    @apply flex-1 bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-400;
+    @apply flex-1 bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-500;
     @apply dark:text-neutral-100;
   }
 

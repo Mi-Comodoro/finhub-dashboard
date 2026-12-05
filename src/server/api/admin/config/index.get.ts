@@ -1,6 +1,6 @@
 import { ACCESS_TOKEN } from '~/common/constants'
 
-import { validateError } from '../../utils/auth.error'
+import { validateConfigError } from '../../utils/config-error'
 
 export default defineEventHandler(async event => {
   const config = useRuntimeConfig()
@@ -15,7 +15,8 @@ export default defineEventHandler(async event => {
     {
       headers: { authorization: `Bearer ${token}` },
       onResponseError: ({ response }) => {
-        validateError(event, response.status)
+        const message = (response._data as { message?: string } | null)?.message
+        validateConfigError(event, response.status, message)
       }
     }
   )

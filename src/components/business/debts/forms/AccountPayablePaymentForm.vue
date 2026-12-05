@@ -8,6 +8,7 @@
   import { useFeedback } from '@/composables/useFeedBack'
   import { useFinancesStore } from '@/stores/finances.store'
   import { formatCurrency } from '@/utils/currency'
+  import DateUtils from '@/utils/date'
   import type { AccountPayable } from '~/types/accounts-payable.types'
 
   import { paymentFieldsSchema } from './schema/account-payable.fields.schema'
@@ -44,7 +45,7 @@
   }))
 
   const toDateString = (val: unknown): string => {
-    if (val instanceof Date) return val.toISOString().split('T')[0]
+    if (val instanceof Date) return DateUtils.toDateOnly(val)
     return String(val)
   }
 
@@ -72,8 +73,10 @@
         return
       }
 
+      // Solo un presupuesto activo admite gastos; cerrado o planificado se trata como sin presupuesto
+      const activeBudgetId = currentBudget.value?.status === 'ACTIVE' ? currentBudget.value.id : ''
       let expenseCreated = false
-      if (currentBudget.value?.id) {
+      if (activeBudgetId) {
         const { success: txSuccess } = await createTransaction({
           type: 'expense',
           amount: Number(data.amount),
@@ -81,7 +84,7 @@
           categoryId: data.categoryId ? String(data.categoryId) : undefined,
           description: data.notes ? String(data.notes) : `Pago: ${props.account.name}`,
           source: 'manual',
-          budgetId: currentBudget.value.id
+          budgetId: activeBudgetId
         })
         expenseCreated = txSuccess
         if (!txSuccess) {
@@ -92,7 +95,7 @@
         }
       }
 
-      if (expenseCreated || !currentBudget.value?.id) {
+      if (expenseCreated || !activeBudgetId) {
         successToast(
           'Pago registrado',
           expenseCreated
@@ -127,7 +130,7 @@
       icon-variant="primary"
     />
 
-    <div v-if="currentBudget" class="payment-form__budget-info">
+    <div v-if="currentBudget?.status === 'ACTIVE'" class="payment-form__budget-info">
       <span class="material-symbols-outlined payment-form__budget-icon">account_balance</span>
       <Text size="xs" color="muted">Se registrará como gasto en el presupuesto activo</Text>
     </div>

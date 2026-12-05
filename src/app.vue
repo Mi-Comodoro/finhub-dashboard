@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import SessionAlertBanner from '@/components/business/session/SessionAlertBanner.vue'
   import ModalNotification from '@/components/organisms/modal-notification/ModalNotification.vue'
   import { useModalStore } from '@/stores/modal.store'
   import { usePageLoading } from '~/composables/usePageLoading'
@@ -21,6 +22,9 @@
       :options="modalStore.state.options"
       @update:show="modalStore.state.show = $event"
     />
+    <ClientOnly>
+      <SessionAlertBanner />
+    </ClientOnly>
     <Transition name="page-loading-fade">
       <div v-if="isPageLoading" class="page-loading">
         <div class="page-loading__spinner" />

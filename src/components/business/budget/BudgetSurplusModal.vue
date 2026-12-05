@@ -64,7 +64,7 @@
     </div>
 
     <div class="surplus-modal__amount">
-      <Text size="xs" color="muted" class="surplus-modal__amount-label">Libre sin comprometer</Text>
+      <Text size="xs" color="muted" class="surplus-modal__amount-label">Saldo disponible</Text>
       <Heading level="h2" size="2xl" weight="extrabold" color="black">
         {{ formatCurrency(surplus, currency) }}
       </Heading>
@@ -162,11 +162,11 @@
   }
 
   .surplus-modal__option-icon {
-    @apply text-2xl text-neutral-400;
+    @apply text-2xl text-neutral-600 dark:text-neutral-400;
   }
 
   .surplus-modal__option--selected .surplus-modal__option-icon {
-    @apply text-primary-600;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .surplus-modal__option-content {

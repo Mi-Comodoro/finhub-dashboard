@@ -5,6 +5,7 @@
   import Button from '@/components/atoms/button/Button.vue'
   import AppVersion from '@/components/atoms/version/AppVersion.vue'
   import NavigationSection from '@/components/molecules/navigation/NavigationSection.vue'
+  import { useBetaSummary } from '@/composables/application/useBetaSummary'
   import { useSidebarMode } from '@/composables/ui/useSidebarMode'
   import { useSidebar } from '@/composables/useSidebar'
   import { useAuthStore } from '@/stores/auth.store'
@@ -18,6 +19,8 @@
 
   const { isCollapsed, toggleCollapse, close } = useSidebar()
   const { isAdminMode, toggle } = useSidebarMode()
+
+  const { summary: betaSummary, startPolling, stopPolling } = useBetaSummary()
 
   const pendingRequestsCount = computed(() => friendshipsStore.pendingCount)
 
@@ -58,7 +61,7 @@
       path: '/dashboard/groups',
       badge: pendingRequestsCount.value || undefined
     },
-    { name: 'Analitica', icon: 'analytics', path: '/dashboard/analytics' },
+    { name: 'Analítica', icon: 'analytics', path: '/dashboard/analytics' },
     { name: 'Transacciones', icon: 'swap_vertical_circle', path: '/dashboard/transactions' },
     { name: 'Cuentas', icon: 'account_balance', path: '/dashboard/accounts' },
     { name: 'Módulos', icon: 'view_module', className: 'nav-item--disabled' }
@@ -73,6 +76,13 @@
   )
   const isSuperAdmin = computed(() => authStore.user?.role === 'super_admin')
 
+  // The pending-requests badge only matters while the admin menu is on screen
+  watch(
+    () => isAdminMode.value && isAdmin.value,
+    active => (active ? startPolling() : stopPolling()),
+    { immediate: true }
+  )
+
   const adminNavItems = computed<Omit<MenuItem, 'isActive'>[]>(() => {
     const items: Omit<MenuItem, 'isActive'>[] = [
       { name: 'Dashboard Admin', icon: 'space_dashboard', path: '/admin' },
@@ -80,6 +90,12 @@
       { name: 'Planes', icon: 'card_membership', path: '/admin/plans' },
       { name: 'Categorías', icon: 'category', path: '/admin/categories' },
       { name: 'Comunicaciones', icon: 'campaign', path: '/admin/communications' },
+      {
+        name: 'Acceso a la beta',
+        icon: 'how_to_reg',
+        path: '/admin/beta',
+        badge: betaSummary.value?.pending || undefined
+      },
       { name: 'Configuración', icon: 'settings', path: '/admin/config' }
     ]
     if (isSuperAdmin.value) {

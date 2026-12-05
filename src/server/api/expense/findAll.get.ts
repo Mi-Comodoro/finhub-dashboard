@@ -51,7 +51,11 @@ export default defineEventHandler(async event => {
     },
     query,
     onResponseError: ({ response }) => {
-      validateError(event, response.status)
+      validateError(
+        event,
+        response.status,
+        (response._data as { message?: string | string[] } | null)?.message
+      )
     }
   })
 

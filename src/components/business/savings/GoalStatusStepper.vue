@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import AlertBanner from '@/components/atoms/alert-banner/AlertBanner.vue'
   import type { GoalStatus } from '@/utils/goals.utils'
 
   const props = defineProps<{ status: GoalStatus }>()
@@ -45,12 +46,9 @@
 
 <template>
   <div class="goal-stepper">
-    <div v-if="isPaused" class="goal-stepper__paused-banner">
-      <span class="material-symbols-outlined goal-stepper__paused-icon">pause_circle</span>
-      <span class="goal-stepper__paused-text">
-        Meta pausada. Reanúdala para seguir acumulando intereses.
-      </span>
-    </div>
+    <AlertBanner v-if="isPaused" variant="neutral" icon="pause_circle">
+      Meta pausada. Reanúdala para seguir acumulando intereses.
+    </AlertBanner>
 
     <div class="goal-stepper__track">
       <div
@@ -102,20 +100,6 @@
     @apply flex flex-col gap-3;
   }
 
-  /* Banner pausada */
-  .goal-stepper__paused-banner {
-    @apply flex items-center gap-2 rounded-lg border border-secondary-200 bg-secondary-50 px-3 py-2;
-    @apply dark:border-secondary-800 dark:bg-secondary-900/20;
-  }
-
-  .goal-stepper__paused-icon {
-    @apply shrink-0 text-base text-secondary-600 dark:text-secondary-400;
-  }
-
-  .goal-stepper__paused-text {
-    @apply text-xs font-medium text-secondary-700 dark:text-secondary-300;
-  }
-
   /* Track principal */
   .goal-stepper__track {
     @apply flex items-start gap-0;
@@ -136,7 +120,7 @@
   }
 
   .goal-stepper__step--active .goal-stepper__icon-wrapper {
-    @apply border-warning-500 bg-warning-50 text-warning-600;
+    @apply border-warning-500 bg-warning-50 text-warning-700 dark:text-warning-400;
     @apply dark:bg-warning-900/20 dark:text-warning-400;
   }
 
@@ -146,8 +130,8 @@
   }
 
   .goal-stepper__step--pending .goal-stepper__icon-wrapper {
-    @apply border-neutral-300 bg-white text-neutral-400;
-    @apply dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-500;
+    @apply border-neutral-300 bg-white text-neutral-600 dark:text-neutral-400;
+    @apply dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-400;
   }
 
   .goal-stepper__icon {
@@ -174,7 +158,7 @@
   }
 
   .goal-stepper__step--done .goal-stepper__label {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .goal-stepper__step--active .goal-stepper__label {
@@ -186,20 +170,20 @@
   }
 
   .goal-stepper__step--pending .goal-stepper__label {
-    @apply text-neutral-400 dark:text-neutral-500;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   .goal-stepper__description {
-    @apply hidden text-[10px] leading-snug text-neutral-500 dark:text-neutral-400 sm:block;
+    @apply hidden text-xs leading-snug text-neutral-600 dark:text-neutral-400 sm:block;
   }
 
   .goal-stepper__step--pending .goal-stepper__description {
-    @apply text-neutral-400 dark:text-neutral-600;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   /* Badge intereses activos */
   .goal-stepper__interest-badge {
-    @apply mt-0.5 flex items-center gap-0.5 rounded-full bg-warning-100 px-1.5 py-0.5 text-[10px] font-semibold text-warning-700;
+    @apply mt-0.5 flex items-center gap-0.5 rounded-full bg-warning-100 px-1.5 py-0.5 text-xs font-semibold text-warning-700;
     @apply dark:bg-warning-900/30 dark:text-warning-400;
   }
 

@@ -58,17 +58,6 @@ export function useAccountsPayableApplication() {
     }
   }
 
-  const ratioStatus = computed<{
-    label: string
-    color: 'default' | 'primary' | 'warning' | 'danger'
-  }>(() => {
-    const ratio = summary.value?.debtToIncomeRatio ?? 0
-    if (ratio == 0) return { label: 'Neutro', color: 'default' }
-    if (ratio < 0.3) return { label: 'Saludable', color: 'primary' }
-    if (ratio < 0.5) return { label: 'Moderado', color: 'warning' }
-    return { label: 'Alto riesgo', color: 'danger' }
-  })
-
   const byTypeChartData = computed(() =>
     Object.entries(summary.value?.byType ?? {}).map(([type, value]) => ({
       name: typeLabel(type),
@@ -82,7 +71,6 @@ export function useAccountsPayableApplication() {
     loadingAccounts,
     loadingSummary,
     currency,
-    ratioStatus,
     byTypeChartData,
     createAccount,
     updateAccount,

@@ -1,3 +1,4 @@
+import { TEXT_LIMITS } from '@/utils/text-limits'
 import type { FormSchema } from '~/components/organisms/forms/Form.vue'
 
 export const groupExpenseFieldsSchema = (
@@ -7,6 +8,7 @@ export const groupExpenseFieldsSchema = (
   fields: {
     description: {
       type: 'text',
+      maxlength: TEXT_LIMITS.notes,
       label: 'Descripción',
       placeholder: 'Ej. Vuelo a Bogotá',
       required: true,

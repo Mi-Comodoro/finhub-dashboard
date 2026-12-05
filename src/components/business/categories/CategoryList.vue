@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Badge from '@/components/atoms/badge/Badge.vue'
   import Button from '@/components/atoms/button/Button.vue'
-  import Icon from '@/components/atoms/icons/Icon.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { useCategoryPresenter } from '@/composables/presenters/useCategoryPresenter'
   import type { CategoriesData } from '~/types/api'
@@ -36,11 +36,13 @@
       <Text size="xs" color="muted">Cargando categorías...</Text>
     </div>
 
-    <div v-else-if="categories.length === 0" class="category-list__empty">
-      <Icon name="category" size="md" class="category-list__empty-icon" />
-      <Text size="xs" color="muted">No hay categorías personalizadas</Text>
-      <Text size="xs" color="muted">Agrega categorías para organizar tus gastos</Text>
-    </div>
+    <EmptyState
+      v-else-if="categories.length === 0"
+      size="sm"
+      title="Sin categorías personalizadas"
+      description="Agrega categorías para organizar tus gastos."
+      class="category-list__empty"
+    />
 
     <div v-else class="category-list__items">
       <div v-for="category in categories" :key="category.id" class="category-list__item">
@@ -84,11 +86,7 @@
   }
 
   .category-list__empty {
-    @apply flex flex-col items-center gap-2 rounded-lg border border-slate-100 p-6 text-center;
-  }
-
-  .category-list__empty-icon {
-    @apply text-slate-400;
+    @apply rounded-lg border border-slate-100;
   }
 
   .category-list__items {

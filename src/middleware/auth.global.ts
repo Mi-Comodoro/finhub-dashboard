@@ -1,4 +1,5 @@
 import { ACCESS_TOKEN } from '~/common/constants'
+import { resolvePostLoginPath } from '~/utils/post-login-redirect'
 
 export default defineNuxtRouteMiddleware(async to => {
   const { authStore, initSession } = useSession()
@@ -20,10 +21,11 @@ export default defineNuxtRouteMiddleware(async to => {
     if (import.meta.server && useCookie(ACCESS_TOKEN).value) {
       return
     }
-    return navigateTo('/', { replace: true })
+    // Se recuerda la ruta para volver a ella después de iniciar sesión
+    return navigateTo({ path: '/', query: { redirect: to.fullPath } }, { replace: true })
   }
 
   if (isLoggedIn && isHome) {
-    return navigateTo('/dashboard', { replace: true })
+    return navigateTo(resolvePostLoginPath(to.query.redirect), { replace: true })
   }
 })

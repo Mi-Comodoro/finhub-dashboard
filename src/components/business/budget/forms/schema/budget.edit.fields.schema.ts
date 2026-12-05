@@ -1,4 +1,5 @@
 import type { FormSchema } from '@/components/organisms/forms/Form.vue'
+import { TEXT_LIMITS } from '@/utils/text-limits'
 
 export const TYPE_LABELS: Record<string, string> = {
   gasto_fijo: 'Gasto Fijo',
@@ -11,6 +12,7 @@ export const budgetEditFieldsSchema = (): FormSchema => ({
   fields: {
     name: {
       type: 'text',
+      maxlength: TEXT_LIMITS.name,
       label: 'Nombre del presupuesto',
       placeholder: 'Ej: Presupuesto Abril 2026',
       required: true,

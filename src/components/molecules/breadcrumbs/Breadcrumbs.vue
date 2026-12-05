@@ -48,24 +48,15 @@
   })
 </script>
 <template>
-  <nav
-    v-if="breadcrumbs.length > 0"
-    class="flex items-center space-x-1 text-sm"
-    aria-label="Breadcrumb"
-  >
-    <ol class="flex flex-wrap items-center space-x-1">
+  <nav v-if="breadcrumbs.length > 0" class="breadcrumbs" aria-label="Breadcrumb">
+    <ol class="breadcrumbs__list">
       <li
         v-for="(crumb, index) in breadcrumbs"
         :key="crumb.path || crumb.label"
-        class="flex items-center"
+        class="breadcrumbs__item"
       >
         <!-- Separator -->
-        <Icon
-          v-if="index > 0"
-          name="chevron_right"
-          size="sm"
-          class="mx-1 text-slate-400 dark:text-slate-500"
-        />
+        <Icon v-if="index > 0" name="chevron_right" size="sm" class="breadcrumbs__separator" />
 
         <!-- Breadcrumb item -->
         <NuxtLink
@@ -75,29 +66,47 @@
             'inline-flex items-center gap-1.5 text-xs transition-colors duration-200',
             crumb.isActive
               ? 'cursor-default font-medium text-slate-600 dark:text-slate-300'
-              : 'text-slate-500 hover:text-primary-600 dark:text-slate-400 dark:hover:text-primary-400'
+              : 'text-slate-600 hover:text-primary-700 dark:text-slate-400 dark:hover:text-primary-400'
           ]"
           :aria-current="crumb.isActive ? 'page' : undefined"
         >
-          <Icon v-if="crumb.icon" :name="crumb.icon" :size="iconSize" class="shrink-0" />
-          <span class="max-w-[200px] truncate">{{ crumb.label }}</span>
+          <Icon v-if="crumb.icon" :name="crumb.icon" :size="iconSize" class="breadcrumbs__icon" />
+          <span class="breadcrumbs__label">{{ crumb.label }}</span>
         </NuxtLink>
       </li>
     </ol>
   </nav>
 </template>
 
-<style scoped>
+<style scoped lang="postcss">
+  .breadcrumbs {
+    @apply flex items-center space-x-1 text-sm;
+  }
+
+  .breadcrumbs__list {
+    @apply flex flex-wrap items-center space-x-1;
+  }
+
+  .breadcrumbs__item {
+    @apply flex items-center;
+  }
+
+  .breadcrumbs__separator {
+    @apply mx-1 text-slate-600 dark:text-slate-400;
+  }
+
+  .breadcrumbs__icon {
+    @apply shrink-0;
+  }
+
   /* Optional: Add fade transition for truncation */
-  .truncate {
+  .breadcrumbs__label {
+    @apply truncate;
     max-width: 200px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   @media (min-width: 768px) {
-    .truncate {
+    .breadcrumbs__label {
       max-width: 300px;
     }
   }

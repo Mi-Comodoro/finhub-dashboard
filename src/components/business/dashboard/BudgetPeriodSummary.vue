@@ -156,7 +156,7 @@
   }
 
   .budget-summary__icon {
-    @apply text-base text-neutral-400;
+    @apply text-base text-neutral-600 dark:text-neutral-400;
   }
 
   .budget-summary__period {
@@ -194,7 +194,7 @@
   }
 
   .budget-summary__metric-value--good {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .budget-summary__metric-value--warn {

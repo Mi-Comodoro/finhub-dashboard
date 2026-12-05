@@ -30,7 +30,11 @@ export default defineEventHandler(async event => {
       headers: { authorization: `Bearer ${token}` },
       onResponseError: ({ response }) => {
         console.error('❌ Error fetching budgets list:', response.status, response.statusText)
-        validateError(event, response.status)
+        validateError(
+          event,
+          response.status,
+          (response._data as { message?: string | string[] } | null)?.message
+        )
       }
     }
   )

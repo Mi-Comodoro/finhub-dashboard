@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import SplitProgressBar from '@/components/molecules/split-progress-bar/SplitProgressBar.vue'
   import { usePlannedIncomeApplication } from '@/composables/application/usePlannedIncomeApplication'
   import { useBudgetBalancePresenter } from '@/composables/presenters/useBudgetBalancePresenter'
   import { useBudgetInsightsPresenter } from '@/composables/presenters/useBudgetInsightsPresenter'
@@ -13,11 +14,13 @@
       budgetStatus: 'PLANNED'
     }
   )
-  const { plan, receivedIncome } = useBudgetInsightsPresenter()
+  const { plan, receivedIncome, receivedFromPlanned, additionalIncome } =
+    useBudgetInsightsPresenter()
   const {
     currency,
     realSavings: generatedSavings,
     available,
+    reservedSavings,
     committed,
     savingsExecutedPct: pctSavingsExecuted
   } = useBudgetBalancePresenter()
@@ -26,8 +29,15 @@
   const { expectedAmount, savingsAmount, needsAmount, wantsAmount } = usePlannedIncomeApplication()
 
   // --- Porcentajes de progreso ---
-  const pctIncomeReceived = computed(() =>
-    expectedAmount.value > 0 ? Math.round((receivedIncome.value / expectedAmount.value) * 100) : 0
+  const pctOfExpected = (amount: number) =>
+    expectedAmount.value > 0 ? Math.round((amount / expectedAmount.value) * 100) : 0
+  // Lo recibido se lee en dos partes: lo esperado que ya llegó y lo adicional
+  const pctIncomeReceived = computed(() => pctOfExpected(receivedFromPlanned.value))
+  const pctAdditionalIncome = computed(() => pctOfExpected(additionalIncome.value))
+  const receivedIncomeSubtitle = computed(() =>
+    additionalIncome.value > 0
+      ? `${pctIncomeReceived.value} % de lo esperado + ${pctAdditionalIncome.value} % adicional`
+      : `${pctIncomeReceived.value} % de lo esperado`
   )
 
   // --- Cards fase PLANNED ---
@@ -73,18 +83,18 @@
   const activeCards = computed<BudgetInsightsData[]>(() => [
     {
       id: 'received-income',
-      title: 'Ingreso recibido',
-      subtitle: `${pctIncomeReceived.value}% de lo Esperado`,
+      title: 'Ingresos recibidos',
+      subtitle: receivedIncomeSubtitle.value,
       amount: receivedIncome.value,
       currencyCode: currency.value,
       iconName: 'account_balance_wallet',
-      variant: 'primary',
-      percentage: pctIncomeReceived.value
+      variant: 'primary'
     },
     {
       id: 'generated-savings',
       title: 'Ahorro Generado',
       subtitle: `${pctSavingsExecuted.value}% Ejecutado`,
+      textFooter: 'Los rendimientos no están en este monto; crecen dentro de cada meta.',
       amount: generatedSavings.value,
       currencyCode: currency.value,
       iconName: 'savings',
@@ -105,7 +115,11 @@
       titleColor: 'white',
       textColor: 'white',
       subTitleColor: 'white',
-      subtitle: 'Ingresos − gastos − ahorros reales',
+      subtitle: 'Ingresos recibidos − gastos pagados − ahorro separado.',
+      textFooter:
+        reservedSavings.value > 0
+          ? `Ahorro por aportar: ${formatCurrency(reservedSavings.value, currency.value)}`
+          : '',
       amount: available.value,
       currencyCode: currency.value,
       iconName: 'account_balance',
@@ -120,13 +134,27 @@
       <FinancialProgressCard v-for="card in plannedCards" :key="card.id" v-bind="card" />
     </template>
     <template v-else>
-      <FinancialProgressCard v-for="card in activeCards" :key="card.id" v-bind="card" />
+      <FinancialProgressCard v-for="card in activeCards" :key="card.id" v-bind="card">
+        <template v-if="card.id === 'received-income'" #body>
+          <SplitProgressBar
+            class="budget-insights__split-bar"
+            :expected="expectedAmount"
+            :received-from-planned="receivedFromPlanned"
+            :additional="additionalIncome"
+            :currency="currency"
+          />
+        </template>
+      </FinancialProgressCard>
     </template>
   </div>
 </template>
 
 <style scoped lang="postcss">
   .budget-insights {
-    @apply grid w-full grid-cols-1 gap-4 md:grid-cols-2;
+    @apply grid w-full grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4;
+  }
+
+  .budget-insights__split-bar {
+    @apply mt-2;
   }
 </style>

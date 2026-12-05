@@ -6,11 +6,24 @@ export default defineEventHandler(async () => {
   try {
     const { success, data } = await $fetch<{
       success: boolean
-      data: { policyVersion: string; consentRequired: boolean }
+      data: {
+        policyVersion: string
+        consentRequired: boolean
+        dataProcessingVersion?: string
+        adultAndTermsVersion?: string
+      }
     }>(`${config.public.apiBase}/legal/versions`)
 
     return { success, result: data }
   } catch {
-    return { success: false, result: { policyVersion: '', consentRequired: false } }
+    return {
+      success: false,
+      result: {
+        policyVersion: '',
+        consentRequired: false,
+        dataProcessingVersion: '',
+        adultAndTermsVersion: ''
+      }
+    }
   }
 })

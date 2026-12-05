@@ -54,7 +54,7 @@
         percentage: plan.value.limits.wants,
         amount: wantsAmount.value,
         currency: currency.value,
-        className: 'bg-indigo-500',
+        className: 'bg-secondary-500',
         progress: wantsProgress.value
       },
       {
@@ -73,7 +73,7 @@
         percentage: bucket.percentage,
         amount: percentOf(incomeBase.value, bucket.percentage, currency.value),
         currency: currency.value,
-        className: bucket.color ?? 'bg-purple-500',
+        className: bucket.color ?? 'bg-secondary-400',
         progress: 0
       }))
       return [...base, ...customSegments]
@@ -86,7 +86,7 @@
   <SectionCard
     icon="donut_large"
     icon-variant="primary"
-    :title="isBalanced ? 'Distribucion 50/30/20' : 'Distribucion Personalizada'"
+    :title="isBalanced ? 'Distribución 50/30/20' : 'Distribución Personalizada'"
   >
     <BudgetCategoryRow
       v-for="(option, index) in options"

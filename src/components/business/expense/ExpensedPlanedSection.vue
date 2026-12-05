@@ -1,7 +1,10 @@
 <script setup lang="ts">
   import { useDebounceFn } from '@vueuse/core'
 
+  import AlertBanner from '@/components/atoms/alert-banner/AlertBanner.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import type { Column, RowData } from '@/components/organisms/datatable/types'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useExpenseApplication } from '@/composables/application/useExpenseApplication'
   import { useExpenseSectionApplication } from '@/composables/application/useExpenseSectionApplication'
   import { useBudgetBalancePresenter } from '@/composables/presenters/useBudgetBalancePresenter'
@@ -31,6 +34,9 @@
   const { error: errorToast } = useFeedback()
   const { canPlanExpenses: canPlanFor } = useBudgetBalancePresenter()
   const canPlanExpenses = computed(() => canPlanFor(props.budgetId))
+  const { isEditableById, hintById } = useBudgetEditable()
+  const isEditable = computed(() => isEditableById(props.budgetId))
+  const blockHint = computed(() => (isEditable.value ? undefined : hintById(props.budgetId)))
 
   // 🔍 search local (UI)
   const search = ref('')
@@ -111,7 +117,7 @@
       case 'wants':
         return '!bg-secondary-100 !text-secondary-600'
       case 'savings':
-        return '!bg-green-100 !text-green-600'
+        return '!bg-green-100 !text-green-700'
       default:
         return ''
     }
@@ -159,12 +165,13 @@
 <template>
   <SectionCard title="Gastos Planificados">
     <template #action>
-      <div class="flex gap-2">
+      <div class="expense-section__header-actions">
         <Button
           variant="secondary"
           size="sm"
           icon="add"
-          :disabled="!canPlanExpenses"
+          :disabled="!canPlanExpenses || !isEditable"
+          :title="blockHint"
           @click="openForm"
         >
           Añadir Gastos
@@ -173,7 +180,8 @@
           variant="secondary"
           size="sm"
           icon="sync"
-          :disabled="!canPlanExpenses"
+          :disabled="!canPlanExpenses || !isEditable"
+          :title="blockHint"
           @click="openBillImport"
         >
           Importar Facturas
@@ -182,13 +190,10 @@
     </template>
     <template #default>
       <!-- ⛔ Nothing to back the planned expenses with -->
-      <div v-if="!canPlanExpenses" class="expense-section__notice" role="status">
-        <span class="material-symbols-outlined expense-section__notice-icon">info</span>
-        <Text size="sm" color="muted">
-          Aún no puedes planificar gastos: este presupuesto no tiene ingresos esperados ni saldo
-          disponible. Registra un ingreso esperado o recibe un ingreso para habilitarlo.
-        </Text>
-      </div>
+      <AlertBanner v-if="!canPlanExpenses" variant="warning" icon="info">
+        Para planificar gastos, este presupuesto necesita un ingreso esperado o saldo disponible.
+        Agrega un ingreso esperado o registra un ingreso recibido.
+      </AlertBanner>
 
       <!-- 🔍 SEARCH -->
       <div class="expense-section">
@@ -244,7 +249,8 @@
                 icon-only
                 variant="ghost"
                 size="sm"
-                :disabled="markingAsPaidId === row.id"
+                :disabled="markingAsPaidId === row.id || !isEditable"
+                :title="blockHint"
                 @click="markAsPayed(row)"
               />
               <Button
@@ -261,6 +267,8 @@
                 icon-only
                 variant="secondary"
                 size="sm"
+                :disabled="!isEditable"
+                :title="blockHint"
                 @click="edit(row)"
               />
               <Button
@@ -269,12 +277,21 @@
                 icon-only
                 variant="danger"
                 size="sm"
+                :disabled="!isEditable"
+                :title="blockHint"
                 @click="remove(row)"
               />
             </div>
           </template>
 
-          <template #empty>No hay gastos aún 🚀</template>
+          <template #empty>
+            <EmptyState
+              size="sm"
+              illustration="no-budget"
+              title="Aún no hay gastos planificados"
+              description="Agrega tu primer gasto para empezar a planificar este presupuesto."
+            />
+          </template>
         </DataTable>
       </div>
     </template>
@@ -283,17 +300,12 @@
 </template>
 
 <style scoped lang="postcss">
+  .expense-section__header-actions {
+    @apply flex gap-2;
+  }
+
   .expense-section {
     @apply flex w-full flex-col space-y-2;
-  }
-
-  .expense-section__notice {
-    @apply mb-3 flex items-start gap-2 rounded-xl border border-warning-200 bg-warning-50 p-3;
-    @apply dark:border-warning-700 dark:bg-warning-900/20;
-  }
-
-  .expense-section__notice-icon {
-    @apply text-warning-600;
   }
 
   .expense-section__filters {

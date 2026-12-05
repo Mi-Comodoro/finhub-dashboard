@@ -56,12 +56,12 @@
   }
 
   .toast-item__description {
-    @apply text-xs text-neutral-500;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
   .toast-item__close {
-    @apply ml-3 text-neutral-400 transition-colors hover:text-neutral-600;
-    @apply dark:text-neutral-500 dark:hover:text-neutral-300;
+    @apply ml-3 text-neutral-600 transition-colors hover:text-neutral-600 dark:text-neutral-400;
+    @apply dark:text-neutral-400 dark:hover:text-neutral-300;
   }
 </style>

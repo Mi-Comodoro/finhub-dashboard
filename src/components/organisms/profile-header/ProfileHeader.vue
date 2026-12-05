@@ -69,7 +69,7 @@
     @apply h-20 w-20 ring-4 ring-primary-500;
   }
   .profile-header__verified {
-    @apply absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-indigo-600;
+    @apply absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-secondary-600;
   }
   .profile-header__verified-icon {
     @apply text-sm text-white;
@@ -87,6 +87,6 @@
     @apply mt-2 flex flex-wrap items-center gap-2;
   }
   .profile-header__status-indicator {
-    @apply inline-flex items-center rounded-full bg-green-100 px-2.5 py-1;
+    @apply inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 dark:bg-green-900/30;
   }
 </style>

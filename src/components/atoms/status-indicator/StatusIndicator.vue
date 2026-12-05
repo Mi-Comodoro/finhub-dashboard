@@ -29,11 +29,11 @@
 
   const textColors = computed(() => {
     const colorMap = {
-      active: 'text-green-600',
-      inactive: 'text-neutral-600',
-      pending: 'text-yellow-600',
-      default: 'text-neutral-900',
-      error: 'text-red-600'
+      active: 'text-green-700 dark:text-green-400',
+      inactive: 'text-neutral-600 dark:text-neutral-400',
+      pending: 'text-amber-700 dark:text-amber-400',
+      default: 'text-neutral-900 dark:text-neutral-100',
+      error: 'text-red-700 dark:text-red-400'
     }
     return colorMap[props.status]
   })
@@ -58,10 +58,20 @@
 </script>
 
 <template>
-  <div class="flex items-center space-x-2">
-    <div class="rounded-full" :class="[statusClasses, sizeClasses]"></div>
+  <div class="status-indicator">
+    <div class="status-indicator__dot" :class="[statusClasses, sizeClasses]"></div>
     <span :class="[textColors, textSizeClasses]">
       {{ text }}
     </span>
   </div>
 </template>
+
+<style scoped lang="postcss">
+  .status-indicator {
+    @apply flex items-center space-x-2;
+  }
+
+  .status-indicator__dot {
+    @apply rounded-full;
+  }
+</style>

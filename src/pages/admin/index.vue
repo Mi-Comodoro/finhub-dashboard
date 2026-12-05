@@ -3,6 +3,7 @@
 
   import Badge from '@/components/atoms/badge/Badge.vue'
   import Button from '@/components/atoms/button/Button.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import EmptyStateIllustration from '@/components/atoms/empty-state-illustration/EmptyStateIllustration.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
@@ -280,7 +281,11 @@
             </tr>
             <tr v-if="users.length === 0">
               <td colspan="5" class="admin-page__td--empty">
-                <Text size="sm" color="muted">No hay usuarios registrados</Text>
+                <EmptyState
+                  size="sm"
+                  title="Sin usuarios registrados"
+                  description="Cuando se registren usuarios aparecerán en esta tabla."
+                />
               </td>
             </tr>
           </tbody>
@@ -400,7 +405,7 @@
   }
 
   .admin-page__metric-icon {
-    @apply text-base text-primary-600;
+    @apply text-base text-primary-700 dark:text-primary-400;
     font-size: 18px;
   }
 
@@ -413,7 +418,7 @@
   }
 
   .admin-page__metric-delta--up {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .admin-page__metric-delta--down {
@@ -421,7 +426,7 @@
   }
 
   .admin-page__metric-delta--neutral {
-    @apply text-neutral-400;
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   /* Growth Chart */
@@ -442,7 +447,7 @@
   }
 
   .admin-page__period-btn {
-    @apply rounded-md px-3 py-1 text-xs font-medium text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white;
+    @apply rounded-md px-3 py-1 text-xs font-medium text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white;
   }
 
   .admin-page__period-btn--active {
@@ -497,7 +502,7 @@
   }
 
   .admin-page__th {
-    @apply border-b border-neutral-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:border-neutral-700 dark:text-neutral-400;
+    @apply border-b border-neutral-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:border-neutral-700 dark:text-neutral-400;
   }
 
   .admin-page__tr {
@@ -509,7 +514,7 @@
   }
 
   .admin-page__td--empty {
-    @apply px-5 py-12 text-center;
+    @apply px-5 py-2 text-center;
   }
 
   .admin-page__pagination {

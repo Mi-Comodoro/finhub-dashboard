@@ -8,6 +8,7 @@
 
   const props = withDefaults(defineProps<CardInfoProps>(), {
     verticalSpace: false,
+    titleLines: 2,
     iconSize: 'md' as 'sm' | 'md' | 'lg'
   })
 
@@ -95,15 +96,33 @@
         size="2xl"
         :class-name="['rounded-md', 'p-2', styles.icon].join(' ')"
       />
-      <div :class="verticalSpace ? 'flex flex-col space-y-2' : 'flex flex-col'">
-        <Heading :level="level" :size="titleSize" :weight="weight" :color="color">
-          {{ title }}
-        </Heading>
+      <div :class="['card-info__text', { 'card-info__text--spaced': verticalSpace }]">
+        <div
+          :class="[
+            'card-info__title-row',
+            { 'card-info__title-row--suffix': $slots['title-suffix'] }
+          ]"
+        >
+          <Heading
+            :level="level"
+            :size="titleSize"
+            :weight="weight"
+            :color="color"
+            :title="title"
+            :class="['card-info__title', `card-info__title--${titleLines}`]"
+          >
+            {{ title }}
+          </Heading>
+          <!-- Opcional: ícono de ayuda u otro adorno junto al título -->
+          <slot name="title-suffix" />
+        </div>
         <Text
           v-if="subTitle && !subTitleVariant"
           :size="subTitleSize"
           :color="subTitleColor"
           :weight="subTitleWeight"
+          :title="subTitle"
+          class="card-info__subtitle"
         >
           {{ subTitle }}
         </Text>
@@ -112,6 +131,8 @@
           :size="subTitleSize as LabelSize"
           :variant="subTitleVariant"
           :color="subTitleColor as LabelColor"
+          :title="subTitle"
+          class="card-info__subtitle"
         >
           {{ subTitle }}
         </Label>
@@ -122,9 +143,34 @@
 
 <style lang="postcss" scoped>
   .card-info {
-    @apply flex flex-col;
+    @apply flex min-w-0 flex-col;
   }
   .card-info__header {
-    @apply flex items-center gap-2;
+    @apply flex min-w-0 items-center gap-2;
+  }
+  .card-info__text {
+    @apply flex min-w-0 flex-col;
+  }
+  /* Sin adorno, el contenedor no afecta el diseño; con adorno, título y adorno van en una fila */
+  .card-info__title-row {
+    @apply contents;
+  }
+  .card-info__title-row--suffix {
+    @apply flex min-w-0 items-center gap-1.5;
+  }
+  .card-info__text--spaced {
+    @apply space-y-2;
+  }
+  /* Un texto largo se corta con «…» en lugar de agrandar la tarjeta */
+  .card-info__title,
+  .card-info__subtitle {
+    @apply block min-w-0 break-words;
+  }
+  .card-info__title--1,
+  .card-info__subtitle {
+    @apply line-clamp-1;
+  }
+  .card-info__title--2 {
+    @apply line-clamp-2;
   }
 </style>

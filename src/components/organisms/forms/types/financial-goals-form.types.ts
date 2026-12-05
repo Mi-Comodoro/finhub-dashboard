@@ -1,4 +1,4 @@
-export type Currency = 'COP' | 'USD'
+import type { Currency } from '~/utils/currency'
 
 export interface FinancesData {
   currency: Currency

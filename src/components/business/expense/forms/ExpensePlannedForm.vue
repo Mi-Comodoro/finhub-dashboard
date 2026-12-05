@@ -3,6 +3,7 @@
   import { useCategoryApplication } from '@/composables/application/useCategoryApplication'
   import { useExpenseApplication } from '@/composables/application/useExpenseApplication'
   import { useFeedback } from '@/composables/useFeedBack'
+  import { useSubmitLock } from '@/composables/useSubmitLock'
   import { useTimezone } from '@/composables/useTimezone'
   import type { Currency } from '@/utils/currency'
   import { formatCurrency } from '@/utils/currency'
@@ -48,11 +49,13 @@
   })
 
   const selectOptions = computed(() =>
-    categories.value.map(item => ({
-      label: item.isSelectable ? `${item.name}` : ` ${item.name.toUpperCase()}`,
-      value: item.id,
-      disabled: !item.isSelectable
-    }))
+    categories.value
+      .filter(item => item.type === 'expense')
+      .map(item => ({
+        label: item.isSelectable ? `${item.name}` : ` ${item.name.toUpperCase()}`,
+        value: item.id,
+        disabled: !item.isSelectable
+      }))
   )
 
   const customBucketOptions = computed(() =>
@@ -82,11 +85,15 @@
       const customBucketId = data.customBucketId || null
 
       if (isEditMode.value && props.expenseId) {
-        const { success, message } = await updateExpense(props.expenseId, {
-          ...data,
-          customBucketId,
-          ...(isoDate ? { dueDate: isoDate as unknown as Date } : {})
-        })
+        const { success, message } = await updateExpense(
+          props.expenseId,
+          {
+            ...data,
+            customBucketId,
+            ...(isoDate ? { dueDate: isoDate as unknown as Date } : {})
+          },
+          props.budgetId
+        )
         if (success) {
           emit('success')
         } else if (message) {
@@ -126,6 +133,8 @@
     wants: 'Opcionales',
     savings: 'Ahorro e Inversiones'
   }
+
+  const submitOnce = useSubmitLock(handleSubmit)
 </script>
 <template>
   <div class="expense-planned-form">
@@ -217,7 +226,7 @@
       </div>
 
       <!-- Create / Edit mode: form -->
-      <Form v-else :schema="formSchema" :initial-data="initialData" @submit="handleSubmit">
+      <Form v-else :schema="formSchema" :initial-data="initialData" @submit="submitOnce">
         <template #actions>
           <div class="expense-planned-form__actions">
             <Button type="button" variant="ghost" size="sm" @click.stop="close">Cancelar</Button>
@@ -254,7 +263,7 @@
   }
 
   .expense-planned-form__view-label {
-    @apply text-sm font-medium text-neutral-500;
+    @apply text-sm font-medium text-neutral-600;
     @apply dark:text-neutral-400;
   }
 

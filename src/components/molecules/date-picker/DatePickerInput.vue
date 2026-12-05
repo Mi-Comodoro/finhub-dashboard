@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue'
+  import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
   import DatePicker from '@/components/atoms/datepicker/DatePicker.vue'
   import Icon from '@/components/atoms/icons/Icon.vue'
@@ -65,6 +65,21 @@
     pendingDate.value = value.value
     closePicker()
   }
+
+  // Escape closes only the picker: the listener runs first (capture) and stops the event before it
+  // reaches a modal that holds the focus, which would otherwise close too and lose what was typed
+  function onEscape(event: KeyboardEvent) {
+    if (event.key !== 'Escape') return
+    event.stopPropagation()
+    handleCancel()
+  }
+
+  watch(showPicker, open => {
+    if (open) window.addEventListener('keydown', onEscape, true)
+    else window.removeEventListener('keydown', onEscape, true)
+  })
+
+  onBeforeUnmount(() => window.removeEventListener('keydown', onEscape, true))
 </script>
 
 <template>
@@ -132,7 +147,7 @@
   }
 
   .date-input__input {
-    @apply flex-1 cursor-pointer border-none bg-transparent text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100;
+    @apply flex-1 cursor-pointer border-none bg-transparent text-neutral-900 outline-none placeholder:text-neutral-500 dark:text-neutral-100;
   }
 
   .date-input__input--sm {
@@ -148,7 +163,7 @@
   }
 
   .date-input__icon {
-    @apply flex items-center justify-center pr-3 text-neutral-400 transition;
+    @apply flex items-center justify-center pr-3 text-neutral-600 transition dark:text-neutral-400;
   }
   .date-picker-input__overlay {
     @apply fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm;

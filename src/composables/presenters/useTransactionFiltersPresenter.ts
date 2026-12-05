@@ -24,30 +24,27 @@ export function useTransactionFiltersPresenter(onFilter: (resetPage?: boolean) =
     { label: 'Todos', value: 'all' },
     { label: 'Ingresos', value: 'income' },
     { label: 'Gastos', value: 'expense' },
-    { label: 'Ahorros', value: 'savings' }
+    { label: 'Ahorros', value: 'savings' },
+    { label: 'Rendimiento', value: 'interest' }
   ]
 
   // Objeto de filtros listo para pasar al fetch
-  const activeFilters = computed(
-    (): Partial<TransactionFilters> => ({
-      type: filterType.value || undefined,
-      categoryId: filterCat.value || undefined,
-      dateFrom: filterDateFrom.value?.toISOString() ?? undefined,
-      dateTo: filterDateTo.value?.toISOString() ?? undefined,
-      page: currentPage.value,
-      limit: pageSize.value
-    })
-  )
+  const activeFilters = computed((): Partial<TransactionFilters> => ({
+    type: filterType.value || undefined,
+    categoryId: filterCat.value || undefined,
+    dateFrom: filterDateFrom.value?.toISOString() ?? undefined,
+    dateTo: filterDateTo.value?.toISOString() ?? undefined,
+    page: currentPage.value,
+    limit: pageSize.value
+  }))
 
   // Filtros sin paginación — para consultas de totales
-  const filterParams = computed(
-    (): Partial<TransactionFilters> => ({
-      type: filterType.value || undefined,
-      categoryId: filterCat.value || undefined,
-      dateFrom: filterDateFrom.value?.toISOString() ?? undefined,
-      dateTo: filterDateTo.value?.toISOString() ?? undefined
-    })
-  )
+  const filterParams = computed((): Partial<TransactionFilters> => ({
+    type: filterType.value || undefined,
+    categoryId: filterCat.value || undefined,
+    dateFrom: filterDateFrom.value?.toISOString() ?? undefined,
+    dateTo: filterDateTo.value?.toISOString() ?? undefined
+  }))
 
   const hasActiveFilters = computed(
     () => !!(filterType.value || filterCat.value || filterDateFrom.value || filterDateTo.value)

@@ -5,6 +5,7 @@ import { useExpensesStore } from '@/stores/expense.store'
 import { getPercentage } from '@/utils/currency'
 import type { ExpenseData } from '~/types/domain'
 
+import { useBudgetNotActiveModal } from './useBudgetNotActiveModal'
 import { usePlannedIncomeApplication } from './usePlannedIncomeApplication'
 
 // Business logic: reason returned by the BFF (already translated to Spanish), e.g. a rule rejection
@@ -34,6 +35,7 @@ export const useExpenseApplication = () => {
   const { needsAmount, wantsAmount } = usePlannedIncomeApplication()
   const store = useExpensesStore()
   const expenseApi = useExpenseApi()
+  const { guardBudget, handleError: handleBudgetNotActive } = useBudgetNotActiveModal()
 
   const expenses = computed(() =>
     store.expenses
@@ -79,6 +81,9 @@ export const useExpenseApplication = () => {
 
   // Orchestration: add expense
   const addExpense = async (data: ExpenseData) => {
+    // The modal already explains it: no extra message so the form does not add a toast
+    if (guardBudget(data.budgetId))
+      return { success: false, message: undefined, budgetNotActive: true }
     try {
       store.setLoading(true)
       const { success } = await expenseApi.createExpense(data)
@@ -87,11 +92,14 @@ export const useExpenseApplication = () => {
         store.setError('Error al crear gastos planificados')
       }
       await fetchExpenses()
-      return { success, message: undefined as string | undefined }
+      return { success, message: undefined as string | undefined, budgetNotActive: false }
     } catch (err) {
       // e.g. the planned expense does not fit in the expected income minus savings
       store.setError('Error al crear gastos planificados')
-      return { success: false, message: getErrorReason(err) }
+      if (handleBudgetNotActive(err)) {
+        return { success: false, message: undefined, budgetNotActive: true }
+      }
+      return { success: false, message: getErrorReason(err), budgetNotActive: false }
     } finally {
       store.setLoading(false)
     }
@@ -120,7 +128,10 @@ export const useExpenseApplication = () => {
   }
 
   // Orchestration: update expense
-  const updateExpense = async (id: string, data: Partial<ExpenseData>) => {
+  const updateExpense = async (id: string, data: Partial<ExpenseData>, budgetId?: string) => {
+    if (guardBudget(budgetId ?? data.budgetId)) {
+      return { success: false, message: undefined, budgetNotActive: true }
+    }
     try {
       store.setLoading(true)
       const { success } = await expenseApi.updateExpense(id, data)
@@ -130,11 +141,14 @@ export const useExpenseApplication = () => {
       }
 
       await fetchExpenses()
-      return { success, message: undefined as string | undefined }
+      return { success, message: undefined as string | undefined, budgetNotActive: false }
     } catch (err) {
       console.error(err)
       store.setError('Error al actualizar gasto planificado')
-      return { success: false, message: getErrorReason(err) }
+      if (handleBudgetNotActive(err)) {
+        return { success: false, message: undefined, budgetNotActive: true }
+      }
+      return { success: false, message: getErrorReason(err), budgetNotActive: false }
     } finally {
       store.setLoading(false)
     }

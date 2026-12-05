@@ -35,6 +35,21 @@ export function useIncomeApi() {
       body: data
     })
 
+  // Ingreso adicional: el servidor guarda el ingreso y, si se pide, su plan de ahorro en un solo paso
+  const createUnplannedIncome = async (data: {
+    amount: number
+    source: string
+    budgetId: string
+    date: string
+    categoryId?: string
+    description?: string
+    createSavingsPlan: boolean
+  }) =>
+    $fetch<{ success: boolean; result: unknown }>('/api/planned-incomes/unplanned', {
+      method: 'POST',
+      body: data
+    })
+
   const deletePlannedIncome = async (id: string) =>
     $fetch<{ success: boolean; result: { id: string } }>(`/api/planned-incomes/${id}`, {
       method: 'DELETE'
@@ -47,6 +62,7 @@ export function useIncomeApi() {
     markPlannedIncomeAsReceived,
     updatePlannedIncome,
     createPlannedIncome,
+    createUnplannedIncome,
     deletePlannedIncome
   }
 }

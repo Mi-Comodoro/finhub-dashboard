@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import VChart from 'vue-echarts'
 
+  import AlertBanner from '@/components/atoms/alert-banner/AlertBanner.vue'
   import Card from '@/components/atoms/card/Card.vue'
   import EmptyStateIllustration from '@/components/atoms/empty-state-illustration/EmptyStateIllustration.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
@@ -276,10 +277,7 @@
           <span>Pronóstico próximos 3 meses</span>
         </div>
 
-        <div v-if="forecastWarning" class="cashflow-view__forecast-banner">
-          <span class="material-symbols-outlined cashflow-view__forecast-banner-icon">warning</span>
-          <Text size="sm" color="warning">{{ forecastWarning }}</Text>
-        </div>
+        <AlertBanner v-if="forecastWarning" variant="warning">{{ forecastWarning }}</AlertBanner>
 
         <div v-if="loadingForecast" class="cashflow-view__forecast-kpis">
           <div v-for="n in 3" :key="n" class="cashflow-view__forecast-skeleton" />
@@ -410,7 +408,7 @@
   }
 
   .cashflow-view__kpi-icon--income .cashflow-view__kpi-icon-svg {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .cashflow-view__kpi-icon--expense .cashflow-view__kpi-icon-svg {
@@ -453,12 +451,12 @@
   }
 
   .analytics-view__empty-description {
-    @apply max-w-xs text-sm text-neutral-500;
+    @apply max-w-xs text-sm text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
   .analytics-view__empty-cta {
-    @apply text-sm font-medium text-primary-600 underline dark:text-primary-400;
+    @apply text-sm font-medium text-primary-700 underline dark:text-primary-400;
   }
 
   .cashflow-view__chart-fallback {
@@ -473,15 +471,6 @@
   .cashflow-view__section-title {
     @apply flex flex-wrap items-center gap-2 text-sm font-semibold text-neutral-700;
     @apply dark:text-neutral-300;
-  }
-
-  .cashflow-view__forecast-banner {
-    @apply flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 p-3;
-    @apply dark:border-warning-700/50 dark:bg-warning-900/20;
-  }
-
-  .cashflow-view__forecast-banner-icon {
-    @apply shrink-0 text-lg leading-none text-warning-600;
   }
 
   .cashflow-view__forecast-kpis {
@@ -528,7 +517,7 @@
   }
 
   .cashflow-view__forecast-icon--positive .cashflow-view__forecast-icon-svg {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .cashflow-view__forecast-icon--negative .cashflow-view__forecast-icon-svg {
@@ -559,7 +548,7 @@
   }
 
   .cashflow-view__forecast-detail-income {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .cashflow-view__forecast-detail-expense {
@@ -567,7 +556,7 @@
   }
 
   .cashflow-view__forecast-note {
-    @apply text-[11px] italic text-neutral-400;
+    @apply text-xs italic text-neutral-600 dark:text-neutral-400;
   }
 
   .cashflow-view__pill-summary {
@@ -576,7 +565,7 @@
   }
 
   .cashflow-view__pill-sep {
-    @apply text-neutral-300 dark:text-neutral-600;
+    @apply text-neutral-300 dark:text-neutral-400;
   }
 
   .cashflow-view__pill--positive {

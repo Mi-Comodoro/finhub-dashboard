@@ -37,7 +37,11 @@ export default defineEventHandler(async event => {
   const { success, data } = await $fetch<BackendCurrentBudget>(endpoint, {
     headers: { authorization: `Bearer ${token}` },
     onResponseError: ({ response }) => {
-      validateError(event, response.status)
+      validateError(
+        event,
+        response.status,
+        (response._data as { message?: string | string[] } | null)?.message
+      )
     }
   })
 

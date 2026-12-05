@@ -6,15 +6,14 @@
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import { useBudgetActions } from '@/composables/application/useBudgetActions'
   import { useBudgetClose } from '@/composables/application/useBudgetClose'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useBudgetListApplication } from '@/composables/application/useBudgetListApplication'
-  import { useExpenseApplication } from '@/composables/application/useExpenseApplication'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
   import { useTransactionApplication } from '@/composables/application/useTransactionApplication'
+  import { useBudgetBalancePresenter } from '@/composables/presenters/useBudgetBalancePresenter'
   import { useBudgetListPresenter } from '@/composables/presenters/useBudgetListPresenter'
   import { useFeedback } from '@/composables/useFeedBack'
-  import { useExpensesStore } from '@/stores/expense.store'
   import { useGoalsStore } from '@/stores/goals.store'
-  import { useTransactionStore } from '@/stores/transaction.store'
   import DateUtils from '@/utils/date'
   import type { CurrentBudgetPlan, PlannedIncomeSummary } from '~/types/domain'
 
@@ -25,6 +24,7 @@
   })
 
   const router = useRouter()
+  const route = useRoute()
   const { success: successToast, error: errorToast } = useFeedback()
 
   const {
@@ -41,9 +41,8 @@
   const { fetchGoals } = useGoalsApplication()
   const goalsStore = useGoalsStore()
   const { fetchTotals } = useTransactionApplication()
-  const transactionStore = useTransactionStore()
-  const { fetchExpenses } = useExpenseApplication()
-  const expensesStore = useExpensesStore()
+  // Disponible real (ingreso recibido − gastos pagados − ahorros hechos): el mismo que ve la persona
+  const { available } = useBudgetBalancePresenter()
 
   const {
     showSurplusModal,
@@ -67,6 +66,9 @@
   const showEditModal = ref(false)
   const showCloneModal = ref(false)
   const selectedBudget = ref<CurrentBudgetPlan | null>(null)
+  const budgetToDelete = ref<CurrentBudgetPlan | null>(null)
+  const showDeleteModal = ref(false)
+  const isDeleting = ref(false)
   const closingBudget = ref<CurrentBudgetPlan | null>(null)
 
   const showNextBudgetModal = ref(false)
@@ -125,6 +127,8 @@
   }
 
   onMounted(async () => {
+    // Enlace desde el dashboard (presupuesto cerrado): abre el formulario de nuevo presupuesto
+    if (route.query.crear === '1') showCreateModal.value = true
     await loadBudgets(selectedYear.value)
     allIncomes.value = await loadPlannedIncomes()
     await fetchGoals()
@@ -167,13 +171,9 @@
 
   const close = async (budget: CurrentBudgetPlan) => {
     closingBudget.value = budget
-    expensesStore.setBudget(budget.id)
-    await Promise.all([fetchTotals(budget.id), fetchExpenses()])
-    const totals = transactionStore.totals
-    const income = totals?.income ?? 0
-    const savings = totals?.savings ?? 0
-    const committed = expensesStore.totalCommitted
-    const excedente = income - savings - committed
+    await fetchTotals(budget.id)
+    // El excedente es el Disponible real del presupuesto; es lo que mueve el servidor al cerrar
+    const excedente = available.value
     const normalizedExcedente = isNaN(excedente) ? 0 : excedente
     await initiateClosure(budget, normalizedExcedente)
     // excedente === 0 closes the budget directly (no modal). Handle cleanup here.
@@ -187,13 +187,19 @@
     }
   }
 
+  const { isMonthPast } = useBudgetEditable()
+
+  // Un presupuesto en planificación de un mes que ya pasó no se puede usar: solo queda eliminarlo
+  const isExpiredPlanned = (budget: CurrentBudgetPlan) =>
+    budget.status === 'PLANNED' && isMonthPast(budget)
+
   const handleEnable = async (budget: CurrentBudgetPlan) => {
-    const { success } = await enableBudget(budget.id)
+    const { success, message } = await enableBudget(budget.id)
     if (success) {
       successToast('Reactivado', `El presupuesto ${budget.name} fue reactivado.`)
       await loadBudgets(selectedYear.value)
     } else {
-      errorToast('Error', 'No se pudo reactivar el presupuesto.')
+      errorToast('No pudimos reactivar el presupuesto', message ?? 'Inténtalo de nuevo.')
     }
   }
 
@@ -218,13 +224,23 @@
     closingBudget.value = null
   }
 
-  const confirmDelete = async (budgetId: string) => {
-    const { success } = await handleDelete(budgetId)
+  const openDelete = (budget: CurrentBudgetPlan) => {
+    budgetToDelete.value = budget
+    showDeleteModal.value = true
+  }
+
+  const confirmDelete = async () => {
+    if (!budgetToDelete.value || isDeleting.value) return
+    isDeleting.value = true
+    const { success, message } = await handleDelete(budgetToDelete.value.id)
+    isDeleting.value = false
+    showDeleteModal.value = false
+    budgetToDelete.value = null
     if (success) {
-      successToast('Eliminado', 'El presupuesto fue eliminado.')
+      successToast('Presupuesto eliminado')
       await loadBudgets(selectedYear.value)
     } else {
-      errorToast('Error', 'No se pudo eliminar el presupuesto.')
+      errorToast('No pudimos eliminar el presupuesto', message ?? 'Inténtalo de nuevo.')
     }
   }
 
@@ -240,8 +256,8 @@
   const getStatusDependentLabel = (status: string, type: 'income' | 'savings') => {
     const labels = {
       income: {
-        PLANNED: 'Ingreso Esperado',
-        ACTIVE: 'Ingreso Esperado',
+        PLANNED: 'Ingreso esperado',
+        ACTIVE: 'Ingreso esperado',
         CLOSED: 'Ingreso Total'
       },
       savings: {
@@ -376,7 +392,13 @@
             >
               Ver
             </Button>
-            <Button variant="secondary" size="sm" icon="restart_alt" @click="handleEnable(budget)">
+            <Button
+              v-if="!isMonthPast(budget)"
+              variant="secondary"
+              size="sm"
+              icon="restart_alt"
+              @click="handleEnable(budget)"
+            >
               Reactivar
             </Button>
             <Button variant="primary" size="sm" icon="content_copy" @click="openClone(budget)">
@@ -397,7 +419,7 @@
             <Button variant="secondary" size="sm" icon="edit" @click="openEdit(budget)">
               Editar
             </Button>
-            <Button variant="danger" size="sm" icon="delete" @click="confirmDelete(budget.id)">
+            <Button variant="danger" size="sm" icon="delete" @click="openDelete(budget)">
               Eliminar
             </Button>
           </template>
@@ -413,6 +435,24 @@
               Ver detalle
             </Button>
           </template>
+        </div>
+
+        <!-- Presupuesto en planificación de un mes pasado: la única salida es eliminarlo -->
+        <div v-if="isExpiredPlanned(budget)" class="budget-index__expired">
+          <IconBadge icon="event_busy" variant="warning" size="lg" />
+          <Heading level="h2" size="lg" weight="extrabold" color="black">
+            Este presupuesto ya no se puede usar
+          </Heading>
+          <Text size="sm" color="muted">
+            Es de {{ getMonthName(budget.month).toLowerCase() }} y ese mes ya pasó.
+          </Text>
+          <Button variant="danger" size="sm" icon="delete" @click="openDelete(budget)">
+            Eliminar presupuesto
+          </Button>
+          <Text size="xs" color="muted">
+            Solo se puede eliminar porque no tiene movimientos. Luego, duplica tu último presupuesto
+            para seguir.
+          </Text>
         </div>
       </div>
     </div>
@@ -437,9 +477,36 @@
         v-if="selectedBudget"
         :source-budget-id="selectedBudget.id"
         :source-budget-name="selectedBudget.name"
+        :source-budget-month="selectedBudget.month"
+        :source-budget-year="selectedBudget.year"
         @on-close="showCloneModal = false"
         @on-success="onFormSuccess"
       />
+    </ModalWizard>
+
+    <!-- Confirmación antes de eliminar un presupuesto -->
+    <ModalWizard v-model:show="showDeleteModal">
+      <div class="delete-modal">
+        <div class="delete-modal__header">
+          <IconBadge icon="delete" variant="danger" size="lg" />
+          <Heading level="h1" size="xl" weight="extrabold" color="black">
+            ¿Eliminar este presupuesto?
+          </Heading>
+          <Text v-if="budgetToDelete" size="xs" color="muted">
+            Se eliminará el presupuesto de {{ getMonthName(budgetToDelete.month) }}
+            {{ budgetToDelete.year }}, con sus planes de ingresos, gastos y ahorro. No podrás
+            deshacerlo.
+          </Text>
+        </div>
+        <div class="delete-modal__actions">
+          <Button variant="ghost" size="sm" :disabled="isDeleting" @click="showDeleteModal = false">
+            Cancelar
+          </Button>
+          <Button variant="danger" size="sm" :loading="isDeleting" @click="confirmDelete">
+            Eliminar presupuesto
+          </Button>
+        </div>
+      </div>
     </ModalWizard>
 
     <!-- Modal de excedente: se muestra cuando hay saldo positivo al cerrar -->
@@ -538,11 +605,11 @@
   }
 
   .budget-index__header {
-    @apply flex items-start justify-between gap-4;
+    @apply flex flex-wrap items-start justify-between gap-4;
   }
 
   .budget-index__header-actions {
-    @apply flex shrink-0 items-center gap-3;
+    @apply flex shrink-0 flex-wrap items-center gap-3;
   }
 
   .budget-index__year-select {
@@ -576,8 +643,13 @@
   }
 
   .budget-index__card {
-    @apply flex flex-col rounded-xl bg-white p-4 transition-shadow;
+    @apply relative flex flex-col rounded-xl bg-white p-4 transition-shadow;
     @apply dark:bg-neutral-800;
+  }
+
+  .budget-index__expired {
+    @apply absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-xl p-4 text-center;
+    @apply bg-white/95 backdrop-blur-sm dark:bg-neutral-800/95;
   }
 
   .budget-index__card--active-current {
@@ -628,7 +700,7 @@
   }
 
   .budget-index__metric-value--savings {
-    @apply text-warning-600;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .budget-index__card-progress {
@@ -676,6 +748,18 @@
   }
 
   .deficit-modal__actions {
+    @apply flex justify-end gap-3;
+  }
+
+  .delete-modal {
+    @apply flex flex-col gap-6 p-6;
+  }
+
+  .delete-modal__header {
+    @apply flex flex-col items-center gap-2 text-center;
+  }
+
+  .delete-modal__actions {
     @apply flex justify-end gap-3;
   }
 </style>

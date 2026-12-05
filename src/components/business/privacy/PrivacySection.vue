@@ -167,7 +167,7 @@
   }
 
   .privacy-section__icon {
-    @apply shrink-0 text-xl text-primary-600;
+    @apply shrink-0 text-xl text-primary-700 dark:text-primary-400;
   }
 
   .privacy-section__body {
@@ -194,7 +194,7 @@
   }
 
   .privacy-section__link {
-    @apply text-primary-600 underline underline-offset-2;
+    @apply text-primary-700 underline underline-offset-2 dark:text-primary-400;
     @apply hover:text-primary-700;
     @apply dark:text-primary-400;
   }

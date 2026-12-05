@@ -14,18 +14,22 @@
   import PlanStatusCard from '@/components/business/dashboard/PlanStatusCard.vue'
   import QuickTransactionForm from '@/components/business/transaction/forms/QuickTransactionForm.vue'
   import FinancialProgressCard from '@/components/molecules/financial-progress-card/FinancialProgressCard.vue'
+  import FreeBalanceStatus from '@/components/molecules/free-balance-status/FreeBalanceStatus.vue'
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import OnboardingWizard from '@/components/organisms/wizard/OnboardingWizard.vue'
   import { useAccountsPayableApplication } from '@/composables/application/useAccountsPayableApplication'
   import { useAnalyticsApplication } from '@/composables/application/useAnalyticsApplication'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useDashboardApplication } from '@/composables/application/useDashboardApplication'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
   import { usePlannedIncomeApplication } from '@/composables/application/usePlannedIncomeApplication'
   import { useSetupApplication } from '@/composables/application/useSetupApplication'
   import { useBudgetBalancePresenter } from '@/composables/presenters/useBudgetBalancePresenter'
   import { useCommon } from '@/composables/useCommon'
+  import { INDICATOR_HINTS } from '@/data/indicatorHints'
   import { formatCurrency, percentOf, subtractAmounts } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
+  import { getFreeBalanceStatus } from '@/utils/free-balance'
   import { useAuthStore } from '~/stores/auth.store'
   import { useUserStore } from '~/stores/user.store'
 
@@ -50,6 +54,8 @@
     budgetMissingMessage,
     budgetWarningMessage,
     budgetNextMessage,
+    needsNewBudget,
+    newBudgetLabel,
     isUsingPreviousBudget,
     isUsingNextBudget,
     load,
@@ -65,8 +71,16 @@
   })
 
   const { currentBudget, budgetStatus } = useCommon()
+  const { isEditable: isBudgetEditable, hint: budgetHint } = useBudgetEditable()
+  const canAddTransaction = computed(() => isBudgetEditable(currentBudget.value))
+  const addTransactionHint = computed(() => budgetHint(currentBudget.value))
 
-  const { available: realAvailable, committed, unplannedExpenses } = useBudgetBalancePresenter()
+  const {
+    available: realAvailable,
+    committed,
+    unplannedExpenses,
+    unplannedNeeds
+  } = useBudgetBalancePresenter()
 
   const { expectedAmount, buckets } = usePlannedIncomeApplication()
 
@@ -151,6 +165,21 @@
       : realAvailable.value
   )
 
+  // El margen cambia de azul a ámbar y a rojo al bajar de 25 % y de 10 % del ingreso (utils/free-balance.ts)
+  const freeStatus = computed(() => getFreeBalanceStatus(available.value, incomeBase.value))
+
+  // Clases dinámicas del ícono de la tarjeta «Disponible» según el estado del margen
+  const freeIconClass = computed(() => {
+    const map: Record<string, string> = {
+      comfortable: 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300',
+      tight: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
+      critical: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+      overspent: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+      unknown: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+    }
+    return map[freeStatus.value.level]
+  })
+
   const showUnplannedNote = computed(
     () => budgetStatus.value !== 'PLANNED' && unplannedExpenses.value > 0
   )
@@ -163,16 +192,18 @@
     const budgetExpenses = expenses.value ?? []
     const isActive = budgetStatus.value !== 'PLANNED'
 
-    const needsSpent = budgetExpenses
-      .filter(expense => expense.status === 'PAID' && expense.bucket === 'needs')
-      .reduce((total, expense) => total + Number(expense.expectedAmount || 0), 0)
+    // Unplanned real expenses go to the bucket of their category: needs (Fijos) or the rest (Variables)
+    const needsSpent =
+      budgetExpenses
+        .filter(expense => expense.status === 'PAID' && expense.bucket === 'needs')
+        .reduce((total, expense) => total + Number(expense.expectedAmount || 0), 0) +
+      (isActive ? unplannedNeeds.value : 0)
 
-    // Unplanned real expenses are shown under Variables (see note in the template)
     const wantsSpent =
       budgetExpenses
         .filter(expense => expense.status === 'PAID' && expense.bucket === 'wants')
         .reduce((total, expense) => total + Number(expense.expectedAmount || 0), 0) +
-      (isActive ? unplannedExpenses.value : 0)
+      (isActive ? unplannedExpenses.value - unplannedNeeds.value : 0)
 
     const savingsSpent = realSavings.value || 0
 
@@ -218,7 +249,7 @@
           type: 'pie',
           radius: ['45%', '70%'],
           data: [
-            { value: needs, name: 'Gastos Fijos', itemStyle: { color: '#14b8a6' } },
+            { value: needs, name: 'Gastos Fijos', itemStyle: { color: CHART_COLORS.income } },
             {
               value: wants,
               name: 'Gastos Variables',
@@ -285,7 +316,7 @@
                 ? 'Planificado'
                 : budgetStatus === 'CLOSED'
                   ? 'Cerrado'
-                  : 'En Ejecucion'
+                  : 'En Ejecución'
             }}
           </Badge>
         </div>
@@ -297,13 +328,14 @@
         <Button variant="ghost" size="sm" icon="download" disabled>Reporte</Button>
 
         <Button
-          v-if="budgetStatus === 'ACTIVE'"
           variant="primary"
           size="sm"
           icon="add"
+          :disabled="!canAddTransaction"
+          :title="addTransactionHint"
           @click="openQuickModal"
         >
-          Nueva Transaccion
+          Nueva Transacción
         </Button>
       </div>
     </div>
@@ -317,6 +349,15 @@
       <Text size="sm" color="warning">
         {{ budgetWarningMessage }}
       </Text>
+      <Button
+        v-if="needsNewBudget"
+        variant="primary"
+        size="sm"
+        icon="add"
+        @click="navigateTo('/dashboard/budget?crear=1')"
+      >
+        {{ newBudgetLabel }}
+      </Button>
     </AlertBanner>
 
     <AlertBanner
@@ -355,6 +396,7 @@
         <div v-else-if="expectedAmount" class="dashboard-page__cards">
           <FinancialProgressCard
             :title="'Ingresos'"
+            :hint="INDICATOR_HINTS.income"
             :amount="incomeBase || 0"
             title-color="white"
             text-color="white"
@@ -366,6 +408,7 @@
           />
           <FinancialProgressCard
             :title="'Ahorro Sugerido/Mes'"
+            :hint="INDICATOR_HINTS.suggestedSavings"
             :amount="Number(suggestedSavings) || 0"
             title-color="white"
             text-color="white"
@@ -377,14 +420,25 @@
           />
           <FinancialProgressCard
             :title="'Disponible'"
+            :hint="INDICATOR_HINTS.available"
             :subtitle="`Comprometido: ${formatCurrency(committed, currency)}`"
             :amount="available"
             icon-name="payments"
             variant="custom"
-            icon-text-class="text-primary-600"
-            icon-bg-class="bg-primary-100"
+            :icon-bg-class="freeIconClass"
             class="dashboard-page__card--free"
-          />
+            :class="`dashboard-page__card--free-${freeStatus.level}`"
+          >
+            <template #body>
+              <FreeBalanceStatus
+                class="dashboard-page__free-status"
+                :level="freeStatus.level"
+                :label="freeStatus.label"
+                :icon="freeStatus.icon"
+                :hint="freeStatus.hint"
+              />
+            </template>
+          </FinancialProgressCard>
         </div>
 
         <section v-if="!isPageLoading && currentBudget">
@@ -423,7 +477,7 @@
               <div class="dashboard-page__budget-donut-header">
                 <Text size="sm" weight="bold">Distribución del ingreso</Text>
                 <Text size="xs" color="muted">
-                  {{ budgetStatus === 'PLANNED' ? 'Ingreso planificado' : 'Ingreso recibido' }}:
+                  {{ budgetStatus === 'PLANNED' ? 'Ingreso esperado' : 'Ingreso recibido' }}:
                   {{ formatCurrency(incomeBase, currency) }}
                 </Text>
               </div>
@@ -470,7 +524,7 @@
           </div>
           <Text v-if="showUnplannedNote" size="xs" color="muted" class="dashboard-page__note">
             Incluye {{ formatCurrency(unplannedExpenses, currency) }} en gastos no planificados,
-            asignados a Gastos Variables.
+            sumados a Gastos Fijos o Variables según la categoría.
           </Text>
         </section>
 
@@ -551,7 +605,7 @@
   }
 
   .dashboard-page__header {
-    @apply flex items-center justify-between;
+    @apply flex flex-wrap items-center justify-between gap-3;
   }
 
   .dashboard-page__header-text {
@@ -567,7 +621,7 @@
   }
 
   .dashboard-page__header-actions {
-    @apply flex items-center gap-2;
+    @apply flex flex-wrap items-center gap-2;
   }
 
   .dashboard-page__loading {
@@ -595,7 +649,7 @@
   }
 
   .dashboard-page__cards {
-    @apply grid w-full grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3;
+    @apply grid w-full grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3;
   }
 
   .dashboard-page__card--accent {
@@ -604,9 +658,30 @@
   }
 
   .dashboard-page__card--free {
-    border-left: 3px solid theme('colors.primary.500');
-    @apply !bg-primary-50;
+    border-left: 3px solid var(--free-card-border);
+    @apply !bg-white;
     @apply dark:!bg-neutral-800;
+  }
+
+  .dashboard-page__card--free-comfortable {
+    --free-card-border: theme('colors.sky.600');
+  }
+
+  .dashboard-page__card--free-tight {
+    --free-card-border: theme('colors.amber.600');
+  }
+
+  .dashboard-page__card--free-critical,
+  .dashboard-page__card--free-overspent {
+    --free-card-border: theme('colors.red.600');
+  }
+
+  .dashboard-page__card--free-unknown {
+    --free-card-border: theme('colors.slate.400');
+  }
+
+  .dashboard-page__free-status {
+    @apply mt-3;
   }
 
   .dashboard-page__budget-header {

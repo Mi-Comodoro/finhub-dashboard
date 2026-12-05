@@ -3,6 +3,7 @@
 
   import Badge from '@/components/atoms/badge/Badge.vue'
   import Button from '@/components/atoms/button/Button.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import Input from '@/components/molecules/input/Input.vue'
@@ -14,6 +15,7 @@
   import { useFeedback } from '@/composables/useFeedBack'
   import { useTimezone } from '@/composables/useTimezone'
   import type { PlanData } from '@/types/api'
+  import { type Currency, formatCurrency } from '@/utils/currency'
 
   definePageMeta({
     layout: 'dashboard',
@@ -203,11 +205,7 @@
   }
 
   const formatPrice = (plan: PlanData) => {
-    return Number(plan.price).toLocaleString('es-CO', {
-      style: 'currency',
-      currency: plan.currency,
-      minimumFractionDigits: 2
-    })
+    return formatCurrency(Number(plan.price), plan.currency as Currency)
   }
 
   onMounted(async () => {
@@ -241,7 +239,7 @@
             name="plan-search"
             :model-value="searchQuery"
             placeholder="Buscar por nombre..."
-            @update:model-value="val => (searchQuery = val)"
+            @update:model-value="(val: string) => (searchQuery = val)"
           />
         </div>
         <div class="admin-plans-page__filter-selects">
@@ -249,13 +247,13 @@
             name="filter-status"
             :model-value="filterStatus"
             :options="statusFilterOptions"
-            @update:model-value="val => (filterStatus = String(val))"
+            @update:model-value="(val: string) => (filterStatus = String(val))"
           />
           <Select
             name="filter-visibility"
             :model-value="filterVisibility"
             :options="visibilityFilterOptions"
-            @update:model-value="val => (filterVisibility = String(val))"
+            @update:model-value="(val: string) => (filterVisibility = String(val))"
           />
         </div>
       </div>
@@ -310,13 +308,18 @@
             </tr>
             <tr v-if="paginatedPlans.length === 0">
               <td colspan="7" class="admin-plans-page__td--empty">
-                <Text size="sm" color="muted">
-                  {{
-                    searchQuery || filterStatus !== 'all' || filterVisibility !== 'all'
-                      ? 'Sin resultados para los filtros aplicados'
-                      : 'No hay planes registrados'
-                  }}
-                </Text>
+                <EmptyState
+                  v-if="searchQuery || filterStatus !== 'all' || filterVisibility !== 'all'"
+                  size="sm"
+                  title="Sin resultados"
+                  description="Ningún registro coincide con los filtros aplicados."
+                />
+                <EmptyState
+                  v-else
+                  size="sm"
+                  title="Sin planes registrados"
+                  description="Cuando se creen aparecerán en esta tabla."
+                />
               </td>
             </tr>
           </tbody>
@@ -365,7 +368,7 @@
             placeholder="Nombre del plan"
             :model-value="form.name"
             required
-            @update:model-value="val => (form.name = String(val))"
+            @update:model-value="(val: string) => (form.name = String(val))"
           />
 
           <MoneyInput
@@ -374,7 +377,7 @@
             :currency="form.currency"
             required
             size="sm"
-            @update:model-value="val => (form.price = val)"
+            @update:model-value="(val: number) => (form.price = val)"
           />
 
           <Select
@@ -382,7 +385,7 @@
             label="Moneda"
             :model-value="form.currency"
             :options="currencyOptions"
-            @update:model-value="val => (form.currency = String(val))"
+            @update:model-value="(val: string) => (form.currency = String(val))"
           />
 
           <div class="plans-modal__features">
@@ -393,7 +396,7 @@
                 label=""
                 placeholder="Nueva característica"
                 :model-value="featureInput"
-                @update:model-value="val => (featureInput = String(val))"
+                @update:model-value="(val: string) => (featureInput = String(val))"
               />
               <Button type="button" size="sm" variant="primary" @click="addFeature">Agregar</Button>
             </div>
@@ -532,7 +535,7 @@
   }
 
   .admin-plans-page__th {
-    @apply border-b border-neutral-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:border-neutral-700 dark:text-neutral-400;
+    @apply border-b border-neutral-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:border-neutral-700 dark:text-neutral-400;
   }
 
   .admin-plans-page__tr {
@@ -544,7 +547,7 @@
   }
 
   .admin-plans-page__td--empty {
-    @apply px-5 py-12 text-center;
+    @apply px-5 py-2 text-center;
   }
 
   .admin-plans-page__actions {
@@ -565,7 +568,7 @@
   }
 
   .plans-modal__close {
-    @apply flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-white;
+    @apply flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-white;
   }
 
   .plans-modal__form {
@@ -589,7 +592,7 @@
   }
 
   .plans-modal__feature-remove {
-    @apply flex h-6 w-6 cursor-pointer items-center justify-center rounded text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-white;
+    @apply flex h-6 w-6 cursor-pointer items-center justify-center rounded text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-white;
   }
 
   .plans-modal__toggle-field {

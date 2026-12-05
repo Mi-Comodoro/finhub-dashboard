@@ -1,4 +1,5 @@
 import type { AuthResponseResult, RefreshResponse } from '@/types/auth'
+import type { SignupConsentsPayload } from '@/types/legal.types'
 
 export const useAuthApi = () => {
   const loginWithCredentials = async (email: string, password: string) => {
@@ -12,7 +13,8 @@ export const useAuthApi = () => {
     idToken: string,
     name: string,
     rejectPhoto?: boolean,
-    acceptedPolicyVersion?: string
+    consents?: SignupConsentsPayload,
+    inviteToken?: string
   ) => {
     return await $fetch<AuthResponseResult>('/api/auth/google', {
       method: 'POST',
@@ -21,7 +23,8 @@ export const useAuthApi = () => {
           idToken,
           name,
           ...(rejectPhoto ? { rejectPhoto: true } : {}),
-          ...(acceptedPolicyVersion ? { acceptedPolicyVersion } : {})
+          ...(consents ?? {}),
+          ...(inviteToken ? { inviteToken } : {})
         }
       }
     })
@@ -38,21 +41,28 @@ export const useAuthApi = () => {
     }>('/api/auth/refresh', { method: 'POST' })
   }
 
-  const signup = async (data: {
-    email: string
-    password: string
-    name: string
-    displayName?: string
-    phone?: string
-    gender?: string
-    country?: string
-    handle?: string
-    acceptedPolicyVersion?: string
-  }) => {
+  const signup = async (
+    data: {
+      email: string
+      password: string
+      name: string
+      displayName?: string
+      phone?: string
+      gender?: string
+      country?: string
+      handle?: string
+      inviteToken?: string
+    } & Partial<SignupConsentsPayload>
+  ) => {
     return await $fetch<AuthResponseResult>('/api/auth/signup', {
       method: 'POST',
       body: data
     })
+  }
+
+  /** Token de 60 s para conectar el WebSocket de notificaciones */
+  const getWsToken = async () => {
+    return await $fetch<{ token: string }>('/api/auth/ws-token')
   }
 
   return {
@@ -60,6 +70,7 @@ export const useAuthApi = () => {
     loginWithGoogleToken,
     logout,
     refreshToken,
-    signup
+    signup,
+    getWsToken
   }
 }

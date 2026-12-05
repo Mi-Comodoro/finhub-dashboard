@@ -2,6 +2,7 @@ import type { FetchError } from 'ofetch'
 import { defineStore } from 'pinia'
 
 import { useSavingsApi } from '@/composables/api/useSavingsApi'
+import { isBudgetNotActiveError } from '@/utils/budget-not-active'
 import type { PlannedSavingState, PlannedSavingSummary } from '~/types/domain'
 
 export const usePlannedSavingStore = defineStore('plannedSaving', {
@@ -93,11 +94,11 @@ export const usePlannedSavingStore = defineStore('plannedSaving', {
           await this.fetchByBudget(this.budgetId)
         }
 
-        return { success, result }
+        return { success, result, budgetNotActive: false }
       } catch (err) {
         this.handleError(err as FetchError)
 
-        return { success: false, result: null }
+        return { success: false, result: null, budgetNotActive: isBudgetNotActiveError(err) }
       } finally {
         this.setLoading(false)
       }

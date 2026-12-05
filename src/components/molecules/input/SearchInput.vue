@@ -121,13 +121,13 @@
   }
 
   .search-input__icon {
-    @apply flex items-center justify-center pl-3 text-neutral-400;
-    @apply dark:text-neutral-500;
+    @apply flex items-center justify-center pl-3 text-neutral-600 dark:text-neutral-400;
+    @apply dark:text-neutral-400;
   }
 
   .search-input__input {
-    @apply flex-1 border-none bg-transparent text-neutral-900 outline-none placeholder:text-neutral-400;
-    @apply dark:text-neutral-100 dark:placeholder:text-neutral-500;
+    @apply flex-1 border-none bg-transparent text-neutral-900 outline-none placeholder:text-neutral-500;
+    @apply dark:text-neutral-100 dark:placeholder:text-neutral-400;
   }
 
   .search-input__input--sm {

@@ -13,10 +13,14 @@ export default defineEventHandler(async event => {
 
   const { success, data } = await $fetch<{
     success: boolean
+    // La API devuelve solo id, handle, displayName y photo en la raíz; se acepta también la forma anterior
+    // (con userProfile anidado) para poder desplegar el dashboard antes o después del servidor.
     data: Array<{
       id: string
       handle: string
-      userProfile: { displayName: string; photo?: string }
+      displayName?: string
+      photo?: string
+      userProfile?: { displayName?: string; photo?: string }
     }>
   }>(`${config.public.apiBase}/users/search`, {
     query: { q },
@@ -31,8 +35,8 @@ export default defineEventHandler(async event => {
     result: data.map(u => ({
       id: u.id,
       handle: u.handle,
-      displayName: u.userProfile?.displayName ?? u.handle,
-      photo: u.userProfile?.photo
+      displayName: u.displayName ?? u.userProfile?.displayName ?? u.handle,
+      photo: u.photo ?? u.userProfile?.photo
     }))
   }
 })

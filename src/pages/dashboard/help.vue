@@ -149,8 +149,8 @@
   }
 
   .help-page__faq-icon {
-    @apply flex-shrink-0 text-neutral-400 transition-transform duration-200;
-    @apply dark:text-neutral-500;
+    @apply flex-shrink-0 text-neutral-600 transition-transform duration-200 dark:text-neutral-400;
+    @apply dark:text-neutral-400;
     font-size: 1.25rem;
   }
 
