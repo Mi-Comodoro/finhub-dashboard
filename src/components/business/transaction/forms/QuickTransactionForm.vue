@@ -114,7 +114,7 @@
   })
 
   const cardSubTitle = computed(() => {
-    if (selectedType.value === 'income') return 'Registra un ingreso recibido.'
+    if (selectedType.value === 'income') return 'Registra un ingreso que ya recibiste.'
     if (selectedType.value === 'expense') return 'Registra un gasto realizado.'
     if (selectedType.value === 'saving') return 'Registra un aporte a tu meta de ahorro.'
     return 'Selecciona el tipo de movimiento a registrar.'

@@ -239,8 +239,8 @@
   const getStatusDependentLabel = (status: string, type: 'income' | 'savings') => {
     const labels = {
       income: {
-        PLANNED: 'Ingreso Esperado',
-        ACTIVE: 'Ingreso Esperado',
+        PLANNED: 'Ingreso esperado',
+        ACTIVE: 'Ingreso esperado',
         CLOSED: 'Ingreso Total'
       },
       savings: {

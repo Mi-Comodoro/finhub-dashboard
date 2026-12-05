@@ -477,7 +477,7 @@
               <div class="dashboard-page__budget-donut-header">
                 <Text size="sm" weight="bold">Distribución del ingreso</Text>
                 <Text size="xs" color="muted">
-                  {{ budgetStatus === 'PLANNED' ? 'Ingreso planificado' : 'Ingreso recibido' }}:
+                  {{ budgetStatus === 'PLANNED' ? 'Ingreso esperado' : 'Ingreso recibido' }}:
                   {{ formatCurrency(incomeBase, currency) }}
                 </Text>
               </div>

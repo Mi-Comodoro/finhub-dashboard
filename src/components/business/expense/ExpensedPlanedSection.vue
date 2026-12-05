@@ -193,7 +193,7 @@
         <span class="material-symbols-outlined expense-section__notice-icon">info</span>
         <Text size="sm" color="muted">
           Para planificar gastos, este presupuesto necesita un ingreso esperado o saldo disponible.
-          Agrega un ingreso esperado o recibe un ingreso y se habilita.
+          Agrega un ingreso esperado o registra un ingreso recibido.
         </Text>
       </div>
 

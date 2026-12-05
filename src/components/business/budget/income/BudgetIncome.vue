@@ -103,7 +103,7 @@
       <!-- Ingresos espontáneos -->
       <template v-if="spontaneousIncomes.length > 0">
         <div class="budget-income__section-label">
-          <Text size="xs" color="muted">Ingresos Adicionales</Text>
+          <Text size="xs" color="muted">Ingresos adicionales</Text>
         </div>
         <div v-for="item in spontaneousIncomes" :key="item.id" class="budget-income__item-wrapper">
           <Card class="budget-income__item-card">
