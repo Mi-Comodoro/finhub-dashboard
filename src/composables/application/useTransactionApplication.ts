@@ -1,6 +1,6 @@
 import type { FetchError } from 'ofetch'
 
-import { useSavingsApi } from '@/composables/api/useSavingsApi'
+import { useIncomeApi } from '@/composables/api/useIncomeApi'
 import type { TransactionData } from '@/composables/api/useTransactionApi'
 import { useTransactionApi } from '@/composables/api/useTransactionApi'
 import { useCategoryApplication } from '@/composables/application/useCategoryApplication'
@@ -57,7 +57,7 @@ export const useTransactionApplication = () => {
   const plannedSavingStore = usePlannedSavingStore()
   const categoryApplication = useCategoryApplication()
   const transactionApi = useTransactionApi()
-  const savingsApi = useSavingsApi()
+  const incomeApi = useIncomeApi()
   const { guardBudget, handleError: handleBudgetNotActive } = useBudgetNotActiveModal()
 
   const transactions = computed(() => transactionStore.items)
@@ -253,18 +253,26 @@ export const useTransactionApplication = () => {
     }
   }
 
-  // Orchestration: create income transaction + optional planned saving
-  const createTransactionWithSavingsPlan = async (
-    data: Record<string, unknown>,
-    savingsPercentage: number
+  // Orchestration: additional (unplanned) income. The server saves the income and, when asked,
+  // its savings plan (per-goal split, pause and rounding as in "Recibir") in a single step.
+  const createUnplannedIncome = async (
+    data: {
+      amount: number
+      source: string
+      budgetId: string
+      date: string
+      categoryId?: string
+      description?: string
+    },
+    createSavingsPlan: boolean
   ) => {
-    if (guardBudget(String(data['budgetId'] ?? ''))) {
+    if (guardBudget(data.budgetId)) {
       return { success: false, message: undefined as string | undefined, budgetNotActive: true }
     }
     try {
       transactionStore.setLoading(true)
 
-      const { success } = await transactionApi.createTransaction(data as unknown as TransactionData)
+      const { success } = await incomeApi.createUnplannedIncome({ ...data, createSavingsPlan })
 
       if (!success) {
         transactionStore.setError({
@@ -274,16 +282,10 @@ export const useTransactionApplication = () => {
         return { success: false, message: undefined as string | undefined, budgetNotActive: false }
       }
 
-      const budgetId = String(data['budgetId'] ?? '')
-      const amount = Number(data['amount'] ?? 0)
-      const savingsAmount = Math.round(amount * (savingsPercentage / 100))
-
-      if (budgetId && savingsAmount > 0) {
-        await savingsApi.createPlannedSaving({ amount: savingsAmount, budgetId })
-        await plannedSavingStore.fetchByBudget(budgetId)
+      if (createSavingsPlan && data.budgetId) {
+        await plannedSavingStore.fetchByBudget(data.budgetId)
       }
-
-      await refreshAfterMutation(budgetId || transactionStore.budgetId)
+      await refreshAfterMutation(data.budgetId || transactionStore.budgetId)
 
       return { success: true, message: undefined as string | undefined, budgetNotActive: false }
     } catch (err) {
@@ -370,7 +372,7 @@ export const useTransactionApplication = () => {
     fetchByBudget,
     refreshAfterMutation,
     createTransaction,
-    createTransactionWithSavingsPlan,
+    createUnplannedIncome,
     updateTransaction,
     deleteTransaction
   }

@@ -34,7 +34,7 @@
 
   const {
     createTransaction,
-    createTransactionWithSavingsPlan,
+    createUnplannedIncome,
     getAvailableBalance,
     validateSufficientBalance
   } = useTransactionApplication()
@@ -321,37 +321,25 @@
       const amount = Number(data['amount'] ?? 0)
       const date = data['date'] as Date | string | null
       const description = data['description'] ? String(data['description']) : undefined
-      const budgetId = effectiveBudgetId.value
       const categoryId = data['categoryId'] ? String(data['categoryId']) : undefined
+      const budgetId = effectiveBudgetId.value
 
-      const transactionPayload = {
-        type: 'income' as const,
-        amount,
-        transactionDate: toDateString(date),
-        description,
-        source: 'manual',
-        budgetId,
-        categoryId
-      }
-
-      let success = false
-      let failureReason: string | undefined
-      let notActive = false
-
-      if (createSavingsPlan.value) {
-        const result = await createTransactionWithSavingsPlan(
-          transactionPayload,
-          props.budgetSavingsPercentage ?? 20
-        )
-        success = result.success
-        failureReason = result.message
-        notActive = result.budgetNotActive
-      } else {
-        const result = await createTransaction(transactionPayload)
-        success = result.success
-        failureReason = result.message
-        notActive = result.budgetNotActive
-      }
+      // Un solo paso: el servidor guarda el ingreso y, si se pide, su plan de ahorro
+      const {
+        success,
+        message: failureReason,
+        budgetNotActive: notActive
+      } = await createUnplannedIncome(
+        {
+          amount,
+          source: description?.trim() || 'manual',
+          budgetId,
+          date: toDateString(date),
+          categoryId,
+          description: description?.trim() || undefined
+        },
+        createSavingsPlan.value
+      )
 
       if (success) {
         const msg = createSavingsPlan.value
