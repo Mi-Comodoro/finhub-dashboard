@@ -53,7 +53,14 @@ export const useTransactionStore = defineStore('transaction', {
     totalSavings(state): number {
       if (!state.items) return 0
       return state.items
-        .filter(t => t.type === 'savings' || t.type === 'interest')
+        .filter(t => t.type === 'savings')
+        .reduce((acc, t) => acc + (t.amount ?? 0), 0)
+    },
+
+    totalInterest(state): number {
+      if (!state.items) return 0
+      return state.items
+        .filter(t => t.type === 'interest')
         .reduce((acc, t) => acc + (t.amount ?? 0), 0)
     },
 

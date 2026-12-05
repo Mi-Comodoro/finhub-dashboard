@@ -186,6 +186,8 @@
   )
 
   // --- Tabla ---
+  const INTEREST_HINT =
+    'Lo que gana tu cuenta de ahorro. Crece dentro de la meta y no suma a tu Disponible.'
   const columns: Column[] = [
     { key: 'transactionDate', label: 'Fecha', type: 'date', bold: true },
     { key: 'flow', label: 'Origen / destino' },
@@ -457,6 +459,7 @@
         <template #cell-type="{ value }">
           <Badge
             :variant="value === 'income' ? 'success' : value === 'expense' ? 'danger' : 'warning'"
+            :title="value === 'interest' ? INTEREST_HINT : undefined"
           >
             {{ translate[value] ?? value }}
           </Badge>
