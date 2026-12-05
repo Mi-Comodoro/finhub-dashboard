@@ -290,7 +290,7 @@
         <RadioButton
           v-model="formModel.isAnotherIncomesSource"
           name="isAnotherIncomesSource"
-          label="¿Tienes ingresos adicionales?"
+          label="¿Tienes algún ingreso adicional?"
           direction="row"
           required
           :options="[

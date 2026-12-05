@@ -450,9 +450,7 @@
                 {{ row.destination.detail }}
               </span>
             </div>
-            <Badge v-if="!row.plannedIncomeId && row.type === 'income'" size="xs">
-              No planificado
-            </Badge>
+            <Badge v-if="!row.plannedIncomeId && row.type === 'income'" size="xs">Adicional</Badge>
           </div>
         </template>
 
@@ -646,7 +644,9 @@
               {{
                 selectedTransaction.plannedIncomeId || selectedTransaction.plannedExpenseId
                   ? 'Planificada'
-                  : 'No planificada'
+                  : selectedTransaction.type === 'income'
+                    ? 'Ingreso adicional'
+                    : 'No planificada'
               }}
             </Text>
           </div>

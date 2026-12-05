@@ -136,11 +136,11 @@
             <Text size="xs" color="muted">Ingreso menos gastos planificados</Text>
             <p
               :class="['net-position-view__kpi-value', kpiValueClass(netPosition.totalAssets)]"
-              :title="`${formatCurrency(netPosition.totalAssets, currency)} · Ingreso planificado menos gastos planificados del presupuesto activo`"
+              :title="`${formatCurrency(netPosition.totalAssets, currency)} · Ingreso esperado menos gastos planificados del presupuesto activo`"
             >
               {{ formatCompactCurrency(netPosition.totalAssets, currency) }}
             </p>
-            <Text size="xs" color="muted">Ingreso planificado − gastos planificados</Text>
+            <Text size="xs" color="muted">Ingreso esperado − gastos planificados</Text>
           </div>
         </div>
 

@@ -33,7 +33,7 @@ export const transactionFieldsSchema = (
       required: true,
       options: [
         { label: 'Manual', value: 'manual' },
-        { label: 'Ingreso Planificado', value: 'planned-income' },
+        { label: 'Ingreso esperado', value: 'planned-income' },
         { label: 'Gasto Planificado', value: 'planned-expense' },
         { label: 'Ahorro Distribuido', value: 'distributed-savings' }
       ]

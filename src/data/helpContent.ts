@@ -84,7 +84,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     term: 'Ingreso',
     definition:
-      'Dinero recibido en el período (salario, freelance, bonificaciones, etc.). Los ingresos planificados se configuran en el presupuesto; los reales se marcan como recibidos al ocurrir.'
+      'Dinero recibido en el período (salario, freelance, bonificaciones, etc.). Los ingresos esperados se configuran en el presupuesto; los que llegan se marcan como recibidos.'
   },
   {
     term: 'Interés compuesto',
