@@ -120,8 +120,8 @@
     medical_services: 'text-rose-600',
     payments: 'text-green-600',
     trending_up: 'text-emerald-600',
-    directions_car: 'text-indigo-600',
-    shopping_cart: 'text-purple-600'
+    directions_car: 'text-neutral-600',
+    shopping_cart: 'text-secondary-600'
   }
 
   const reasonBgMap: Record<string, string> = {
@@ -133,8 +133,8 @@
     medical_services: 'bg-rose-100',
     payments: 'bg-green-100',
     trending_up: 'bg-emerald-100',
-    directions_car: 'bg-indigo-100',
-    shopping_cart: 'bg-purple-100'
+    directions_car: 'bg-neutral-100',
+    shopping_cart: 'bg-secondary-100'
   }
 
   const getIconClasses = (reason: string | undefined) => {

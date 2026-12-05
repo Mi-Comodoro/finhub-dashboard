@@ -5,13 +5,13 @@
  */
 export const CHART_COLORS = {
   needs: '#3b82f6',
-  wants: '#7c3aed',
+  wants: '#db2777',
   savings: '#d97706',
   planned: '#94a3b8',
   income: '#0d9488',
   expense: '#dc2626',
   free: '#0284c7',
-  secondary: '#4f46e5',
+  secondary: '#db2777',
   health: {
     good: '#16a34a',
     warning: '#d97706',

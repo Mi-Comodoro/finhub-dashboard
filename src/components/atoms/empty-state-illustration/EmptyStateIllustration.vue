@@ -219,19 +219,19 @@
 
   /* Secondary (indigo) */
   .empty-illustration__secondary {
-    fill: #6366f1; /* secondary-500 */
+    fill: #ec4899; /* secondary-500 */
   }
 
   .empty-illustration__secondary-muted {
-    fill: #e0e7ff; /* secondary-100 */
+    fill: #fce7f3; /* secondary-100 */
   }
 
   .empty-illustration__secondary-muted-dark {
-    fill: #c7d2fe; /* secondary-200 */
+    fill: #fbcfe8; /* secondary-200 */
   }
 
   .empty-illustration__secondary-stroke {
-    stroke: #6366f1; /* secondary-500 */
+    stroke: #ec4899; /* secondary-500 */
   }
 
   /* Danger (red) */

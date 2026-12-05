@@ -37,7 +37,7 @@
   <Card variant="elevated" class-name="account-info-section">
     <div class="account-info-section__header">
       <div class="account-info-section__header-main">
-        <IconBadge icon="security" container-class="bg-purple-100 text-purple-600" />
+        <IconBadge icon="security" container-class="bg-secondary-100 text-secondary-600" />
         <Heading level="h2" size="lg" weight="semibold" class-name="account-info-section__title">
           Estado de la Cuenta
         </Heading>

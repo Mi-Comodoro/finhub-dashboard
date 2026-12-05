@@ -22,13 +22,13 @@
   // ─── Colors (one source of truth per segment type) ───────────────────────────
   const SEGMENT_COLOR: Record<BudgetDonutItem['type'], string> = {
     needs: '#14b8a6', // teal-500
-    wants: '#6366f1', // indigo-500
+    wants: '#ec4899', // secondary-500
     savings: '#eab308' // yellow-500
   }
 
   const DOT_CLASS: Record<BudgetDonutItem['type'], string> = {
     needs: 'bg-teal-500',
-    wants: 'bg-indigo-500',
+    wants: 'bg-secondary-500',
     savings: 'bg-yellow-500'
   }
 

@@ -21,8 +21,8 @@
   /* --- SEMÁNTICOS DE NEGOCIO: RELLENOS (barras, gráficos, íconos; mínimo 3:1) --- */
   --color-income: #0d9488; /* Ingresos — teal-600 */
   --color-saving: #d97706; /* Ahorro — amber-600 */
-  --color-expense-fixed: #4f46e5; /* Gastos fijos — indigo-600 */
-  --color-expense-variable: #7c3aed; /* Gastos variables — violet-600 */
+  --color-expense-fixed: #db2777; /* Gastos fijos — pink-600 */
+  --color-expense-variable: #be185d; /* Gastos variables — pink-700 */
   --color-free: #0284c7; /* Disponible — sky-600 (margen sano) */
   --color-success: #16a34a; /* Éxito, metas cumplidas — green-600 */
   --color-warning: #d97706;
@@ -69,8 +69,8 @@
   /* --- SEMÁNTICOS DE NEGOCIO: RELLENOS (más luminosos sobre fondo oscuro) --- */
   --color-income: #2dd4bf;
   --color-saving: #fbbf24;
-  --color-expense-fixed: #818cf8;
-  --color-expense-variable: #a78bfa;
+  --color-expense-fixed: #f472b6;
+  --color-expense-variable: #f9a8d4;
   --color-free: #38bdf8;
   --color-success: #4ade80;
   --color-warning: #fbbf24;
