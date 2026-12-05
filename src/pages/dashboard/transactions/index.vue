@@ -83,7 +83,7 @@
     if (isActivatingBudget.value) return
     isActivatingBudget.value = true
     try {
-      const { success, blocked } = await activate(budgetSelect.value)
+      const { success, blocked, message } = await activate(budgetSelect.value)
       if (blocked) {
         await goToSavingsSetup()
         return
@@ -92,7 +92,7 @@
         successToast('Presupuesto activado', 'Ya puedes registrar ingresos y gastos.')
         await loadInitialData(financeId.value, new Date().getFullYear())
       } else {
-        errorToast('No se pudo activar', 'Inténtalo de nuevo en unos segundos.')
+        errorToast('No se pudo activar', message ?? 'Inténtalo de nuevo en unos segundos.')
       }
     } finally {
       isActivatingBudget.value = false

@@ -1,7 +1,12 @@
 import { useBudgetStore } from '@/stores/budget.store'
 import { useUserStore } from '@/stores/user.store'
 import type { BudgetEditableInput } from '@/utils/budget-editable'
-import { getBudgetBlockReason, getBudgetHint, isBudgetEditable } from '@/utils/budget-editable'
+import {
+  getBudgetBlockReason,
+  getBudgetHint,
+  isBudgetEditable,
+  isBudgetMonthPast
+} from '@/utils/budget-editable'
 
 // Wires the pure budget rules with the stores: the budget in the store and the user's time zone
 // (profile); without one the browser's local time is used.
@@ -24,6 +29,9 @@ export const useBudgetEditable = () => {
   const hintFor = (budget: BudgetEditableInput | null | undefined) =>
     getBudgetHint(getBudgetBlockReason(budget, userStore.timezone))
 
+  const isMonthPast = (budget: BudgetEditableInput | null | undefined) =>
+    isBudgetMonthPast(budget, userStore.timezone)
+
   // Unknown budget (not loaded yet) is not blocked: the server has the last word
   const isEditableById = (budgetId?: string) => {
     const budget = findBudget(budgetId)
@@ -35,5 +43,5 @@ export const useBudgetEditable = () => {
     return budget ? hintFor(budget) : undefined
   }
 
-  return { findBudget, isEditable: editable, hint: hintFor, isEditableById, hintById }
+  return { findBudget, isEditable: editable, isMonthPast, hint: hintFor, isEditableById, hintById }
 }

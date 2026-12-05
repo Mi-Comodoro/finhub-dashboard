@@ -83,10 +83,12 @@ export const useActiveBudgetApplication = () => {
   ])
 
   // Activates a specific budget, but only when the savings setup is complete
-  const activate = async (budgetId: string): Promise<{ success: boolean; blocked: boolean }> => {
+  const activate = async (
+    budgetId: string
+  ): Promise<{ success: boolean; blocked: boolean; message?: string }> => {
     if (!canActive.value) return { success: false, blocked: true }
-    const { success } = await enableBudget(budgetId)
-    return { success, blocked: false }
+    const { success, message } = await enableBudget(budgetId)
+    return { success, blocked: false, message }
   }
 
   const enabled = async () => {

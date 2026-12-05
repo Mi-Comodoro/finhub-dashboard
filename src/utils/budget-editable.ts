@@ -50,7 +50,7 @@ const getCurrentYearMonth = (timezone?: string | null): { year: number; month: n
 }
 
 // A budget whose month/year is earlier than the current month
-export const isBudgetPastMonth = (
+export const isBudgetMonthPast = (
   budget: BudgetEditableInput | null | undefined,
   timezone?: string | null
 ): boolean => {
@@ -64,7 +64,7 @@ export const isBudgetPastMonth = (
 export const isBudgetEditable = (
   budget: BudgetEditableInput | null | undefined,
   timezone?: string | null
-): boolean => budget?.status === 'ACTIVE' && !isBudgetPastMonth(budget, timezone)
+): boolean => budget?.status === 'ACTIVE' && !isBudgetMonthPast(budget, timezone)
 
 // 'planned' = not activated yet; 'closed' = closed, or active but from a past month (expired)
 export const getBudgetBlockReason = (

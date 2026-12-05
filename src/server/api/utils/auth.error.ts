@@ -52,6 +52,9 @@ const BACKEND_BUDGET_NOT_ACTIVE = 'Budget is not active'
 const BACKEND_MESSAGES_ES: Record<string, string> = {
   [BACKEND_BUDGET_NOT_ACTIVE]:
     'Este presupuesto no está activo: puede estar cerrado, vencido o aún sin activar. Revisa su estado desde Presupuesto; para activarlo completa tus metas de ahorro y la distribución del ahorro.',
+  // TODO: confirm the exact text when the server rule (fix/presupuesto-editable-en-servidor) lands
+  'Cannot activate a budget from a past month':
+    'No puedes activar un presupuesto de un mes anterior. Crea o renueva el del mes actual desde Presupuesto.',
   'Budget already exists for the selected month and year':
     'Ya tienes un presupuesto para ese mes y año. Elige otro período o edita el existente desde Presupuesto.',
   'No budget found for current month': NO_CURRENT_BUDGET_ES,
