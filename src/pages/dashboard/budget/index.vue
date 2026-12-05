@@ -66,6 +66,9 @@
   const showEditModal = ref(false)
   const showCloneModal = ref(false)
   const selectedBudget = ref<CurrentBudgetPlan | null>(null)
+  const budgetToDelete = ref<CurrentBudgetPlan | null>(null)
+  const showDeleteModal = ref(false)
+  const isDeleting = ref(false)
   const closingBudget = ref<CurrentBudgetPlan | null>(null)
 
   const showNextBudgetModal = ref(false)
@@ -217,10 +220,20 @@
     closingBudget.value = null
   }
 
-  const confirmDelete = async (budgetId: string) => {
-    const { success, message } = await handleDelete(budgetId)
+  const openDelete = (budget: CurrentBudgetPlan) => {
+    budgetToDelete.value = budget
+    showDeleteModal.value = true
+  }
+
+  const confirmDelete = async () => {
+    if (!budgetToDelete.value || isDeleting.value) return
+    isDeleting.value = true
+    const { success, message } = await handleDelete(budgetToDelete.value.id)
+    isDeleting.value = false
+    showDeleteModal.value = false
+    budgetToDelete.value = null
     if (success) {
-      successToast('Eliminado', 'El presupuesto fue eliminado.')
+      successToast('Presupuesto eliminado')
       await loadBudgets(selectedYear.value)
     } else {
       errorToast('No pudimos eliminar el presupuesto', message ?? 'Inténtalo de nuevo.')
@@ -402,7 +415,7 @@
             <Button variant="secondary" size="sm" icon="edit" @click="openEdit(budget)">
               Editar
             </Button>
-            <Button variant="danger" size="sm" icon="delete" @click="confirmDelete(budget.id)">
+            <Button variant="danger" size="sm" icon="delete" @click="openDelete(budget)">
               Eliminar
             </Button>
           </template>
@@ -447,6 +460,31 @@
         @on-close="showCloneModal = false"
         @on-success="onFormSuccess"
       />
+    </ModalWizard>
+
+    <!-- Confirmación antes de eliminar un presupuesto -->
+    <ModalWizard v-model:show="showDeleteModal">
+      <div class="delete-modal">
+        <div class="delete-modal__header">
+          <IconBadge icon="delete" variant="danger" size="lg" />
+          <Heading level="h1" size="xl" weight="extrabold" color="black">
+            ¿Eliminar este presupuesto?
+          </Heading>
+          <Text v-if="budgetToDelete" size="xs" color="muted">
+            Se eliminará el presupuesto de {{ getMonthName(budgetToDelete.month) }}
+            {{ budgetToDelete.year }}, con sus planes de ingresos, gastos y ahorro. No podrás
+            deshacerlo.
+          </Text>
+        </div>
+        <div class="delete-modal__actions">
+          <Button variant="ghost" size="sm" :disabled="isDeleting" @click="showDeleteModal = false">
+            Cancelar
+          </Button>
+          <Button variant="danger" size="sm" :loading="isDeleting" @click="confirmDelete">
+            Eliminar presupuesto
+          </Button>
+        </div>
+      </div>
     </ModalWizard>
 
     <!-- Modal de excedente: se muestra cuando hay saldo positivo al cerrar -->
@@ -683,6 +721,18 @@
   }
 
   .deficit-modal__actions {
+    @apply flex justify-end gap-3;
+  }
+
+  .delete-modal {
+    @apply flex flex-col gap-6 p-6;
+  }
+
+  .delete-modal__header {
+    @apply flex flex-col items-center gap-2 text-center;
+  }
+
+  .delete-modal__actions {
     @apply flex justify-end gap-3;
   }
 </style>
