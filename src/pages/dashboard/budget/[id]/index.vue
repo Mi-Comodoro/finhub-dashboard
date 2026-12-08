@@ -18,6 +18,7 @@
   import ExpensePlannedForm from '@/components/business/expense/forms/ExpensePlannedForm.vue'
   import SavingDistributionForm from '@/components/business/savings/forms/SavingDistributionForm.vue'
   import PlannedSavingList from '@/components/business/savings/PlannedSavingList.vue'
+  import SavingMonthCard from '@/components/business/savings/SavingMonthCard.vue'
   import Tips from '@/components/business/tips/Tips.vue'
   import TransactionList from '@/components/business/transactions/TransactionList.vue'
   import ConfirmDeleteModal from '@/components/organisms/confirm-delete/ConfirmDeleteModal.vue'
@@ -168,7 +169,7 @@
 
   const plan = computed(() => budgetSelected.value)
 
-  const { realIncome } = useBudgetBalancePresenter()
+  const { realIncome, reservedSavings } = useBudgetBalancePresenter()
   const hasReceivedIncome = computed(() => (realIncome.value ?? 0) > 0)
 
   const planStatus = computed(() => plan.value?.status ?? 'PLANNED')
@@ -477,6 +478,12 @@
       <div class="budget-detail__main">
         <BudgetInsights :budget-status="planStatus" />
         <PlannedSavingList :budget-id="budgetId" :savings-percentage="plan?.limits?.savings" />
+        <SavingMonthCard
+          v-if="planStatus !== 'PLANNED'"
+          :budget-id="budgetId"
+          :currency="defaultCurrency"
+          :refresh-key="reservedSavings ?? 0"
+        />
         <ExpensePlannedSection
           :budget-id="budgetId"
           @open-form="openForm"

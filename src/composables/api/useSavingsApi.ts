@@ -5,6 +5,7 @@ import type {
   SavingAllocationData,
   Transaction
 } from '@/types/api'
+import type { SavingFulfillment } from '~/types/api'
 import type { PlannedSavingSummary } from '~/types/domain'
 
 export function useSavingsApi() {
@@ -22,6 +23,11 @@ export function useSavingsApi() {
     $fetch<{ success: boolean }>(`/api/savings/planned/${id}/late-contribution`, {
       method: 'PATCH'
     })
+
+  const getSavingFulfillment = async (budgetId: string) =>
+    $fetch<{ success: boolean; result: SavingFulfillment }>(
+      `/api/savings/planned/fulfillment/${budgetId}`
+    )
 
   const getAllocationsByBudget = async (budgetId: string) =>
     $fetch<{ success: boolean; result: SavingAllocationData[] }>(
@@ -135,6 +141,7 @@ export function useSavingsApi() {
 
   return {
     getPlannedSavingsByBudget,
+    getSavingFulfillment,
     updatePlannedSaving,
     contributeLate,
     getAllocationsByBudget,
