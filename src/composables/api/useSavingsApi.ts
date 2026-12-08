@@ -18,6 +18,11 @@ export function useSavingsApi() {
       method: 'PATCH'
     })
 
+  const contributeLate = async (id: string) =>
+    $fetch<{ success: boolean }>(`/api/savings/planned/${id}/late-contribution`, {
+      method: 'PATCH'
+    })
+
   const getAllocationsByBudget = async (budgetId: string) =>
     $fetch<{ success: boolean; result: SavingAllocationData[] }>(
       `/api/savings/allocations/${budgetId}`
@@ -131,6 +136,7 @@ export function useSavingsApi() {
   return {
     getPlannedSavingsByBudget,
     updatePlannedSaving,
+    contributeLate,
     getAllocationsByBudget,
     createAllocation,
     createGoal,
