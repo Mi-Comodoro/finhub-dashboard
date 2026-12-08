@@ -52,6 +52,8 @@ export interface TransactionTotals {
   interest: number
   /** Ahorro separado al recibir y aún sin aportar (planes pendientes); ya no está en el Disponible. */
   reserved: number
+  carriedIn: number
+  carriedOut: number
   countIncome: number
   countExpense: number
   countSavings: number

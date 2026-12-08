@@ -31,13 +31,17 @@ export default defineEventHandler(async event => {
     )
 
   // El ahorro separado y sin aportar son los planes pendientes del presupuesto
-  const [{ data }, plannedSavings] = await Promise.all([
+  const [{ data }, plannedSavings, carry] = await Promise.all([
     $fetch<{
       success: boolean
       data: { transactions: Transaction[] }
     }>(url, { headers: { authorization: `Bearer ${token}` }, onResponseError }),
     $fetch<{ success: boolean; data: { status?: string; amount?: number | string }[] }>(
       `${config.public.apiBase}/planned-savings/budget/${budgetId}`,
+      { headers: { authorization: `Bearer ${token}` }, onResponseError }
+    ),
+    $fetch<{ success: boolean; data: { carriedIn: number; carriedOut: number } }>(
+      `${config.public.apiBase}/budgets/${budgetId}/carry`,
       { headers: { authorization: `Bearer ${token}` }, onResponseError }
     )
   ])
@@ -78,6 +82,8 @@ export default defineEventHandler(async event => {
       savings,
       interest,
       reserved,
+      carriedIn: Number(carry?.data?.carriedIn ?? 0),
+      carriedOut: Number(carry?.data?.carriedOut ?? 0),
       countIncome: transactions.filter(t => t.type === 'income').length,
       countExpense: transactions.filter(t => t.type === 'expense').length,
       countSavings: transactions.filter(t => t.type === 'savings' && !t.carriedFromBudgetId).length,

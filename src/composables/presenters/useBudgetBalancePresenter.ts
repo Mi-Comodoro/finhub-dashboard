@@ -41,15 +41,13 @@ export function useBudgetBalancePresenter() {
     () => transactionStore.totals?.reserved ?? plannedSavingStore.totalSavingPending
   )
 
+  const carriedIn = computed(() => transactionStore.totals?.carriedIn ?? 0)
+  const carriedOut = computed(() => transactionStore.totals?.carriedOut ?? 0)
+
   const available = computed(() =>
-    subtractAmounts(
-      subtractAmounts(
-        subtractAmounts(realIncome.value ?? 0, realExpenses.value ?? 0, currency.value),
-        realSavings.value ?? 0,
-        currency.value
-      ),
-      reservedSavings.value ?? 0,
-      currency.value
+    [realExpenses.value, realSavings.value, reservedSavings.value, carriedOut.value].reduce<number>(
+      (rest, amount) => subtractAmounts(rest, amount ?? 0, currency.value),
+      (realIncome.value ?? 0) + carriedIn.value
     )
   )
 
@@ -105,6 +103,7 @@ export function useBudgetBalancePresenter() {
     realExpenses,
     realSavings,
     reservedSavings,
+    carriedIn,
     available,
     canPlanExpenses,
     committedExpenses,
