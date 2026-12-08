@@ -2,6 +2,7 @@ import { useBudgetApi } from '@/composables/api/useBudgetApi'
 import { useSavingsApi } from '@/composables/api/useSavingsApi'
 import { useFinancesStore } from '@/stores/finances.store'
 import type { PlannedSaving } from '@/types/api'
+import DateUtils from '@/utils/date'
 
 export interface LateSaving {
   id: string
@@ -17,9 +18,11 @@ export function useLateContributionApplication() {
   const { getBudgets } = useBudgetApi()
   const { contributeLate } = useSavingsApi()
 
-  // Solo los pendientes de un presupuesto ya cerrado: el resto se aporta desde su mes
-  const findLateSavings = async (savings: PlannedSaving[]) => {
-    const pending = savings.filter(s => s.status === 'pending')
+  // Solo pendientes de meses anteriores ya cerrados; sin presupuesto activo el servidor rechaza el aporte
+  const findLateSavings = async (savings: PlannedSaving[], hasActiveBudget: boolean) => {
+    const pending = hasActiveBudget ? savings.filter(s => s.status === 'pending') : []
+    const now = new Date()
+    const currentPeriod = now.getFullYear() * 12 + now.getMonth() + 1
     const financeId = financesStore.profile?.id
     if (!pending.length || !financeId) return { success: true, result: [] as LateSaving[] }
 
@@ -30,7 +33,11 @@ export function useLateContributionApplication() {
       const closed = new Map(
         responses
           .flatMap(r => (r.result ?? []) as BudgetRow[])
-          .filter(b => b.status === 'CLOSED')
+          .filter(
+            b =>
+              b.status === 'CLOSED' &&
+              b.year * 12 + DateUtils.getMonthNumber(b.month) < currentPeriod
+          )
           .map(b => [b.id, b])
       )
       const result = pending.flatMap(s => {
