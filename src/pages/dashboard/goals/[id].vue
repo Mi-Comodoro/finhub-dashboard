@@ -158,7 +158,10 @@
   const lateSavings = ref<LateSaving[]>([])
 
   const loadLateSavings = async () => {
-    const { result } = await findLateSavings(goal.value?.plannedSavings ?? [])
+    const { result } = await findLateSavings(
+      goal.value?.plannedSavings ?? [],
+      currentBudgetPlan.value?.status === 'ACTIVE'
+    )
     lateSavings.value = result
   }
 
