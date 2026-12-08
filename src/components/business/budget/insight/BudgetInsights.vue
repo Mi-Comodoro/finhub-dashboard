@@ -21,6 +21,7 @@
     realSavings: generatedSavings,
     available,
     reservedSavings,
+    carriedIn,
     committed,
     savingsExecutedPct: pctSavingsExecuted
   } = useBudgetBalancePresenter()
@@ -116,10 +117,16 @@
       textColor: 'white',
       subTitleColor: 'white',
       subtitle: 'Ingresos recibidos − gastos pagados − ahorro separado.',
-      textFooter:
+      textFooter: [
         reservedSavings.value > 0
           ? `Ahorro por aportar: ${formatCurrency(reservedSavings.value, currency.value)}`
           : '',
+        carriedIn.value > 0
+          ? `Incluye ${formatCurrency(carriedIn.value, currency.value)} que trajiste del presupuesto anterior.`
+          : ''
+      ]
+        .filter(Boolean)
+        .join(' · '),
       amount: available.value,
       currencyCode: currency.value,
       iconName: 'account_balance',

@@ -143,11 +143,15 @@ export const useTransactionApplication = () => {
       )
       if (!success || !result) return { success: false, balance: 0, hasIncome: false }
       const balance =
-        Number(result.income ?? 0) -
+        Number(result.income ?? 0) +
+        Number(result.carriedIn ?? 0) -
+        Number(result.carriedOut ?? 0) -
         Number(result.expense ?? 0) -
         Number(result.savings ?? 0) -
         Number(result.reserved ?? 0)
-      return { success: true, balance, hasIncome: Number(result.countIncome ?? 0) > 0 }
+      // El saldo traído del mes anterior también se puede gastar
+      const hasIncome = Number(result.countIncome ?? 0) > 0 || Number(result.carriedIn ?? 0) > 0
+      return { success: true, balance, hasIncome }
     } catch {
       return { success: false, balance: 0, hasIncome: false }
     }
