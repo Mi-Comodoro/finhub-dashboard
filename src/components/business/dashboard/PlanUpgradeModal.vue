@@ -2,6 +2,7 @@
   import { computed, onMounted, ref } from 'vue'
 
   import Badge from '@/components/atoms/badge/Badge.vue'
+  import type { BadgeVariant } from '@/components/atoms/badge/types/badge.types'
   import Button from '@/components/atoms/button/Button.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import CardInfo from '@/components/molecules/card-info/CardInfo.vue'
@@ -57,7 +58,7 @@
   const planPrice = (plan: PlanData) =>
     plan.price === 0 ? 'Gratis' : formatCurrency(plan.price, plan.currency as Currency)
 
-  const badgeVariant = (plan: PlanData): string => {
+  const badgeVariant = (plan: PlanData): BadgeVariant => {
     switch (plan.name.toLowerCase()) {
       case 'plus':
         return 'secondary'
@@ -231,7 +232,7 @@
   }
 
   .plan-modal__card-check {
-    @apply text-base text-primary-600;
+    @apply text-base text-primary-700 dark:text-primary-400;
   }
 
   .plan-modal__price {

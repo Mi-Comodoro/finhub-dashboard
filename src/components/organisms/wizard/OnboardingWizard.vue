@@ -8,9 +8,10 @@
   import ProgressBar from '@/components/molecules/progress-bar/ProgressBar.vue'
   import BudgetStrategyForm from '@/components/organisms/forms/BudgetStrategyForm.vue'
   import FinancialGoalsForm from '@/components/organisms/forms/FinancialGoalsForm.vue'
-  import { ON_BOARDING_CONFIG } from '~/common/constants'
+  import { ON_BOARDING_CONFIG, ONBOARDING_DRAFT_KEY } from '~/common/constants'
   import { useUserStore } from '~/stores/user.store'
   import type { OnboardingFormData } from '~/types/ui'
+  import type { Currency } from '~/utils/currency'
 
   import type { UsageValue } from '../forms/types/budget-strategy-form.types'
   import type { FinancesData } from '../forms/types/financial-goals-form.types'
@@ -21,7 +22,10 @@
   //   const selectedPlan = getPlan()
   //   Use `selectedPlan` to pre-select the plan card in the new step.
 
-  const ONBOARDING_KEY = 'mi_comodoro_onboarding_draft'
+  // Cambia al restaurar el borrador para que los formularios se vuelvan a montar con esos datos
+  const draftKey = ref(0)
+
+  const ONBOARDING_KEY = ONBOARDING_DRAFT_KEY
 
   const props = withDefaults(defineProps<{ skipPersonalInfo?: boolean }>(), {
     skipPersonalInfo: false
@@ -57,7 +61,7 @@
       gender: 'prefer_not_to_say' as 'male' | 'female' | 'prefer_not_to_say'
     },
     finances: {
-      currency: '' as 'COP' | 'USD',
+      currency: '' as Currency,
       profile: '' as 'employee' | 'freelancer' | 'business_owner'
     },
     budget: {
@@ -138,6 +142,13 @@
     }
   }
 
+  // Datos de finanzas ya capturados (volver atrás o recargar), para no pedirlos otra vez
+  const savedFinances = computed<FinancesData | undefined>(() => {
+    const { currency, profile, accountName, interestRate } = wizardData.finances
+    if (!currency) return undefined
+    return { currency, profile, accountName: accountName ?? '', interestRate: interestRate ?? 0 }
+  })
+
   const budgetStrategyData = (data: OnboardingFormData['budget']) => {
     wizardData.budget = {
       ...data,
@@ -183,7 +194,6 @@
   // Método que puede ser llamado externamente para intentar completar el wizard
   const tryComplete = () => {
     if (currentStep.value === totalSteps.value && isDataComplete()) {
-      sessionStorage.removeItem(ONBOARDING_KEY)
       emit('completed', { ...wizardData })
     }
   }
@@ -237,6 +247,7 @@
         const parsed = parseDraft(savedData)
         Object.assign(wizardData, parsed)
         currentStep.value = props.skipPersonalInfo ? Math.max(step ?? 2, 2) : (step ?? 1)
+        draftKey.value++
       }
     } catch {
       sessionStorage.removeItem(ONBOARDING_KEY)
@@ -288,7 +299,12 @@
         :description="ON_BOARDING_CONFIG.personalInfo.description"
       />
 
-      <BasicFormData @update:model-value="onboardingBasicData" @valid="enableNextButton" />
+      <BasicFormData
+        :key="draftKey"
+        :model-value="wizardData.personalInfo"
+        @update:model-value="onboardingBasicData"
+        @valid="enableNextButton"
+      />
 
       <div class="onboarding-tz">
         <Text size="xs" color="muted">Zona horaria detectada</Text>
@@ -323,6 +339,8 @@
       />
 
       <FinancialGoalsForm
+        :key="draftKey"
+        :model-value="savedFinances"
         @valid="enableNextButton"
         @update:model-value="onboardingFinancialGoalsData"
       />
@@ -358,7 +376,7 @@
         :highlighted-title="true"
       />
     </div>
-    <div class="mt-4 flex items-center justify-between">
+    <div class="onboarding-wizard__footer">
       <Button
         variant="ghost"
         icon="arrow_back"
@@ -400,6 +418,10 @@
 <style scoped lang="postcss">
   .onboarding-wizard {
     @apply w-full;
+  }
+
+  .onboarding-wizard__footer {
+    @apply mt-4 flex items-center justify-between;
   }
 
   .onboarding-wizard__step {

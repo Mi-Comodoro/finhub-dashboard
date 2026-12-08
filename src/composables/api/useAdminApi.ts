@@ -2,6 +2,7 @@ import type {
   AdminMetricsSummary,
   AdminStats,
   AdminUserDetail,
+  AdminUsersExportFilters,
   AdminUsersResult,
   AnnouncementItem,
   AnnouncementSegment,
@@ -10,7 +11,10 @@ import type {
   AuditLogFilters,
   AuditLogResult,
   GrowthPeriod,
+  SystemConfigCreatePayload,
+  SystemConfigHistoryResult,
   SystemConfigItem,
+  SystemConfigType,
   UserGrowthResponse
 } from '~/types/domain'
 
@@ -47,11 +51,40 @@ export function useAdminApi() {
   const getConfig = async () =>
     $fetch<{ success: boolean; result: SystemConfigItem[] }>('/api/admin/config')
 
-  const updateConfig = async (key: string, value: string) =>
-    $fetch<{ success: boolean; result: SystemConfigItem }>(`/api/admin/config/${key}`, {
-      method: 'PATCH',
-      body: { value }
+  const updateConfig = async (
+    key: string,
+    value: string,
+    type?: SystemConfigType,
+    description?: string
+  ) =>
+    $fetch<{ success: boolean; result: SystemConfigItem }>(
+      `/api/admin/config/${encodeURIComponent(key)}`,
+      {
+        method: 'PATCH',
+        body: {
+          value,
+          ...(type ? { type } : {}),
+          ...(description !== undefined ? { description } : {})
+        }
+      }
+    )
+
+  const createConfig = async (payload: SystemConfigCreatePayload) =>
+    $fetch<{ success: boolean; result: SystemConfigItem }>('/api/admin/config', {
+      method: 'POST',
+      body: payload
     })
+
+  const deleteConfig = async (key: string) =>
+    $fetch<{ success: boolean; result: { key: string } }>(
+      `/api/admin/config/${encodeURIComponent(key)}`,
+      { method: 'DELETE' }
+    )
+
+  const getConfigHistory = async (key: string, page = 1, limit = 10) =>
+    $fetch<{ success: boolean; result: SystemConfigHistoryResult }>(
+      `/api/admin/config/${encodeURIComponent(key)}/history?page=${page}&limit=${limit}`
+    )
 
   const getAnnouncements = async () =>
     $fetch<{ success: boolean; result: AnnouncementItem[] }>('/api/admin/announcements')
@@ -78,6 +111,16 @@ export function useAdminApi() {
     return $fetch<{ success: boolean; result: AuditLogResult }>(`/api/admin/audit-logs${qs}`)
   }
 
+  // Descarga el CSV como Blob: así se conserva el BOM que Excel necesita
+  const exportUsersCsv = async (filters: AdminUsersExportFilters = {}) => {
+    const params = new URLSearchParams()
+    if (filters.search) params.set('search', filters.search)
+    if (filters.role) params.set('role', filters.role)
+    if (filters.status) params.set('status', filters.status)
+    const qs = params.toString() ? `?${params.toString()}` : ''
+    return $fetch<Blob>(`/api/admin/export/users${qs}`, { responseType: 'blob' })
+  }
+
   return {
     getStats,
     getMetricsSummary,
@@ -88,9 +131,13 @@ export function useAdminApi() {
     deleteUser,
     getConfig,
     updateConfig,
+    createConfig,
+    deleteConfig,
+    getConfigHistory,
     getAnnouncements,
     sendAnnouncement,
     previewAnnouncementCount,
-    getAuditLogs
+    getAuditLogs,
+    exportUsersCsv
   }
 }

@@ -132,7 +132,7 @@
   }
 
   .privacy__subtitle {
-    @apply mt-1 text-sm text-neutral-500;
+    @apply mt-1 text-sm text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
@@ -160,7 +160,7 @@
   }
 
   .privacy__link {
-    @apply text-primary-600 underline underline-offset-2;
+    @apply text-primary-700 underline underline-offset-2 dark:text-primary-400;
     @apply hover:text-primary-700;
     @apply dark:text-primary-400 dark:hover:text-primary-300;
   }

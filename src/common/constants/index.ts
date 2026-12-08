@@ -1,4 +1,6 @@
 export const ACCESS_TOKEN = `access-token`
+// Code the BFF attaches to the error when the server rejects a change on a budget that is not active
+export const BUDGET_NOT_ACTIVE_CODE = `BUDGET_NOT_ACTIVE`
 export const REFRESH_TOKEN = `refresh-token`
 export const ACCOUNT_TYPE = `account-type`
 export const TOKEN_EXPIRES_AT = `token-expires-at`
@@ -67,6 +69,9 @@ Podrás cambiarlo a presupuesto compartido en cualquier momento.`
     description: `Excelente. Tu perfil financiero está listo. Ahora puedes comenzar a gestionar tu presupuesto y alcanzar tus objetivos financieros.`
   }
 }
+/** Borrador del wizard de onboarding en sessionStorage (se borra al completarlo). */
+export const ONBOARDING_DRAFT_KEY = `mi_comodoro_onboarding_draft`
+
 export const GENDER_OPTIONS = [
   { value: `male`, label: `Masculino` },
   { value: `female`, label: `Femenino` },
@@ -75,7 +80,7 @@ export const GENDER_OPTIONS = [
 
 export const DIAL_CODE_OPTIONS = [
   { value: `+57`, label: `+57 (Colombia)` },
-  { value: `+1`, label: `+1 (Estados Unidos)` },
+  { value: `+1`, label: `+1 (EE. UU. y Rep. Dominicana)` },
   { value: `+52`, label: `+52 (México)` },
   { value: `+54`, label: `+54 (Argentina)` },
   { value: `+56`, label: `+56 (Chile)` },

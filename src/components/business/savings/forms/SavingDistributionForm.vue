@@ -69,6 +69,11 @@
     if (suggestedSplit.value) applySplit(suggestedSplit.value)
   }
 
+  const goToBudgets = async () => {
+    emit('onClose')
+    await navigateTo('/dashboard/budget')
+  }
+
   const handleSubmit = async () => {
     if (!canSubmit.value || !resolvedBudgetId.value) return
     isSubmitting.value = true
@@ -106,7 +111,27 @@
       </Text>
     </div>
 
-    <div v-if="isLoading" class="saving-distribution-form__skeleton" />
+    <div v-if="isLoading" class="saving-distribution-form__skeleton" aria-hidden="true">
+      <div
+        class="saving-distribution-form__skeleton-block saving-distribution-form__skeleton-block--shortcuts"
+      />
+      <div
+        class="saving-distribution-form__skeleton-block saving-distribution-form__skeleton-block--rows"
+      />
+      <div
+        class="saving-distribution-form__skeleton-block saving-distribution-form__skeleton-block--total"
+      />
+      <div
+        class="saving-distribution-form__skeleton-block saving-distribution-form__skeleton-block--banner"
+      />
+    </div>
+
+    <AlertBanner v-else-if="!resolvedBudgetId" icon="event_busy" variant="warning">
+      <Text size="xs" color="warning">
+        <strong>No tienes presupuesto para este mes.</strong>
+        Para distribuir tus ahorros necesitas uno del mes actual. Créalo o renuévalo en Presupuesto.
+      </Text>
+    </AlertBanner>
 
     <AlertBanner v-else-if="rows.length === 0" icon="info" variant="warning">
       <Text size="xs" color="warning">
@@ -183,16 +208,16 @@
 
       <AlertBanner v-if="isOverAllocated" icon="warning" variant="danger">
         <Text size="xs" color="error">
-          La suma supera el 100%. Quita
+          La distribución suma {{ totalPercentage }}%. Resta
           <strong>{{ totalPercentage - 100 }}%</strong>
-          para poder guardar.
+          para llegar a 100% y guardar.
         </Text>
       </AlertBanner>
       <AlertBanner v-else-if="!isComplete" icon="info" variant="warning">
         <Text size="xs" color="warning">
           Te faltan
           <strong>{{ remainingPercentage }}%</strong>
-          por asignar. Debes repartir el 100% para guardar.
+          por asignar. Reparte el 100% para guardar.
         </Text>
       </AlertBanner>
       <AlertBanner v-else icon="check_circle" variant="success">
@@ -208,6 +233,17 @@
         Cancelar
       </Button>
       <Button
+        v-if="!isLoading && !resolvedBudgetId"
+        type="button"
+        variant="primary"
+        size="sm"
+        icon="add"
+        @click="goToBudgets"
+      >
+        Ir a Presupuesto
+      </Button>
+      <Button
+        v-else
         type="button"
         variant="primary"
         size="sm"
@@ -234,8 +270,29 @@
     @apply text-primary-900 dark:text-primary-200;
   }
 
+  /* Imita la altura del contenido final para que el modal no salte al cargar */
   .saving-distribution-form__skeleton {
-    @apply h-40 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-neutral-700;
+    @apply flex w-full flex-col gap-3;
+  }
+
+  .saving-distribution-form__skeleton-block {
+    @apply w-full animate-pulse rounded-xl bg-slate-100 dark:bg-neutral-700;
+  }
+
+  .saving-distribution-form__skeleton-block--shortcuts {
+    @apply h-8 w-2/3;
+  }
+
+  .saving-distribution-form__skeleton-block--rows {
+    height: 12rem;
+  }
+
+  .saving-distribution-form__skeleton-block--total {
+    @apply h-9;
+  }
+
+  .saving-distribution-form__skeleton-block--banner {
+    @apply h-11;
   }
 
   .saving-distribution-form__shortcuts {
@@ -275,7 +332,7 @@
   }
 
   .saving-distribution-form__input-suffix {
-    @apply text-xs font-semibold text-neutral-500;
+    @apply text-xs font-semibold text-neutral-600 dark:text-neutral-400;
   }
 
   .saving-distribution-form__slider {

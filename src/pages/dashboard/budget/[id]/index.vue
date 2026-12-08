@@ -4,6 +4,7 @@
   import Badge from '@/components/atoms/badge/Badge.vue'
   import Button from '@/components/atoms/button/Button.vue'
   import type { ButtonSize, ButtonVariant } from '@/components/atoms/button/types/button.types'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Icon from '@/components/atoms/icons/Icon.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
@@ -15,9 +16,9 @@
   import BudgetInsights from '@/components/business/budget/insight/BudgetInsights.vue'
   import ExpensePlannedSection from '@/components/business/expense/ExpensedPlanedSection.vue'
   import ExpensePlannedForm from '@/components/business/expense/forms/ExpensePlannedForm.vue'
-  import IncomeForm from '@/components/business/income/forms/IncomeForm.vue'
   import SavingDistributionForm from '@/components/business/savings/forms/SavingDistributionForm.vue'
   import PlannedSavingList from '@/components/business/savings/PlannedSavingList.vue'
+  import SavingMonthCard from '@/components/business/savings/SavingMonthCard.vue'
   import Tips from '@/components/business/tips/Tips.vue'
   import TransactionList from '@/components/business/transactions/TransactionList.vue'
   import ConfirmDeleteModal from '@/components/organisms/confirm-delete/ConfirmDeleteModal.vue'
@@ -52,7 +53,7 @@
 
   const { loadBudgetDetail, refreshSpentAmounts, budgetSelected, expectedIncome, defaultCurrency } =
     useBudgetDetailApplication()
-  const { deleteExpense } = useExpenseApplication()
+  const { deleteExpense, fetchExpenses } = useExpenseApplication()
   const { fetchByBudget: fetchTransactions, fetchTotals } = useTransactionApplication()
   const { fetchByBudget: fetchPlannedSavings } = usePlannedSavingApplication()
   const { success: successToast, error: errorToast } = useFeedback()
@@ -65,9 +66,11 @@
   const { setDefaultBudget } = useBudgetActions()
 
   const budgetId = route.params['id'] as string
+  const isLoadingDetail = ref(true)
 
   onMounted(async () => {
     const { success, error } = await loadBudgetDetail(budgetId)
+    isLoadingDetail.value = false
     if (!success && error) handleError(error)
 
     if (budgetId) {
@@ -88,11 +91,11 @@
     if (isActivating.value) return
     isActivating.value = true
     try {
-      const { success, blocked } = await activate(budgetId)
+      const { success, blocked, message } = await activate(budgetId)
       if (blocked) {
         errorToast(
-          'Aún no puedes activar el presupuesto',
-          'Completa tus metas de ahorro y la distribución del ahorro primero.'
+          'Falta un paso para activar tu presupuesto',
+          'Completa tus metas de ahorro y su distribución. Te llevamos allí.'
         )
         await goToSavingsSetup()
         return
@@ -101,7 +104,7 @@
         successToast('Presupuesto activado', 'Ya puedes recibir ingresos y registrar gastos.')
         await loadBudgetDetail(budgetId)
       } else {
-        errorToast('No se pudo activar', 'Inténtalo de nuevo en unos segundos.')
+        errorToast('No se pudo activar', message ?? 'Inténtalo de nuevo en unos segundos.')
       }
     } finally {
       isActivating.value = false
@@ -166,14 +169,13 @@
 
   const plan = computed(() => budgetSelected.value)
 
-  const { realIncome } = useBudgetBalancePresenter()
+  const { realIncome, reservedSavings } = useBudgetBalancePresenter()
   const hasReceivedIncome = computed(() => (realIncome.value ?? 0) > 0)
 
   const planStatus = computed(() => plan.value?.status ?? 'PLANNED')
   const expectedAmount = computed(() => expectedIncome.value)
 
   const showForm = ref(false)
-  const showIncomeModal = ref(false)
   const showEditModal = ref(false)
   const showDeleteConfirm = ref(false)
   const expenseToDelete = ref<{ id: string; name: string } | null>(null)
@@ -229,9 +231,15 @@
     showSavingDistributionForm.value = false
   }
 
+  const onSavingDistributionError = (error?: { title: string; message: string } | null) => {
+    errorToast(
+      error?.title ?? 'No pudimos guardar la distribución',
+      error?.message ?? 'Revisa los porcentajes e inténtalo otra vez.'
+    )
+  }
+
   const { activeBills, importBillsToBudget } = useBillsApplication()
   const { findAllExpenses } = useExpenseApi()
-  const expenseSectionRef = ref<{ refresh: () => void } | null>(null)
   const showBillImport = ref(false)
   const selectedBillIds = ref<string[]>([])
   const alreadyImportedBillIds = ref<Set<string>>(new Set())
@@ -259,10 +267,18 @@
       billIds: selectedBillIds.value
     })
     showBillImport.value = false
-    if (success) {
-      successToast('Facturas importadas', `Se crearon ${imported} gastos planificados.`)
-      expenseSectionRef.value?.refresh()
+    if (!success) {
+      errorToast('No pudimos importar las facturas', 'Inténtalo otra vez.')
+      return
     }
+    successToast('Facturas importadas', `Se crearon ${imported} gastos planificados.`)
+    // Sin recargar: la lista, los totales y lo gastado se actualizan con lo importado
+    await Promise.all([
+      fetchExpenses(),
+      fetchTransactions(budgetId),
+      fetchTotals(budgetId),
+      refreshSpentAmounts(budgetId)
+    ])
   }
 
   const handleMarkExpenseAsPaid = async (_row: { id: string }) => {
@@ -383,7 +399,13 @@
       <div class="budget-detail__header-info">
         <div class="budget-detail__header-content">
           <div class="budget-detail__header-title">
-            <Heading level="h1" size="2xl" weight="extrabold" class="budget-detail__header-name">
+            <Heading
+              level="h1"
+              size="2xl"
+              weight="extrabold"
+              class="budget-detail__header-name"
+              :title="replaceUnderscoresWithSpaces(plan.name)"
+            >
               {{ replaceUnderscoresWithSpaces(plan.name) }}
             </Heading>
 
@@ -455,9 +477,14 @@
     <div class="budget-detail__layout">
       <div class="budget-detail__main">
         <BudgetInsights :budget-status="planStatus" />
-        <PlannedSavingList :budget-id="budgetId" />
+        <PlannedSavingList :budget-id="budgetId" :savings-percentage="plan?.limits?.savings" />
+        <SavingMonthCard
+          v-if="planStatus !== 'PLANNED'"
+          :budget-id="budgetId"
+          :currency="defaultCurrency"
+          :refresh-key="reservedSavings ?? 0"
+        />
         <ExpensePlannedSection
-          ref="expenseSectionRef"
           :budget-id="budgetId"
           @open-form="openForm"
           @open-bill-import="openBillImport"
@@ -473,7 +500,7 @@
           <Tips
             v-if="planStatus === 'PLANNED' && !hasReceivedIncome"
             icon="show_chart"
-            title="Optimizacion Inteligente"
+            title="Optimización Inteligente"
           >
             El ahorro del {{ plan?.limits?.savings || 0 }}% del
             <strong>({{ formatCurrency(expectedAmount!, defaultCurrency, 2) }})</strong>
@@ -503,17 +530,7 @@
       <SavingDistributionForm
         @on-close="closeSavingDistributionForm"
         @on-success="closeSavingDistributionForm"
-      />
-    </ModalWizard>
-
-    <ModalWizard v-model:show="showIncomeModal">
-      <IncomeForm
-        :budget-id="budgetId"
-        :show-savings-plan-step="true"
-        :savings-plan-required="true"
-        :budget-savings-percentage="plan?.limits?.savings ?? 20"
-        :currency="defaultCurrency"
-        @on-close="showIncomeModal = false"
+        @on-error="onSavingDistributionError"
       />
     </ModalWizard>
 
@@ -575,20 +592,21 @@
       </div>
     </ModalWizard>
   </div>
-  <div v-else class="budget-detail__empty">
-    <Icon name="search_off" class="budget-detail__empty-icon" size="2xl" />
-    <Heading level="h3" color="muted">Presupuesto no encontrado</Heading>
-    <Text size="sm" color="muted">No se encontró un presupuesto con el ID indicado.</Text>
-    <Button
-      variant="ghost"
-      size="sm"
-      icon="arrow_back"
-      class="budget-detail__empty-button"
-      @click="router.push('/dashboard/budget')"
-    >
+  <div v-else-if="isLoadingDetail" class="budget-detail__loading">
+    <div class="budget-detail__skeleton budget-detail__skeleton--header" />
+    <div class="budget-detail__skeleton budget-detail__skeleton--body" />
+    <div class="budget-detail__skeleton budget-detail__skeleton--body" />
+  </div>
+  <EmptyState
+    v-else
+    illustration="no-budget"
+    title="Presupuesto no encontrado"
+    description="No se encontró un presupuesto con el ID indicado."
+  >
+    <Button variant="ghost" size="sm" icon="arrow_back" @click="router.push('/dashboard/budget')">
       Volver a Presupuestos
     </Button>
-  </div>
+  </EmptyState>
 </template>
 
 <style lang="postcss" scoped>
@@ -601,11 +619,11 @@
   }
 
   .budget-detail__header-info {
-    @apply flex items-center gap-2;
+    @apply flex min-w-0 items-center gap-2;
   }
 
   .budget-detail__header-content {
-    @apply flex flex-col;
+    @apply flex min-w-0 flex-col;
   }
 
   .budget-detail__header-title {
@@ -613,7 +631,7 @@
   }
 
   .budget-detail__header-name {
-    @apply leading-tight;
+    @apply line-clamp-2 min-w-0 max-w-full break-words leading-tight;
   }
 
   .budget-detail__header-badges {
@@ -633,7 +651,7 @@
   }
 
   .budget-detail__closed-badge {
-    @apply mx-4 flex items-center gap-2 text-neutral-500;
+    @apply mx-4 flex items-center gap-2 text-neutral-600 dark:text-neutral-400;
   }
 
   .budget-detail__layout {
@@ -666,16 +684,20 @@
     @apply p-3;
   }
 
-  .budget-detail__empty {
-    @apply flex flex-col items-center gap-4 py-20 text-center;
+  .budget-detail__loading {
+    @apply space-y-4;
   }
 
-  .budget-detail__empty-icon {
-    @apply text-slate-400 dark:text-neutral-500;
+  .budget-detail__skeleton {
+    @apply animate-pulse rounded-xl bg-slate-100 dark:bg-slate-700;
   }
 
-  .budget-detail__empty-button {
-    @apply mt-2;
+  .budget-detail__skeleton--header {
+    @apply h-24;
+  }
+
+  .budget-detail__skeleton--body {
+    @apply h-64;
   }
 
   .coming-soon-card {
@@ -694,7 +716,7 @@
   }
 
   .coming-soon-card__description {
-    @apply text-neutral-500;
+    @apply text-neutral-600;
     @apply dark:text-neutral-400;
   }
 
@@ -724,7 +746,7 @@
   }
 
   .bill-import-modal__day {
-    @apply text-xs text-neutral-500 dark:text-neutral-400;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .bill-import-modal__actions {

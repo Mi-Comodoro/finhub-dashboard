@@ -1,9 +1,11 @@
+import { TEXT_LIMITS } from '@/utils/text-limits'
 import type { FormSchema } from '~/components/organisms/forms/Form.vue'
 
 export const groupFieldsSchema = (mode: 'create' | 'edit' = 'create'): FormSchema => ({
   fields: {
     name: {
       type: 'text',
+      maxlength: TEXT_LIMITS.name,
       label: 'Nombre del grupo',
       placeholder: 'Ej. Gastos del hogar',
       required: true,

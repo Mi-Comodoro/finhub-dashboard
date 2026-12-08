@@ -11,8 +11,10 @@
   import { computed } from 'vue'
   import VChart from 'vue-echarts'
 
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import type { Currency } from '@/utils/currency'
   import { formatCompactCurrency, formatCurrency } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
@@ -91,11 +93,11 @@
       axisPointer: {
         type: 'shadow'
       },
-      formatter: (params: Array<{ name: string; value: number }>) => {
+      formatter: tooltipFormatter((params: Array<{ name: string; value: number }>) => {
         const item = params[0]
         if (!item) return ''
         return `${item.name}: <strong>${formatCurrency(Number(item.value || 0), props.currency)}</strong>`
-      }
+      })
     },
     series: [
       {
@@ -112,27 +114,59 @@
 </script>
 
 <template>
-  <div
-    class="rounded-md border border-slate-200 bg-white transition-colors duration-200 dark:border-slate-700 dark:bg-slate-800"
-  >
-    <div class="border-b border-slate-100 px-5 py-4 dark:border-slate-700">
-      <Heading level="h3" size="lg" weight="semibold">Gastos por categoria</Heading>
-      <Text size="sm" color="muted" class="mt-1">
+  <div class="transaction-category-chart">
+    <div class="transaction-category-chart__header">
+      <Heading level="h3" size="lg" weight="semibold">Gastos por categoría</Heading>
+      <Text size="sm" color="muted" class="transaction-category-chart__subtitle">
         Muestra en que categorias se concentra la mayor parte del gasto registrado.
       </Text>
     </div>
 
-    <div class="p-5">
+    <div class="transaction-category-chart__body">
       <ClientOnly v-if="hasData">
-        <VChart :option="chartOption" autoresize class="h-56 w-full" />
+        <VChart :option="chartOption" autoresize class="transaction-category-chart__chart" />
         <template #fallback>
-          <div class="h-56 w-full animate-pulse rounded-md bg-slate-100 dark:bg-slate-700" />
+          <div class="transaction-category-chart__skeleton" />
         </template>
       </ClientOnly>
 
-      <div v-else class="flex h-56 items-center justify-center">
-        <Text size="sm" color="muted">No hay gastos para mostrar esta grafica.</Text>
+      <div v-else class="transaction-category-chart__empty">
+        <EmptyState
+          size="sm"
+          title="Sin gastos por categoría"
+          description="Registra gastos para ver cómo se reparten por categoría."
+        />
       </div>
     </div>
   </div>
 </template>
+
+<style scoped lang="postcss">
+  .transaction-category-chart {
+    @apply rounded-md border border-slate-200 bg-white transition-colors duration-200 dark:border-slate-700 dark:bg-slate-800;
+  }
+
+  .transaction-category-chart__header {
+    @apply border-b border-slate-100 px-5 py-4 dark:border-slate-700;
+  }
+
+  .transaction-category-chart__subtitle {
+    @apply mt-1;
+  }
+
+  .transaction-category-chart__body {
+    @apply p-5;
+  }
+
+  .transaction-category-chart__chart {
+    @apply h-56 w-full;
+  }
+
+  .transaction-category-chart__skeleton {
+    @apply h-56 w-full animate-pulse rounded-md bg-slate-100 dark:bg-slate-700;
+  }
+
+  .transaction-category-chart__empty {
+    @apply flex h-56 items-center justify-center;
+  }
+</style>

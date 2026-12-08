@@ -156,7 +156,7 @@
   }
 
   .plan-status-card__days--ok {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .plan-status-card__days--urgent {
@@ -186,7 +186,7 @@
 
   /* Link */
   .plan-status-card__link {
-    @apply flex items-center gap-1 text-xs font-medium text-primary-600 transition-colors hover:text-primary-800;
+    @apply flex items-center gap-1 text-xs font-medium text-primary-700 transition-colors hover:text-primary-800 dark:text-primary-400;
     @apply dark:text-primary-400 dark:hover:text-primary-300;
   }
 

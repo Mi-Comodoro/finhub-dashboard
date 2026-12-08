@@ -1,6 +1,9 @@
 export interface LegalVersions {
   policyVersion: string
   consentRequired: boolean
+  /** Versiones que se exigen al registrarse (GET /legal/versions) */
+  dataProcessingVersion?: string
+  adultAndTermsVersion?: string
 }
 
 export interface ConsentStatus extends LegalVersions {

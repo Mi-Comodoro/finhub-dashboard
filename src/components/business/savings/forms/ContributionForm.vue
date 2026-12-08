@@ -4,6 +4,7 @@
   import Form from '@/components/organisms/forms/Form.vue'
   import { useToast } from '@/components/organisms/toast/useToast'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
+  import { useSubmitLock } from '@/composables/useSubmitLock'
 
   import { contributionFieldsSchema } from './schema/contribution.fields.schema'
 
@@ -73,6 +74,8 @@
       showToast({ title: 'Error al registrar el aporte', type: 'error' })
     }
   }
+
+  const submitOnce = useSubmitLock(handleSubmit)
 </script>
 
 <template>
@@ -91,7 +94,7 @@
       icon-size="md"
     />
 
-    <Form :schema="formSchema" :model-value="initialData" @submit="handleSubmit">
+    <Form :schema="formSchema" :model-value="initialData" @submit="submitOnce">
       <template #actions>
         <div class="contribution-form__actions">
           <Button type="button" variant="ghost" size="sm" @click.stop="close">Cancelar</Button>

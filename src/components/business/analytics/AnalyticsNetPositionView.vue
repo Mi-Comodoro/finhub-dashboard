@@ -17,6 +17,7 @@
   import { useAnalyticsNetPositionApplication } from '@/composables/application/useAnalyticsNetPositionApplication'
   import { useTheme } from '@/composables/useTheme'
   import { useFinancesStore } from '@/stores/finances.store'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import { formatCompactCurrency, formatCurrency } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
 
@@ -55,13 +56,14 @@
     grid: { left: '2%', right: '2%', top: 16, bottom: '2%', containLabel: true },
     tooltip: {
       trigger: 'axis',
-      formatter: (params: Array<{ seriesName: string; value: number }>) =>
+      formatter: tooltipFormatter((params: Array<{ seriesName: string; value: number }>) =>
         params
           .map(
             p =>
               `${p.seriesName}: <strong>${formatCurrency(Number(p.value ?? 0), currency.value)}</strong>`
           )
           .join('<br/>')
+      )
     },
     xAxis: {
       type: 'category',
@@ -123,7 +125,7 @@
     <div v-else class="net-position-view__content">
       <!-- KPI cards -->
       <div class="net-position-view__kpis">
-        <!-- Activos libres -->
+        <!-- Ingreso menos gastos planificados -->
         <div class="net-position-view__kpi-card net-position-view__kpi-card--primary">
           <div class="net-position-view__kpi-icon net-position-view__kpi-icon--primary">
             <span class="material-symbols-outlined net-position-view__kpi-icon-svg">
@@ -131,14 +133,14 @@
             </span>
           </div>
           <div class="net-position-view__kpi-body">
-            <Text size="xs" color="muted">Libre del presupuesto</Text>
+            <Text size="xs" color="muted">Ingreso menos gastos planificados</Text>
             <p
               :class="['net-position-view__kpi-value', kpiValueClass(netPosition.totalAssets)]"
-              :title="`${formatCurrency(netPosition.totalAssets, currency)} · Ingreso planificado menos gastos planificados del presupuesto activo`"
+              :title="`${formatCurrency(netPosition.totalAssets, currency)} · Ingreso esperado menos gastos planificados del presupuesto activo`"
             >
               {{ formatCompactCurrency(netPosition.totalAssets, currency) }}
             </p>
-            <Text size="xs" color="muted">Ingreso planificado − gastos planificados</Text>
+            <Text size="xs" color="muted">Ingreso esperado − gastos planificados</Text>
           </div>
         </div>
 
@@ -199,7 +201,9 @@
             >
               {{ formatCompactCurrency(netPosition.netPosition, currency) }}
             </p>
-            <p class="net-position-view__kpi-hint">Libre del presupuesto + Por cobrar − Deudas</p>
+            <p class="net-position-view__kpi-hint">
+              Ingreso menos gastos planificados + Por cobrar − Deudas
+            </p>
           </div>
         </div>
       </div>
@@ -213,7 +217,7 @@
       <template v-else-if="debtRatio && debtRatio.totalDebt > 0">
         <div class="net-position-view__ratio-card">
           <div class="net-position-view__ratio-header">
-            <Heading level="h3" size="lg" weight="semibold">Ratio deuda / ingreso</Heading>
+            <Heading level="h3" size="lg" weight="semibold">Carga de deuda</Heading>
             <span
               :class="[
                 'net-position-view__ratio-badge',
@@ -224,7 +228,12 @@
             </span>
           </div>
 
-          <div class="net-position-view__ratio-track">
+          <p v-if="debtRatio.paymentsRegistered === false" class="net-position-view__ratio-hint">
+            Registra la cuota mensual de tus deudas para calcular qué parte de tu ingreso se va en
+            pagarlas.
+          </p>
+
+          <div v-if="debtRatio.paymentsRegistered !== false" class="net-position-view__ratio-track">
             <div
               :class="[
                 'net-position-view__ratio-bar',
@@ -234,10 +243,18 @@
             />
           </div>
 
-          <div class="net-position-view__ratio-meta">
-            <Text size="sm" weight="semibold">{{ debtRatio.ratio.toFixed(1) }}%</Text>
-          </div>
-          <p class="net-position-view__ratio-hint">Deuda total sobre ingreso anual estimado.</p>
+          <template v-if="debtRatio.paymentsRegistered !== false">
+            <div class="net-position-view__ratio-meta">
+              <Text size="sm" weight="semibold">{{ debtRatio.ratio.toFixed(1) }}%</Text>
+            </div>
+            <p class="net-position-view__ratio-hint">
+              Cuotas mensuales de tus deudas sobre tu ingreso mensual.
+            </p>
+          </template>
+          <p v-if="debtRatio.debtToAnnualIncome > 0" class="net-position-view__ratio-hint">
+            Tu deuda total equivale al {{ debtRatio.debtToAnnualIncome.toFixed(1) }}% de tu ingreso
+            anual.
+          </p>
         </div>
 
         <!-- Debt projection chart (only when there's actual payment history) -->
@@ -320,7 +337,7 @@
   }
 
   .analytics-view__empty-description {
-    @apply max-w-xs text-sm text-neutral-500;
+    @apply max-w-xs text-sm text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
@@ -383,7 +400,7 @@
   }
 
   .net-position-view__kpi-icon--primary .net-position-view__kpi-icon-svg {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   .net-position-view__kpi-icon--danger .net-position-view__kpi-icon-svg {
@@ -391,11 +408,11 @@
   }
 
   .net-position-view__kpi-icon--warning .net-position-view__kpi-icon-svg {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .net-position-view__kpi-icon--success .net-position-view__kpi-icon-svg {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .net-position-view__kpi-body {
@@ -417,7 +434,7 @@
   }
 
   .net-position-view__kpi-hint {
-    @apply text-[11px] leading-tight text-neutral-400;
+    @apply text-xs leading-tight text-neutral-600 dark:text-neutral-400;
   }
 
   /* Ratio card */
@@ -484,7 +501,7 @@
   }
 
   .net-position-view__ratio-hint {
-    @apply text-xs text-neutral-500 dark:text-neutral-400;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   /* Chart card */
@@ -504,7 +521,7 @@
   }
 
   .net-position-view__simplified-icon {
-    @apply text-sm leading-none text-neutral-400;
+    @apply text-sm leading-none text-neutral-600 dark:text-neutral-400;
   }
 
   .net-position-view__chart-body {
@@ -534,6 +551,6 @@
   }
 
   .net-position-view__no-debts-icon {
-    @apply shrink-0 text-base leading-none text-success-600;
+    @apply shrink-0 text-base leading-none text-success-700 dark:text-success-400;
   }
 </style>

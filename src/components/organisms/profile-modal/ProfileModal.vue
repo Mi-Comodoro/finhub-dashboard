@@ -179,7 +179,7 @@
             v-model="personalForm.displayName"
             name="displayName"
             label="Nombre para mostrar"
-            placeholder="Como quieres que te llamemos"
+            placeholder="Cómo quieres que te llamemos"
           />
           <Input
             v-model="personalForm.email"
@@ -268,7 +268,7 @@
   }
 
   .profile-modal__avatar {
-    @apply flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-primary-500;
+    @apply flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-primary-700;
   }
 
   .profile-modal__avatar-img {
@@ -285,12 +285,12 @@
   }
 
   .profile-modal__user-email {
-    @apply text-xs text-neutral-500;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
   .profile-modal__close {
-    @apply flex items-center justify-center rounded-lg p-1.5 text-neutral-400 transition-colors;
+    @apply flex items-center justify-center rounded-lg p-1.5 text-neutral-600 transition-colors dark:text-neutral-400;
     @apply hover:bg-neutral-100 hover:text-neutral-600;
     @apply dark:hover:bg-neutral-700 dark:hover:text-neutral-200;
   }

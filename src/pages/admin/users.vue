@@ -33,7 +33,8 @@
     fetchUsers,
     fetchUserDetail,
     changeRole,
-    clearSelectedUser
+    clearSelectedUser,
+    exportUsersCsv
   } = useAdminApplication()
 
   const { success: successToast, error: errorToast } = useFeedback()
@@ -46,9 +47,16 @@
 
   const roleFilterOptions = [
     { value: 'all', label: 'Todos los roles' },
+    { value: 'super_admin', label: 'Super administrador' },
     { value: 'admin', label: 'Administrador' },
     { value: 'user', label: 'Usuario' }
   ]
+
+  const roleBadges = {
+    super_admin: { label: 'Super admin', variant: 'danger' },
+    admin: { label: 'Admin', variant: 'danger' },
+    user: { label: 'Usuario', variant: 'default' }
+  } as const
 
   const statusFilterOptions = [
     { value: 'all', label: 'Todos los estados' },
@@ -92,6 +100,35 @@
   watch([searchQuery, filterRole, filterStatus], () => {
     currentPage.value = 1
   })
+
+  // ── Exportar CSV ───────────────────────────────────────────────────────
+  const isExporting = ref(false)
+  const exportError = ref('')
+
+  // Pide el CSV al servidor con los mismos filtros de la lista y se lo entrega al navegador
+  const handleExport = async () => {
+    isExporting.value = true
+    exportError.value = ''
+    const { success, message, fileName, blob } = await exportUsersCsv({
+      search: searchQuery.value.trim() || undefined,
+      role: filterRole.value === 'all' ? undefined : (filterRole.value as AdminUser['role']),
+      status:
+        filterStatus.value === 'all' ? undefined : (filterStatus.value as 'active' | 'inactive')
+    })
+    isExporting.value = false
+
+    if (!success || !blob) {
+      exportError.value = message ?? 'No se pudo exportar el archivo.'
+      return
+    }
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName
+    link.click()
+    URL.revokeObjectURL(url)
+  }
 
   // ── Detail slideover ───────────────────────────────────────────────────
   const showDetailPanel = ref(false)
@@ -158,6 +195,22 @@
             {{ filteredUsers.length }} de {{ pagination.total }} usuarios
           </Text>
         </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon="download"
+          :loading="isExporting"
+          :disabled="isExporting || isLoading"
+          @click="handleExport"
+        >
+          Exportar CSV
+        </Button>
+      </div>
+
+      <div v-if="exportError" class="admin-users-page__error" role="alert">
+        <Text size="sm" weight="medium" class="admin-users-page__error-text">
+          {{ exportError }}
+        </Text>
       </div>
 
       <div class="admin-users-page__filters">
@@ -212,8 +265,8 @@
                 <Text size="sm" color="muted">{{ user.email }}</Text>
               </td>
               <td class="admin-users-page__td">
-                <Badge :variant="user.role === 'admin' ? 'danger' : 'default'">
-                  {{ user.role === 'admin' ? 'Admin' : 'Usuario' }}
+                <Badge :variant="roleBadges[user.role].variant">
+                  {{ roleBadges[user.role].label }}
                 </Badge>
               </td>
               <td class="admin-users-page__td">
@@ -319,14 +372,17 @@
           </div>
           <div class="admin-users-page__panel-row">
             <Text size="xs" color="muted">Rol actual</Text>
-            <Badge :variant="selectedUser.role === 'admin' ? 'danger' : 'default'">
-              {{ selectedUser.role === 'admin' ? 'Admin' : 'Usuario' }}
+            <Badge :variant="roleBadges[selectedUser.role].variant">
+              {{ roleBadges[selectedUser.role].label }}
             </Badge>
           </div>
 
           <div class="admin-users-page__panel-divider" />
 
-          <div class="admin-users-page__panel-actions">
+          <Text v-if="selectedUser.role === 'super_admin'" size="xs" color="muted">
+            El rol de super administrador no se cambia desde aquí.
+          </Text>
+          <div v-else class="admin-users-page__panel-actions">
             <Text size="xs" weight="bold">Cambiar rol</Text>
             <div class="admin-users-page__panel-role-btns">
               <Button
@@ -401,7 +457,7 @@
   }
 
   .admin-users-page__error {
-    @apply mx-5 mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3;
+    @apply mx-5 my-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3;
     @apply dark:border-red-800 dark:bg-red-900/20;
   }
 
@@ -438,7 +494,7 @@
   }
 
   .admin-users-page__th {
-    @apply border-b border-neutral-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:border-neutral-700 dark:text-neutral-400;
+    @apply border-b border-neutral-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:border-neutral-700 dark:text-neutral-400;
   }
 
   .admin-users-page__tr {
@@ -504,7 +560,7 @@
   }
 
   .users-modal__close {
-    @apply flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-white;
+    @apply flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-white;
   }
 
   .users-modal__actions {

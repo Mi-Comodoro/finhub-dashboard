@@ -37,7 +37,7 @@
   <Card variant="elevated" class-name="account-info-section">
     <div class="account-info-section__header">
       <div class="account-info-section__header-main">
-        <IconBadge icon="security" container-class="bg-purple-100 text-purple-600" />
+        <IconBadge icon="security" container-class="bg-secondary-100 text-secondary-600" />
         <Heading level="h2" size="lg" weight="semibold" class-name="account-info-section__title">
           Estado de la Cuenta
         </Heading>
@@ -70,7 +70,7 @@
             ESTADO
           </Label>
           <StatusIndicator
-            class="uppercase"
+            class="account-info-section__status"
             size="lg"
             :status="accountInfo.status === 'active' ? 'default' : 'inactive'"
           >
@@ -83,7 +83,7 @@
           </Label>
           <p class="account-info-section__expiration">
             <span class="">
-              <Icon name="event" class="mr-1 text-secondary-500" size="md" />
+              <Icon name="event" class="account-info-section__expiration-icon" size="md" />
             </span>
             {{ accountInfo.expirationDate }}
           </p>
@@ -101,7 +101,7 @@
 
 <style lang="postcss" scoped>
   .account-info-section__header {
-    @apply flex items-center justify-between border-b border-neutral-100 p-6;
+    @apply flex items-center justify-between border-b border-neutral-100 p-6 dark:border-neutral-700;
   }
 
   .account-info-section__header-main {
@@ -109,7 +109,7 @@
   }
 
   .account-info-section__title {
-    @apply text-neutral-900;
+    @apply text-neutral-900 dark:text-neutral-100;
   }
 
   .account-info-section__content {
@@ -125,7 +125,7 @@
   }
 
   .account-info-section__field-label {
-    @apply text-sm font-bold text-neutral-500;
+    @apply text-sm font-bold text-neutral-600 dark:text-neutral-400;
   }
 
   .account-info-section__field-value {
@@ -145,7 +145,15 @@
   }
 
   .account-info-section__expiration {
-    @apply flex items-center gap-1 font-bold text-neutral-900;
+    @apply flex items-center gap-1 font-bold text-neutral-900 dark:text-neutral-100;
+  }
+
+  .account-info-section__status {
+    @apply uppercase;
+  }
+
+  .account-info-section__expiration-icon {
+    @apply mr-1 text-secondary-500;
   }
 
   .account-info-section__progress {
@@ -153,6 +161,6 @@
   }
 
   .account-info-section__progress-text {
-    @apply text-sm text-neutral-900;
+    @apply text-sm text-neutral-900 dark:text-neutral-100;
   }
 </style>

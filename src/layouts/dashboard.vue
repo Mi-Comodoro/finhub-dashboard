@@ -1,17 +1,28 @@
 <!-- layouts/dashboard.vue -->
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, provide } from 'vue'
+  import { THEME_KEY } from 'vue-echarts'
 
+  import BudgetNotActiveModal from '@/components/business/budget/BudgetNotActiveModal.vue'
   import PolicyUpdateModal from '@/components/business/legal/PolicyUpdateModal.vue'
   import DeletionBanner from '@/components/business/privacy/DeletionBanner.vue'
   import DashboardHeader from '@/components/organisms/header/DashboardHeader.vue'
   import DashboardSidebar from '@/components/organisms/sidebar/DashboardSidebar.vue'
+  import { useBudgetNotActiveModal } from '@/composables/application/useBudgetNotActiveModal'
   import { useNotificationsApplication } from '@/composables/application/useNotificationsApplication'
   import { useNotificationsSocket } from '@/composables/useNotificationsSocket'
   import { useSidebar } from '@/composables/useSidebar'
+  import { useTheme } from '@/composables/useTheme'
   import { useTimezone } from '@/composables/useTimezone'
+  import { CHART_DARK_THEME, CHART_LIGHT_THEME } from '@/utils/chart-theme'
 
   const sidebar = useSidebar()
+  // Todas las gráficas (ECharts) siguen el modo claro u oscuro de la app
+  const { isDark } = useTheme()
+  provide(
+    THEME_KEY,
+    computed(() => (isDark.value ? CHART_DARK_THEME : CHART_LIGHT_THEME))
+  )
   // Sincroniza la zona horaria del usuario con DateUtils
   useTimezone()
 
@@ -19,6 +30,12 @@
     get: () => sidebar.isOpen.value,
     set: val => (sidebar.isOpen.value = val)
   })
+
+  const { isOpen: isBudgetNotActiveOpen, close: closeBudgetNotActive } = useBudgetNotActiveModal()
+  const goToBudget = async () => {
+    closeBudgetNotActive()
+    await navigateTo('/dashboard/budget')
+  }
 
   const { loadNotifications } = useNotificationsApplication()
   const { connect } = useNotificationsSocket()
@@ -31,14 +48,17 @@
 
 <template>
   <div class="dashboard-layout">
-    <div class="relative z-[50]">
+    <div class="dashboard-layout__overlay">
       <ClientOnly>
-        <div class="pointer-events-none fixed inset-0 z-[100]">
+        <div class="dashboard-layout__overlay-inner">
           <ToastContainer />
           <!-- Ahora v-model sí podrá cambiar el valor de isOpen -->
           <Slideover v-model:open="isOpen">
-            <div class="pointer-events-auto h-full w-64 bg-white dark:bg-slate-900">
-              <DashboardSidebar class="!flex h-full w-full" @navigate="sidebar.close" />
+            <div class="dashboard-layout__slideover">
+              <DashboardSidebar
+                class="dashboard-layout__mobile-sidebar"
+                @navigate="sidebar.close"
+              />
             </div>
           </Slideover>
         </div>
@@ -71,6 +91,11 @@
 
     <!-- Last in the DOM: it must stay above any other modal -->
     <ClientOnly>
+      <BudgetNotActiveModal
+        :show="isBudgetNotActiveOpen"
+        @close="closeBudgetNotActive"
+        @go-to-budget="goToBudget"
+      />
       <PolicyUpdateModal />
     </ClientOnly>
   </div>
@@ -80,6 +105,22 @@
   .dashboard-layout {
     @apply fixed inset-0 flex h-screen w-screen overflow-hidden;
     background-color: var(--surface-base);
+  }
+
+  .dashboard-layout__overlay {
+    @apply relative z-[50];
+  }
+
+  .dashboard-layout__overlay-inner {
+    @apply pointer-events-none fixed inset-0 z-[100];
+  }
+
+  .dashboard-layout__slideover {
+    @apply pointer-events-auto h-full w-64 bg-white dark:bg-slate-900;
+  }
+
+  .dashboard-layout__mobile-sidebar {
+    @apply !flex h-full w-full;
   }
 
   .dashboard-container {

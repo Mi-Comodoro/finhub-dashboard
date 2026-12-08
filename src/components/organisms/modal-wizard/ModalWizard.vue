@@ -15,9 +15,17 @@
 
   const modalRef = ref<HTMLElement | null>(null)
 
-  onMounted(() => {
+  // El componente vive montado y el v-if va dentro: el foco y el bloqueo del scroll siguen a `show`,
+  // no al montaje (si no, Escape no cerraba el modal y el scroll quedaba bloqueado con el modal cerrado)
+  const syncOpenState = async (open: boolean) => {
+    document.body.classList.toggle('overflow-hidden', open)
+    if (!open) return
+    await nextTick()
     modalRef.value?.focus()
-    document.body.classList.add('overflow-hidden')
+  }
+
+  onMounted(() => {
+    if (props.show) syncOpenState(true)
   })
 
   onUnmounted(() => {
@@ -35,9 +43,10 @@
 
   watch(
     () => props.show,
-    () => {
+    open => {
       isDirty.value = false
       showDiscardConfirm.value = false
+      syncOpenState(open)
     }
   )
 

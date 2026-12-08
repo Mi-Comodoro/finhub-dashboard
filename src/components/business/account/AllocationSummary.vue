@@ -33,7 +33,7 @@
   <div class="allocation-summary">
     <FinancialProgressCard
       :title="'Ahorro esperado'"
-      :subtitle="'Basado en tu seleccion'"
+      :subtitle="'Basado en tu selección'"
       :amount="savingsAmount"
       icon-name="account_balance"
       icon-text-class="text-primary-100"
@@ -44,7 +44,7 @@
       show-progressbar
     />
     <FinancialProgressCard
-      :title="'Proyeccion'"
+      :title="'Proyección'"
       :subtitle="'Basado en tus Metas'"
       :amount="sumAmountTarget(goalsProgress)"
       icon-name="savings"

@@ -154,7 +154,7 @@
     @apply mb-2 text-3xl;
   }
   .modal-notification__title-icon--success {
-    @apply bg-success-100 text-success-600;
+    @apply bg-success-100 text-success-700 dark:text-success-400;
   }
 
   .modal-notification__title-icon--error {
@@ -166,7 +166,7 @@
   }
 
   .modal-notification__title-icon--warning {
-    @apply bg-warning-100 text-warning-600;
+    @apply bg-warning-100 text-warning-700 dark:text-warning-400;
   }
   .modal-notification__content {
     @apply w-full text-center;
@@ -179,6 +179,6 @@
   }
 
   .modal-notification__close {
-    @apply absolute right-2 top-2 cursor-pointer border-none bg-transparent text-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200;
+    @apply absolute right-2 top-2 cursor-pointer border-none bg-transparent text-xl text-slate-600 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200;
   }
 </style>

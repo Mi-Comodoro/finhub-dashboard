@@ -34,7 +34,7 @@
 
   const {
     createTransaction,
-    createTransactionWithSavingsPlan,
+    createUnplannedIncome,
     getAvailableBalance,
     validateSufficientBalance
   } = useTransactionApplication()
@@ -114,7 +114,7 @@
   })
 
   const cardSubTitle = computed(() => {
-    if (selectedType.value === 'income') return 'Registra un ingreso recibido.'
+    if (selectedType.value === 'income') return 'Registra un ingreso que ya recibiste.'
     if (selectedType.value === 'expense') return 'Registra un gasto realizado.'
     if (selectedType.value === 'saving') return 'Registra un aporte a tu meta de ahorro.'
     return 'Selecciona el tipo de movimiento a registrar.'
@@ -182,14 +182,19 @@
     )
     if (valid) return true
 
+    const titles = {
+      'no-income': 'Falta registrar un ingreso',
+      insufficient: 'Todavía no alcanza el saldo',
+      unavailable: 'No pudimos revisar tu saldo'
+    }
     const descriptions = {
-      'no-income':
-        'Aún no has registrado ingresos en este presupuesto. Registra un ingreso primero.',
-      insufficient: `Tu saldo disponible es ${formatCurrency(balance, props.currency)} y el monto es ${formatCurrency(amount, props.currency)}.`,
-      unavailable: 'No pudimos verificar tu saldo disponible. Inténtalo de nuevo.'
+      'no-income': 'Para registrar gastos, primero registra el ingreso del mes.',
+      insufficient: `Tienes ${formatCurrency(balance, props.currency)} disponibles y el monto es de ${formatCurrency(amount, props.currency)}. Puedes registrar un monto menor.`,
+      unavailable:
+        'No pudimos revisar tu saldo en este momento. Inténtalo de nuevo en unos segundos.'
     }
     show({
-      title: reason === 'unavailable' ? 'No se pudo validar el saldo' : 'Saldo insuficiente',
+      title: titles[reason ?? 'unavailable'],
       description: descriptions[reason ?? 'unavailable'],
       type: 'error'
     })
@@ -223,7 +228,8 @@
       const date = data['date'] as Date | string | null
       const description = data['description'] ? String(data['description']) : undefined
 
-      if ((type === 'expense' || type === 'saving') && !(await ensureSufficientBalance(amount))) {
+      // El aporte a una meta lo valida el servidor: la parte que cubre su plan ya está separada
+      if (type === 'expense' && !(await ensureSufficientBalance(amount))) {
         return
       }
 
@@ -272,7 +278,7 @@
       } else {
         const budgetId = effectiveBudgetId.value
         const categoryId = String(data['categoryId'] ?? '')
-        const { success, message } = await createTransaction({
+        const { success, message, budgetNotActive } = await createTransaction({
           type: type as 'income' | 'expense',
           amount,
           transactionDate: toDateString(date),
@@ -292,7 +298,7 @@
             type: 'success'
           })
           emit('onClose')
-        } else {
+        } else if (!budgetNotActive) {
           show({
             title: 'Error al guardar',
             description: message ?? 'No se pudo registrar el movimiento. Inténtalo de nuevo.',
@@ -315,34 +321,25 @@
       const amount = Number(data['amount'] ?? 0)
       const date = data['date'] as Date | string | null
       const description = data['description'] ? String(data['description']) : undefined
-      const budgetId = effectiveBudgetId.value
       const categoryId = data['categoryId'] ? String(data['categoryId']) : undefined
+      const budgetId = effectiveBudgetId.value
 
-      const transactionPayload = {
-        type: 'income' as const,
-        amount,
-        transactionDate: toDateString(date),
-        description,
-        source: 'manual',
-        budgetId,
-        categoryId
-      }
-
-      let success = false
-      let failureReason: string | undefined
-
-      if (createSavingsPlan.value) {
-        const result = await createTransactionWithSavingsPlan(
-          transactionPayload,
-          props.budgetSavingsPercentage ?? 20
-        )
-        success = result.success
-        failureReason = result.message
-      } else {
-        const result = await createTransaction(transactionPayload)
-        success = result.success
-        failureReason = result.message
-      }
+      // Un solo paso: el servidor guarda el ingreso y, si se pide, su plan de ahorro
+      const {
+        success,
+        message: failureReason,
+        budgetNotActive: notActive
+      } = await createUnplannedIncome(
+        {
+          amount,
+          source: description?.trim() || 'manual',
+          budgetId,
+          date: toDateString(date),
+          categoryId,
+          description: description?.trim() || undefined
+        },
+        createSavingsPlan.value
+      )
 
       if (success) {
         const msg = createSavingsPlan.value
@@ -350,7 +347,7 @@
           : 'Ingreso registrado correctamente.'
         show({ title: 'Ingreso registrado', description: msg, type: 'success' })
         emit('onClose')
-      } else {
+      } else if (!notActive) {
         show({
           title: 'Error al guardar',
           description: failureReason ?? 'No se pudo registrar el ingreso. Inténtalo de nuevo.',
@@ -467,7 +464,7 @@
   }
 
   .quick-transaction-form__balance {
-    @apply mb-3 text-xs text-neutral-500 dark:text-neutral-400;
+    @apply mb-3 text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .quick-transaction-form__actions {
@@ -491,7 +488,7 @@
   }
 
   .quick-transaction-form__toggle-btn {
-    @apply px-4 py-1.5 text-sm font-medium text-neutral-500 transition-colors;
+    @apply px-4 py-1.5 text-sm font-medium text-neutral-600 transition-colors dark:text-neutral-400;
   }
 
   .quick-transaction-form__toggle-btn--active {
@@ -503,7 +500,7 @@
   }
 
   .quick-transaction-form__savings-icon {
-    @apply mt-0.5 shrink-0 text-primary-600;
+    @apply mt-0.5 shrink-0 text-primary-700 dark:text-primary-400;
   }
 
   .quick-transaction-form__savings-text {

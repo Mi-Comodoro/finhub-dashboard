@@ -1,7 +1,8 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { onMounted, ref } from 'vue'
 
   import SignupForm from '@/components/organisms/forms/SignupForm.vue'
+  import { useBetaInvitation } from '@/composables/application/useBetaInvitation'
 
   // Define page metadata - use login layout
   definePageMeta({
@@ -14,6 +15,37 @@
   ]
 
   const showSignup = ref(false)
+
+  // Closed beta: the invitation link is /?invite=<token>. It opens the sign-up with the invited email.
+  const route = useRoute()
+  const { capture, restore, invitedEmail } = useBetaInvitation()
+  const invitationError = ref<{ title: string; message: string } | null>(null)
+
+  onMounted(async () => {
+    const invite = typeof route.query.invite === 'string' ? route.query.invite : null
+
+    if (invite) {
+      const result = await capture(invite)
+      if (result.success) showSignup.value = true
+      else if (result.invalid) {
+        invitationError.value = {
+          title: 'Invitación no válida',
+          message: `${result.error} Pide una nueva en micomodoro.com.`
+        }
+      } else {
+        invitationError.value = {
+          title: 'No pudimos comprobar tu invitación',
+          message: 'Quedó guardada: recarga la página en unos minutos.'
+        }
+      }
+      // The token should not stay in the address bar
+      await navigateTo({ path: '/', query: {} }, { replace: true })
+      return
+    }
+
+    await restore()
+    if (invitedEmail.value) showSignup.value = true
+  })
 </script>
 
 <template>
@@ -35,7 +67,13 @@
         <div class="login-page__content">
           <!-- Logo -->
           <div class="login-page__logo">
-            <Heading level="h1" size="3xl" weight="extrabold" class="drop-shadow-lg" color="white">
+            <Heading
+              level="h1"
+              size="3xl"
+              weight="extrabold"
+              class="login-page__logo-title"
+              color="white"
+            >
               Mi Comodoro
             </Heading>
           </div>
@@ -53,14 +91,14 @@
               sub-title-color="white"
               sub-title-size="sm"
               sub-title-weight="light"
-              class="max-w-lg"
+              class="login-page__intro"
             />
 
             <div class="login-page__features">
               <ul v-for="(item, index) in items" :key="index">
                 <li class="login-page__feature-item">
                   <span class="login-page__check">✓</span>
-                  <Text class="text-white/90" size="sm">{{ item.item }}</Text>
+                  <Text class="login-page__feature-text" size="sm">{{ item.item }}</Text>
                 </li>
               </ul>
             </div>
@@ -71,6 +109,9 @@
       <!-- Panel Derecho -->
       <div class="login-page__right">
         <div class="login-page__right-body">
+          <AlertBanner v-if="invitationError" variant="danger" :title="invitationError.title">
+            {{ invitationError.message }}
+          </AlertBanner>
           <LoginForm v-if="!showSignup" />
           <div v-if="!showSignup" class="login-page__signup-prompt">
             <Text size="sm" color="muted">¿No tienes una cuenta?</Text>
@@ -86,7 +127,7 @@
         <div class="login-page__footer">
           <p class="login-page__footer-text">
             Desarrollado por
-            <span class="ml-2 inline-block">
+            <span class="login-page__footer-logo-wrapper">
               <img
                 src="@/assets/svg/V2MIGUELALVAREZ.svg"
                 alt="Miguel Alvarez"
@@ -101,6 +142,22 @@
 </template>
 
 <style scoped lang="postcss">
+  .login-page__logo-title {
+    @apply drop-shadow-lg;
+  }
+
+  .login-page__intro {
+    @apply max-w-lg;
+  }
+
+  .login-page__feature-text {
+    @apply text-white/90;
+  }
+
+  .login-page__footer-logo-wrapper {
+    @apply ml-2 inline-block;
+  }
+
   .login-page {
     @apply flex h-screen items-center justify-center overflow-hidden;
     @apply bg-gradient-to-br from-neutral-50 to-teal-50;
@@ -202,7 +259,7 @@
   }
 
   .login-page__signup-link {
-    @apply font-semibold text-teal-600 transition-colors duration-200;
+    @apply font-semibold text-primary-700 transition-colors duration-200 dark:text-primary-400;
     @apply text-sm;
     @apply hover:text-teal-700;
     @apply dark:text-teal-400 dark:hover:text-teal-300;
@@ -219,7 +276,7 @@
 
   .login-page__footer-text {
     @apply flex items-center justify-center;
-    @apply text-sm text-neutral-500;
+    @apply text-sm text-neutral-600 dark:text-neutral-400;
 
     @apply dark:text-neutral-400;
   }

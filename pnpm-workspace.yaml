@@ -9,3 +9,7 @@ allowBuilds:
 
 overrides:
   "@grpc/grpc-js": ">=1.13.6"
+  # node-tar < 8 (7 alertas altas; llega por nuxt > nitropack > @vercel/nft > @mapbox/node-pre-gyp, solo en la compilación)
+  tar: "^8.0.0"
+  # minimatch >= 7 y < 11.0.1 (denegación de servicio; solo herramientas de desarrollo: vue-tsc y typescript-eslint)
+  "minimatch@>=7.0.0 <11.0.1": "^11.0.1"

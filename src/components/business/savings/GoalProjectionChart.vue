@@ -17,8 +17,9 @@
 
   import Text from '@/components/atoms/typography/Text.vue'
   import { useTheme } from '@/composables/useTheme'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import type { Currency } from '@/utils/currency'
-  import { formatCurrency } from '@/utils/currency'
+  import { formatCompactCurrency, formatCurrency } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
 
   use([
@@ -110,34 +111,36 @@
     ]
     return Array.from({ length: props.periods }, (_, i) => {
       const monthNum = ((start - 1 + i) % 12) + 1
-      return monthNames[monthNum - 1]
+      return monthNames[monthNum - 1] ?? ''
     })
   })
 
   const chartOption = computed<EChartsOption>(() => ({
     tooltip: {
       trigger: 'axis',
-      formatter: (
-        params: Array<{ seriesName: string; value: number; color: string; axisValue: string }>
-      ) => {
-        let html = `<div style="font-weight:600;margin-bottom:6px">${params[0]?.axisValue}</div>`
-        params.forEach(p => {
-          html += `<div style="margin:3px 0">
+      formatter: tooltipFormatter(
+        (
+          params: Array<{ seriesName: string; value: number; color: string; axisValue: string }>
+        ) => {
+          let html = `<div style="font-weight:600;margin-bottom:6px">${params[0]?.axisValue}</div>`
+          params.forEach(p => {
+            html += `<div style="margin:3px 0">
             <span style="display:inline-block;width:8px;height:8px;border-radius:50%;
               background:${p.color};margin-right:6px"></span>
             ${p.seriesName}: <strong>${formatCurrency(p.value, props.currency)}</strong>
           </div>`
-        })
-        if (params.length === 2) {
-          const diff = (params[1]?.value ?? 0) - (params[0]?.value ?? 0)
-          if (diff > 0) {
-            html += `<div style="margin-top:4px;color:#14b8a6;font-size:11px">
+          })
+          if (params.length === 2) {
+            const diff = (params[1]?.value ?? 0) - (params[0]?.value ?? 0)
+            if (diff > 0) {
+              html += `<div style="margin-top:4px;color:#0f766e;font-size:12px">
               +${formatCurrency(diff, props.currency)} por interés
             </div>`
+            }
           }
+          return html
         }
-        return html
-      }
+      )
     },
     legend: {
       data: ['Solo aportes', 'Con interés compuesto'],
@@ -161,15 +164,7 @@
       axisLabel: {
         color: chartAxisColor.value,
         formatter: (v: number) => {
-          const abs = Math.abs(v)
-          const sign = v < 0 ? '-' : ''
-          if (abs >= 1_000_000) {
-            return `${sign}$${(abs / 1_000_000).toFixed(2)}M`
-          }
-          if (abs >= 1_000) {
-            return `${sign}$${(abs / 1_000).toFixed(2)}K`
-          }
-          return `${sign}$${abs.toFixed(0)}`
+          return formatCompactCurrency(v, 'COP')
         }
       }
     },
@@ -227,15 +222,27 @@
 <template>
   <div v-if="hasData" class="projection-chart">
     <ClientOnly>
-      <VChart :option="chartOption" autoresize class="h-72 w-full" />
+      <VChart :option="chartOption" autoresize class="projection-chart__chart" />
       <template #fallback>
-        <div class="h-72 w-full animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-700" />
+        <div class="projection-chart__skeleton" />
       </template>
     </ClientOnly>
   </div>
-  <div v-else class="flex h-72 items-center justify-center">
+  <div v-else class="projection-chart__empty">
     <Text size="sm" color="muted">Realiza tu primer aporte para ver la proyección.</Text>
   </div>
 </template>
 
-<style scoped lang="postcss"></style>
+<style scoped lang="postcss">
+  .projection-chart__chart {
+    @apply h-72 w-full;
+  }
+
+  .projection-chart__skeleton {
+    @apply h-72 w-full animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-700;
+  }
+
+  .projection-chart__empty {
+    @apply flex h-72 items-center justify-center;
+  }
+</style>

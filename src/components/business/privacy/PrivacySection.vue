@@ -102,8 +102,8 @@
         <div>
           <Text size="sm" weight="semibold">Eliminar mi cuenta</Text>
           <Text size="xs" color="muted">
-            Tus datos se borran de forma permanente. Los conservamos hasta 90 días por si cambias de
-            opinión.
+            Tu cuenta se desactiva en cuanto lo pides y puedes reactivarla durante 30 días. A más
+            tardar al cumplirse ese plazo, borramos tus datos de forma permanente.
           </Text>
         </div>
         <Button
@@ -167,7 +167,7 @@
   }
 
   .privacy-section__icon {
-    @apply shrink-0 text-xl text-primary-600;
+    @apply shrink-0 text-xl text-primary-700 dark:text-primary-400;
   }
 
   .privacy-section__body {
@@ -194,7 +194,7 @@
   }
 
   .privacy-section__link {
-    @apply text-primary-600 underline underline-offset-2;
+    @apply text-primary-700 underline underline-offset-2 dark:text-primary-400;
     @apply hover:text-primary-700;
     @apply dark:text-primary-400;
   }

@@ -1,6 +1,8 @@
 <script lang="ts" setup>
   import { computed, reactive, watch } from 'vue'
 
+  import { formatCurrency } from '@/utils/currency'
+
   import type { StackedProgressBarProps } from './types/stacked.types'
 
   const props = defineProps<StackedProgressBarProps>()
@@ -47,11 +49,7 @@
   function toMoney(pct: number): string {
     if (!props.totalIncome) return `${pct}%`
     const amount = (props.totalIncome * pct) / 100
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      maximumFractionDigits: 0
-    }).format(amount)
+    return formatCurrency(amount, 'COP')
   }
 </script>
 
@@ -198,10 +196,10 @@
     @apply text-xs font-semibold;
   }
   .allocation-amounts__item--needs {
-    @apply text-primary-600;
+    @apply text-primary-700 dark:text-primary-400;
   }
   .allocation-amounts__item--wants {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
   .allocation-amounts__item--savings {
     @apply text-secondary-700;
@@ -242,7 +240,7 @@
     @apply text-secondary-700;
   }
   .allocation-slider__money {
-    @apply text-xs font-normal text-neutral-500;
+    @apply text-xs font-normal text-neutral-600 dark:text-neutral-400;
   }
   .allocation-slider__range {
     @apply h-2 w-full cursor-pointer appearance-none rounded-lg bg-neutral-200;
@@ -254,7 +252,7 @@
     accent-color: theme('colors.success.500');
   }
   .allocation-slider__hint {
-    @apply text-xs italic text-neutral-400;
+    @apply text-xs italic text-neutral-600 dark:text-neutral-400;
   }
   .allocation-slider__readonly-bar {
     @apply h-2 w-full overflow-hidden rounded-lg bg-neutral-200;

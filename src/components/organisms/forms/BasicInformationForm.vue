@@ -264,13 +264,13 @@
       <!-- Teléfono -->
       <div class="form-field">
         <Label variant="form" size="sm" weight="bold" color="black" require>Teléfono</Label>
-        <div class="flex gap-2">
+        <div class="basic-information-form__phone-row">
           <Select
             v-model="formModel.dialCode"
             name="dialCode"
             :options="DIAL_CODE_OPTIONS"
             placeholder="+57"
-            class="w-32 flex-shrink-0"
+            class="basic-information-form__dial-code"
           />
           <div class="phone-input-wrapper">
             <Input
@@ -306,7 +306,7 @@
           required
           @update:model-value="validateField('gender')"
         />
-        <Text as="p" size="xs" color="muted" class="mt-1">
+        <Text as="p" size="xs" color="muted" class="basic-information-form__hint">
           Nos ayuda a personalizar tu experiencia
         </Text>
       </div>
@@ -340,7 +340,7 @@
 
   .handle-input__at {
     @apply flex items-center border-r border-neutral-300 bg-neutral-50 px-3;
-    @apply select-none font-mono text-sm font-bold text-primary-600;
+    @apply select-none font-mono text-sm font-bold text-primary-700 dark:text-primary-400;
     @apply dark:border-neutral-600 dark:bg-neutral-700 dark:text-primary-400;
   }
 
@@ -359,12 +359,24 @@
   }
 
   .handle-info__icon {
-    @apply mt-px flex-shrink-0 text-sm text-neutral-400;
+    @apply mt-px flex-shrink-0 text-sm text-neutral-600 dark:text-neutral-400;
     font-size: 14px;
   }
 
   .handle-info__text {
-    @apply text-xs leading-relaxed text-neutral-500;
+    @apply text-xs leading-relaxed text-neutral-600 dark:text-neutral-400;
+  }
+
+  .basic-information-form__phone-row {
+    @apply flex gap-2;
+  }
+
+  .basic-information-form__dial-code {
+    @apply w-32 flex-shrink-0;
+  }
+
+  .basic-information-form__hint {
+    @apply mt-1;
   }
 
   /* ── Phone ── */
@@ -381,6 +393,6 @@
   }
 
   .phone-status__icon--ok {
-    @apply text-base text-success-600;
+    @apply text-base text-success-700 dark:text-success-400;
   }
 </style>

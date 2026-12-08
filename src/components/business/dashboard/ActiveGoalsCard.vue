@@ -110,15 +110,15 @@
   }
 
   .goals-card__goal-pct--mid {
-    @apply text-warning-600;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .goals-card__goal-pct--done {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .goals-card__goal-name {
-    @apply truncate text-xs text-slate-400;
+    @apply truncate text-xs text-slate-600 dark:text-slate-400;
   }
 
   .goals-card__view-all {
@@ -127,10 +127,10 @@
   }
 
   .goals-card__view-all-icon {
-    @apply text-base font-extrabold leading-tight text-slate-400 transition-colors group-hover:text-primary-500;
+    @apply text-base font-extrabold leading-tight text-slate-600 transition-colors group-hover:text-primary-700 dark:text-slate-400 dark:group-hover:text-primary-400;
   }
 
   .goals-card__view-all-label {
-    @apply truncate text-xs text-slate-400;
+    @apply truncate text-xs text-slate-600 dark:text-slate-400;
   }
 </style>

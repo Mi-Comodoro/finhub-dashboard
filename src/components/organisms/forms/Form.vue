@@ -29,7 +29,7 @@
     badge?: string
     icon?: string
   }
-  type commonField = string | number | boolean | Date | null
+  type commonField = string | number | boolean | Date | null | readonly unknown[]
   export interface FieldSchema {
     type:
       | 'text'
@@ -49,6 +49,9 @@
     pattern?: RegExp
     errorMessage?: string
     prefix?: string
+    maxlength?: number
+    /** Tope de un slider de porcentaje */
+    max?: number
     options?: FieldOption[]
 
     size?: 'sm' | 'md'
@@ -66,7 +69,7 @@
     summaryAction?: string
   }
 
-  const props = defineProps<{ schema: FormSchema; modelValue?: Record<string, commonField> }>()
+  const props = defineProps<{ schema: FormSchema; modelValue?: Record<string, unknown> }>()
   const emit = defineEmits(['submit', 'update:modelValue', 'update:isValid'])
   const formData = reactive<Record<string, commonField>>({})
   const errors = reactive<Record<string, string>>({})
@@ -168,7 +171,7 @@
         const incomingValue = newValue?.[key]
 
         if (incomingValue !== undefined) {
-          formData[key] = incomingValue
+          formData[key] = incomingValue as commonField
         } else if (!(key in formData)) {
           // solo si no existe aún
           switch (field.type) {
@@ -247,6 +250,7 @@
                 :required="isFieldRequired(fieldKey)"
                 :pattern="schema.fields[fieldKey]!.pattern"
                 :prefix="schema.fields[fieldKey]!.prefix"
+                :maxlength="schema.fields[fieldKey]!.maxlength"
                 :error="errors[fieldKey]"
               />
 
@@ -266,7 +270,10 @@
                 :options="schema.fields[fieldKey]?.options!"
               />
 
-              <div v-else-if="schema.fields[fieldKey]!.type === 'date'" class="flex-1 flex-col">
+              <div
+                v-else-if="schema.fields[fieldKey]!.type === 'date'"
+                class="form-base__date-field"
+              >
                 <DatePickerInput
                   v-model="formData[fieldKey]! as Date"
                   mode="single"
@@ -275,7 +282,10 @@
                 />
               </div>
 
-              <div v-else-if="schema.fields[fieldKey]!.type === 'switch'" class="pt-5">
+              <div
+                v-else-if="schema.fields[fieldKey]!.type === 'switch'"
+                class="form-base__switch-field"
+              >
                 <SwitchToggle
                   v-model="formData[fieldKey] as boolean"
                   :label="schema.fields[fieldKey]!.label"
@@ -292,6 +302,7 @@
                 :label="schema.fields[fieldKey]!.label"
                 :required="isFieldRequired(fieldKey)"
                 :pattern="schema.fields[fieldKey]!.pattern"
+                :maxlength="schema.fields[fieldKey]!.maxlength"
                 :error="errors[fieldKey]"
                 :error-message="schema.fields[fieldKey]!.errorMessage"
                 :placeholder="schema.fields[fieldKey]!.placeholder ?? 'Describe el gasto...'"
@@ -299,7 +310,8 @@
               <RangeSlider
                 v-else-if="schema.fields[fieldKey]!.type === 'slider-percentage'"
                 v-model="formData[fieldKey] as number"
-                label="Porcentaje de Distribucion"
+                label="Porcentaje de Distribución"
+                :max="schema.fields[fieldKey]!.max"
               />
 
               <template v-else-if="schema.fields[fieldKey]!.type === 'radio-card'">
@@ -351,6 +363,14 @@
 </template>
 
 <style scoped lang="postcss">
+  .form-base__date-field {
+    @apply flex-1 flex-col;
+  }
+
+  .form-base__switch-field {
+    @apply pt-5;
+  }
+
   .form-base {
     @apply flex min-h-0 flex-1 flex-col;
   }

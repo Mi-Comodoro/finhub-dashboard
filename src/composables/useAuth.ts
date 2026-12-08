@@ -4,20 +4,26 @@ import { computed, ref } from 'vue'
 import { SESSION_DURATION } from '@/common/constants'
 import { useAuthApi } from '@/composables/api/useAuthApi'
 import { useUserApi } from '@/composables/api/useUserApi'
+import { useBetaInvitation } from '@/composables/application/useBetaInvitation'
 import { useSessionWatcher } from '@/composables/useSessionWatcher'
 import { useAuthStore } from '@/stores/auth.store'
 import { useBudgetStore } from '@/stores/budget.store'
 import { useFinancesStore } from '@/stores/finances.store'
-import { useModalStore } from '@/stores/modal.store'
 import { useUserStore } from '@/stores/user.store'
 import type { FirebasePlugin } from '@/types/firebase'
+import type { SignupConsentsPayload } from '@/types/legal.types'
 
 // Google credentials kept in memory while the person accepts the data policy (new accounts only),
 // so the Google popup does not have to be shown twice.
 let pendingGoogle: { idToken: string; name: string } | null = null
 
-const isConsentRequired = (err: unknown): boolean =>
-  (err as { data?: { data?: { code?: string } } } | null)?.data?.data?.code === 'CONSENT_REQUIRED'
+const errorCode = (err: unknown): string | undefined =>
+  (err as { data?: { data?: { code?: string } } } | null)?.data?.data?.code
+
+const isConsentRequired = (err: unknown): boolean => errorCode(err) === 'CONSENT_REQUIRED'
+
+// The version the person saw is no longer the current one: the texts must be reloaded
+const isConsentOutdated = (err: unknown): boolean => errorCode(err) === 'CONSENT_VERSION_OUTDATED'
 
 export const useAuth = () => {
   const error = ref('')
@@ -30,17 +36,20 @@ export const useAuth = () => {
   const { startWatcher, stopWatcher } = useSessionWatcher()
   const authApi = useAuthApi()
   const userApi = useUserApi()
+  // Closed beta: the invitation the person arrived with is sent when the account is created
+  const invitation = useBetaInvitation()
 
   const isAuthenticated = computed(() => authStore.isAuthenticated)
 
   const getReadableError = (err: unknown) => {
-    if (err instanceof Error && err.message) {
-      return err.message
-    }
-
+    // The BFF reason goes first: on a failed request err.message is the technical $fetch text
     if (typeof err === 'object' && err !== null && 'data' in err) {
       const data = (err as { data?: { message?: string } }).data
       if (data?.message) return data.message
+    }
+
+    if (err instanceof Error && err.message) {
+      return err.message
     }
 
     return 'Error de autenticación con Google'
@@ -120,20 +129,29 @@ export const useAuth = () => {
     }
   }
 
-  const signup = async (data: {
-    email: string
-    password: string
-    name: string
-    displayName?: string
-    handle?: string
-    phone?: string
-    gender?: string
-    country?: string
-  }): Promise<{ onboardingStatus: string; success: boolean }> => {
+  const signup = async (
+    data: {
+      email: string
+      password: string
+      name: string
+      displayName?: string
+      handle?: string
+      phone?: string
+      gender?: string
+      country?: string
+    } & Partial<SignupConsentsPayload>
+  ): Promise<{
+    onboardingStatus: string
+    success: boolean
+    consentOutdated?: boolean
+  }> => {
     error.value = ''
 
     try {
-      const { success, result: res } = await authApi.signup(data)
+      const { success, result: res } = await authApi.signup({
+        ...data,
+        ...(invitation.token.value ? { inviteToken: invitation.token.value } : {})
+      })
 
       if (!success || !res) {
         error.value = 'Error al crear la cuenta'
@@ -141,6 +159,8 @@ export const useAuth = () => {
       }
 
       authStore.setAccountType(res.accountType)
+      // The invitation was used: it will not work again
+      invitation.clear()
 
       const onboardingStatus = await populateSessionFromServer(res.expiresAt)
 
@@ -161,15 +181,24 @@ export const useAuth = () => {
         raw?.data?.message ??
         (err instanceof Error ? err.message : null) ??
         'Error al crear la cuenta'
-      return { success: false, onboardingStatus: 'PENDING' }
+      return {
+        success: false,
+        onboardingStatus: 'PENDING',
+        ...(isConsentOutdated(err) ? { consentOutdated: true } : {})
+      }
     }
   }
 
   const loginWithGoogle = async (
-    acceptedPolicyVersion?: string
-  ): Promise<{ onboardingStatus: string; success: boolean; consentRequired?: boolean }> => {
+    consents?: SignupConsentsPayload
+  ): Promise<{
+    onboardingStatus: string
+    success: boolean
+    consentRequired?: boolean
+    consentOutdated?: boolean
+  }> => {
     error.value = ''
-    let credentials = acceptedPolicyVersion ? pendingGoogle : null
+    let credentials = consents ? pendingGoogle : null
 
     try {
       if (!credentials) {
@@ -191,7 +220,8 @@ export const useAuth = () => {
         credentials.idToken,
         credentials.name,
         undefined,
-        acceptedPolicyVersion
+        consents,
+        invitation.token.value ?? undefined
       )
 
       if (!success || !res) {
@@ -199,6 +229,7 @@ export const useAuth = () => {
       }
 
       pendingGoogle = null
+      invitation.clear()
       authStore.setAccountType(res.accountType)
 
       // Pequeño delay para asegurar que las cookies se propaguen desde el server al cliente
@@ -215,6 +246,18 @@ export const useAuth = () => {
         // New account: ask for the authorization and retry with the same Google credentials
         pendingGoogle = credentials
         return { success: false, onboardingStatus: 'PENDING', consentRequired: true }
+      }
+
+      if (isConsentOutdated(err) && credentials) {
+        // Keep the Google credentials: after reloading the texts the person accepts again
+        pendingGoogle = credentials
+        error.value = getReadableError(err)
+        return {
+          success: false,
+          onboardingStatus: 'PENDING',
+          consentRequired: true,
+          consentOutdated: true
+        }
       }
 
       pendingGoogle = null
@@ -274,24 +317,15 @@ export const useAuth = () => {
     }
   }
 
+  /**
+   * Avisa de que la sesión expiró sin destruir la pantalla actual: el aviso (banner) deja
+   * decidir cuándo volver a iniciar sesión. Se conserva el nombre por compatibilidad.
+   */
   const triggerSessionExpiredModal = () => {
     if (!import.meta.client) return
     stopWatcher()
-    const modalStore = useModalStore()
-    if (modalStore.state.show) return
-    modalStore.showModal('warning', {
-      title: 'Sesión expirada',
-      message: 'Tu sesión ha expirado. Por favor inicia sesión nuevamente.',
-      actionLabel: 'Aceptar',
-      onAction: async () => {
-        await clearAllState()
-        navigateTo('/')
-      },
-      onClose: async () => {
-        await clearAllState()
-        navigateTo('/')
-      }
-    })
+    if (authStore.sessionAlert?.kind === 'expired') return
+    authStore.setSessionAlert({ kind: 'expired', expiresAtMs: Date.now() })
   }
 
   const observeAuth = async (): Promise<void> => {
@@ -316,6 +350,7 @@ export const useAuth = () => {
     observeAuth,
     populateSessionFromServer,
     triggerSessionExpiredModal,
+    clearAllState,
     user,
     error
   }

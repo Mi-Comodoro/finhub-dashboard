@@ -5,6 +5,7 @@ import { useSession } from '@/composables/useSession'
 import { useAuthStore } from '@/stores/auth.store'
 import { useBudgetStore } from '@/stores/budget.store'
 import { useModalStore } from '@/stores/modal.store'
+import { ONBOARDING_DRAFT_KEY } from '~/common/constants'
 import type { OnboardingFormData } from '~/types/ui'
 export const useSetupApplication = () => {
   const authStore = useAuthStore()
@@ -23,6 +24,9 @@ export const useSetupApplication = () => {
   const budgetWarningMessage = ref('')
   const budgetNextMessage = ref('')
   const budgetMissingMessage = ref('')
+  // Cuando el único presupuesto encontrado ya está cerrado, la persona debe crear el del mes actual
+  const needsNewBudget = ref(false)
+  const newBudgetLabel = ref('')
 
   const resetBudgetFallback = () => {
     isUsingPreviousBudget.value = false
@@ -30,6 +34,8 @@ export const useSetupApplication = () => {
     budgetWarningMessage.value = ''
     budgetNextMessage.value = ''
     budgetMissingMessage.value = ''
+    needsNewBudget.value = false
+    newBudgetLabel.value = ''
   }
 
   const getPreviousPeriod = () => {
@@ -83,6 +89,17 @@ export const useSetupApplication = () => {
     if (!previousBudget) return null
 
     isUsingPreviousBudget.value = true
+
+    if (previousBudget.status === 'CLOSED') {
+      const monthName = (period: { month: number; year: number }) =>
+        new Date(period.year, period.month - 1, 1).toLocaleDateString('es', { month: 'long' })
+      const current = getCurrentPeriod()
+      needsNewBudget.value = true
+      newBudgetLabel.value = `Crear presupuesto de ${monthName(current)}`
+      budgetWarningMessage.value = `Tu presupuesto de ${monthName(previousPeriod)} de ${previousPeriod.year} ya está cerrado. Crea el de ${monthName(current)} de ${current.year} para seguir registrando movimientos.`
+      return previousBudget.id
+    }
+
     budgetWarningMessage.value =
       'No encontramos un presupuesto para el mes actual. Te mostramos el del mes anterior para que puedas revisarlo, cerrarlo y crear manualmente el nuevo periodo.'
 
@@ -98,9 +115,9 @@ export const useSetupApplication = () => {
   }
   const handleCompleteSetup = async (data: OnboardingFormData) => {
     const success = await completeOnboarding(data)
-    openOnboarding.value = false
 
     if (!success) {
+      // El wizard sigue abierto con lo que la persona ya llenó, para reintentar
       showModal('error', {
         title: 'Error al Completar Onboarding',
         message:
@@ -109,6 +126,13 @@ export const useSetupApplication = () => {
         actionLabel: undefined
       })
       return
+    }
+
+    openOnboarding.value = false
+    try {
+      sessionStorage.removeItem(ONBOARDING_DRAFT_KEY)
+    } catch {
+      // sessionStorage bloqueado: no hay borrador que limpiar
     }
 
     showModal('success', {
@@ -164,6 +188,8 @@ export const useSetupApplication = () => {
     budgetMissingMessage,
     budgetWarningMessage,
     budgetNextMessage,
+    needsNewBudget,
+    newBudgetLabel,
     currentBudgetId,
     isUsingPreviousBudget,
     isUsingNextBudget,

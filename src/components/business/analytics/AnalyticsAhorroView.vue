@@ -16,6 +16,7 @@
   import { useAnalyticsSavingsTrendApplication } from '@/composables/application/useAnalyticsSavingsTrendApplication'
   import type { useAnalyticsPeriod } from '@/composables/useAnalyticsPeriod'
   import { useTheme } from '@/composables/useTheme'
+  import { tooltipFormatter } from '@/utils/chart-tooltip'
   import { formatCompactCurrency, formatCurrency } from '@/utils/currency'
   import { CHART_COLORS } from '@/utils/design-tokens'
 
@@ -47,12 +48,15 @@
     grid: { left: '2%', right: '2%', top: 16, bottom: '2%', containLabel: true },
     tooltip: {
       trigger: 'axis',
-      formatter: (params: Array<{ axisValue: string; value: number }>) =>
-        `${params[0].axisValue}: <strong>${formatCurrency(Number(params[0].value ?? 0), currency.value)}</strong>`
+      formatter: tooltipFormatter((params: Array<{ axisValue: string; value: number }>) => {
+        const item = params[0]
+        if (!item) return ''
+        return `${item.axisValue}: <strong>${formatCurrency(Number(item.value ?? 0), currency.value)}</strong>`
+      })
     },
     xAxis: {
       type: 'category',
-      data: savingsByMonth.value.map(m => m.label),
+      data: savingsByMonth.value.map(m => m.label ?? ''),
       axisTick: { show: false },
       axisLine: { lineStyle: { color: chartGridColor.value } },
       axisLabel: { color: chartAxisColor.value, fontSize: 12 }
@@ -236,11 +240,11 @@
   }
 
   .ahorro-view__kpi-icon--warning .ahorro-view__kpi-icon-svg {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
   }
 
   .ahorro-view__kpi-icon--success .ahorro-view__kpi-icon-svg {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .ahorro-view__kpi-content {
@@ -308,12 +312,12 @@
   }
 
   .analytics-view__empty-description {
-    @apply max-w-xs text-sm text-neutral-500;
+    @apply max-w-xs text-sm text-neutral-600 dark:text-neutral-400;
     @apply dark:text-neutral-400;
   }
 
   .analytics-view__empty-cta {
-    @apply text-sm font-medium text-primary-600 underline dark:text-primary-400;
+    @apply text-sm font-medium text-primary-700 underline dark:text-primary-400;
   }
 
   .ahorro-insight {
@@ -322,6 +326,6 @@
   }
 
   .ahorro-insight__icon {
-    @apply shrink-0 text-base leading-none text-warning-600;
+    @apply shrink-0 text-base leading-none text-warning-700 dark:text-warning-400;
   }
 </style>

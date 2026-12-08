@@ -1,5 +1,10 @@
 import { fileURLToPath } from 'node:url'
 
+import { resolveLegalConfig } from './src/common/constants/legal-defaults'
+
+// Datos legales: reales por variable; por defecto solo en app-dev/local (ver legal-defaults.ts)
+const legal = resolveLegalConfig(process.env, process.env.NODE_ENV === 'development')
+
 const resolvePath = (relativePath: string) => fileURLToPath(new URL(relativePath, import.meta.url))
 
 export default defineNuxtConfig({
@@ -9,8 +14,24 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-05-26',
 
   routeRules: {
+    // Cabeceras básicas contra clickjacking y sniffing; la política CSP completa queda pendiente (Firebase y fuentes propias)
+    '/**': {
+      headers: {
+        'x-content-type-options': 'nosniff',
+        'x-frame-options': 'DENY',
+        'referrer-policy': 'strict-origin-when-cross-origin',
+        'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()'
+      }
+    },
     '/dashboard/debts': { redirect: '/dashboard/accounts' },
-    '/dashboard/receivables': { redirect: '/dashboard/accounts' }
+    '/dashboard/receivables': { redirect: '/dashboard/accounts' },
+    // Los datos del usuario se cargan en el cliente: renderizar en el servidor pintaba «Usuario» y un avatar vacío
+    '/dashboard/profile': { ssr: false },
+    '/dashboard/settings': { ssr: false },
+    // El rol y los datos de admin solo existen en el cliente: renderizar en el servidor causaba errores de hidratación
+    '/admin/**': { ssr: false, headers: { 'x-robots-tag': 'noindex, nofollow' } },
+    // Las páginas con sesión no deben aparecer en buscadores
+    '/dashboard/**': { headers: { 'x-robots-tag': 'noindex, nofollow' } }
   },
 
   app: {
@@ -21,7 +42,12 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content: 'Control financiero personal inteligente'
-        }
+        },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: 'Mi Comodoro' },
+        { property: 'og:title', content: 'Mi Comodoro' },
+        { property: 'og:description', content: 'Control financiero personal inteligente' },
+        { property: 'og:locale', content: 'es_CO' }
       ],
       link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.png' }]
     }
@@ -48,7 +74,14 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:3005/api/v1',
-      wsBase: process.env.NUXT_PUBLIC_WS_BASE || 'http://localhost:3005'
+      wsBase: process.env.NUXT_PUBLIC_WS_BASE || 'http://localhost:3005',
+      // Datos legales del registro: variables reales o, solo en app-dev/local, los valores por defecto
+      legalControllerName: legal.controllerName,
+      legalContactEmail: legal.contactEmail,
+      legalPrivacyUrl: legal.privacyUrl,
+      legalTermsUrl: legal.termsUrl,
+      // true si alguno de los 4 viene del valor por defecto: la UI avisa que son datos provisionales
+      legalUsingDefaults: legal.usingDefaults
     },
     FB_API_KEY: process.env.FB_API_KEY,
     FB_AUTH_DOMAIN: process.env.FB_AUTH_DOMAIN,

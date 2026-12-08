@@ -2,7 +2,9 @@
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
   import Badge from '@/components/atoms/badge/Badge.vue'
+  import type { BadgeVariant } from '@/components/atoms/badge/types/badge.types'
   import Button from '@/components/atoms/button/Button.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import Input from '@/components/molecules/input/Input.vue'
@@ -90,7 +92,7 @@
   const showDeleteModal = ref(false)
   const categoryToDelete = ref<CategoriesData | null>(null)
 
-  const typeVariantMap: Record<string, string> = {
+  const typeVariantMap: Record<string, BadgeVariant> = {
     income: 'primary',
     expense: 'danger',
     savings: 'warning'
@@ -224,7 +226,7 @@
             name="category-search"
             :model-value="searchQuery"
             placeholder="Buscar por nombre..."
-            @update:model-value="val => (searchQuery = val)"
+            @update:model-value="(val: string) => (searchQuery = val)"
           />
         </div>
         <div class="admin-categories-page__filter-selects">
@@ -232,13 +234,13 @@
             name="filter-type"
             :model-value="filterType"
             :options="typeFilterOptions"
-            @update:model-value="val => (filterType = String(val))"
+            @update:model-value="(val: string) => (filterType = String(val))"
           />
           <Select
             name="filter-status"
             :model-value="filterStatus"
             :options="statusFilterOptions"
-            @update:model-value="val => (filterStatus = String(val))"
+            @update:model-value="(val: string) => (filterStatus = String(val))"
           />
         </div>
       </div>
@@ -296,13 +298,18 @@
             </tr>
             <tr v-if="paginatedCategories.length === 0">
               <td colspan="6" class="admin-categories-page__td--empty">
-                <Text size="sm" color="muted">
-                  {{
-                    searchQuery || filterType !== 'all' || filterStatus !== 'all'
-                      ? 'Sin resultados para los filtros aplicados'
-                      : 'No hay categorías registradas'
-                  }}
-                </Text>
+                <EmptyState
+                  v-if="searchQuery || filterType !== 'all' || filterStatus !== 'all'"
+                  size="sm"
+                  title="Sin resultados"
+                  description="Ningún registro coincide con los filtros aplicados."
+                />
+                <EmptyState
+                  v-else
+                  size="sm"
+                  title="Sin categorías registrados"
+                  description="Cuando se creen aparecerán en esta tabla."
+                />
               </td>
             </tr>
           </tbody>
@@ -351,7 +358,7 @@
             placeholder="Nombre de la categoría"
             :model-value="form.name"
             required
-            @update:model-value="val => (form.name = String(val))"
+            @update:model-value="(val: string) => (form.name = String(val))"
           />
 
           <Select
@@ -360,7 +367,7 @@
             :model-value="form.type"
             :options="typeFormOptions"
             required
-            @update:model-value="val => (form.type = String(val))"
+            @update:model-value="(val: string) => (form.type = String(val))"
           />
 
           <Select
@@ -369,7 +376,7 @@
             label="Cubo"
             :model-value="form.bucket"
             :options="bucketFormOptions"
-            @update:model-value="val => (form.bucket = String(val))"
+            @update:model-value="(val: string) => (form.bucket = String(val))"
           />
 
           <div class="cat-modal__toggle-field">
@@ -467,7 +474,7 @@
   }
 
   .admin-categories-page__th {
-    @apply border-b border-neutral-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:border-neutral-700 dark:text-neutral-400;
+    @apply border-b border-neutral-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-600 dark:border-neutral-700 dark:text-neutral-400;
   }
 
   .admin-categories-page__tr {
@@ -479,7 +486,7 @@
   }
 
   .admin-categories-page__td--empty {
-    @apply px-5 py-12 text-center;
+    @apply px-5 py-2 text-center;
   }
 
   .admin-categories-page__actions {
@@ -500,7 +507,7 @@
   }
 
   .cat-modal__close {
-    @apply flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-white;
+    @apply flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-white;
   }
 
   .cat-modal__form {

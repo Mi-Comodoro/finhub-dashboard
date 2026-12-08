@@ -6,6 +6,7 @@
   import type { Column } from '@/components/organisms/datatable/types'
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import { useActiveBudgetApplication } from '@/composables/application/useActiveBudgetApplication'
+  import { useBudgetEditable } from '@/composables/application/useBudgetEditable'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
   import { useTransactionApplication } from '@/composables/application/useTransactionApplication'
   import { useTransactionFiltersPresenter } from '@/composables/presenters/useTransactionFiltersPresenter'
@@ -65,6 +66,15 @@
   const isBudgetPending = computed(
     () => !!selectedBudgetStatus.value && selectedBudgetStatus.value === 'PLANNED'
   )
+  // Closed, or active but from a past month (same rule as the server)
+  const { isEditableById, hintById } = useBudgetEditable()
+  const isBudgetEditable = computed(() => isEditableById(budgetSelect.value))
+  const blockHint = computed(() =>
+    isBudgetEditable.value ? undefined : hintById(budgetSelect.value)
+  )
+  const isBudgetClosed = computed(
+    () => !isBudgetEditable.value && !isBudgetPending.value && !!selectedBudgetStatus.value
+  )
   const isActivatingBudget = ref(false)
 
   const goToSavingsSetup = () => navigateTo('/dashboard/goals')
@@ -73,7 +83,7 @@
     if (isActivatingBudget.value) return
     isActivatingBudget.value = true
     try {
-      const { success, blocked } = await activate(budgetSelect.value)
+      const { success, blocked, message } = await activate(budgetSelect.value)
       if (blocked) {
         await goToSavingsSetup()
         return
@@ -82,7 +92,7 @@
         successToast('Presupuesto activado', 'Ya puedes registrar ingresos y gastos.')
         await loadInitialData(financeId.value, new Date().getFullYear())
       } else {
-        errorToast('No se pudo activar', 'Inténtalo de nuevo en unos segundos.')
+        errorToast('No se pudo activar', message ?? 'Inténtalo de nuevo en unos segundos.')
       }
     } finally {
       isActivatingBudget.value = false
@@ -176,6 +186,8 @@
   )
 
   // --- Tabla ---
+  const INTEREST_HINT =
+    'Lo que gana tu cuenta de ahorro. Crece dentro de la meta y no suma a tu Disponible.'
   const columns: Column[] = [
     { key: 'transactionDate', label: 'Fecha', type: 'date', bold: true },
     { key: 'flow', label: 'Origen / destino' },
@@ -341,7 +353,8 @@
           variant="primary"
           size="sm"
           icon="add"
-          :disabled="isBudgetPending"
+          :disabled="!isBudgetEditable"
+          :title="blockHint"
           @click="openQuickModal"
         >
           Nueva transacción
@@ -359,12 +372,31 @@
       @go-to-setup="goToSavingsSetup"
     />
 
+    <AlertBanner
+      v-if="isBudgetClosed"
+      title="No hay presupuesto activo"
+      variant="warning"
+      icon="warning"
+    >
+      <Text size="sm" color="warning">
+        El presupuesto seleccionado está cerrado o vencido. Crea el del mes actual para registrar
+        movimientos.
+      </Text>
+      <Button variant="primary" size="sm" @click="navigateTo('/dashboard/budget?crear=1')">
+        Ir a Presupuestos
+      </Button>
+    </AlertBanner>
+
     <div v-if="!isLoading && budgetPlans.length === 0" class="transactions-page__empty">
       <EmptyState
         title="No hay presupuesto activo"
         description="Crea un presupuesto para este mes para comenzar a registrar tus movimientos"
         illustration="no-transactions"
-      />
+      >
+        <Button variant="primary" size="sm" @click="navigateTo('/dashboard/budget')">
+          Ir a Presupuestos
+        </Button>
+      </EmptyState>
     </div>
 
     <template v-else>
@@ -420,15 +452,14 @@
                 {{ row.destination.detail }}
               </span>
             </div>
-            <Badge v-if="!row.plannedIncomeId && row.type === 'income'" size="xs">
-              No planificado
-            </Badge>
+            <Badge v-if="!row.plannedIncomeId && row.type === 'income'" size="xs">Adicional</Badge>
           </div>
         </template>
 
         <template #cell-type="{ value }">
           <Badge
             :variant="value === 'income' ? 'success' : value === 'expense' ? 'danger' : 'warning'"
+            :title="value === 'interest' ? INTEREST_HINT : undefined"
           >
             {{ translate[value] ?? value }}
           </Badge>
@@ -453,6 +484,8 @@
               size="sm"
               icon="edit"
               icon-only
+              :disabled="!isBudgetEditable"
+              :title="blockHint"
               @click="handleEditTransaction(row)"
             />
 
@@ -461,6 +494,8 @@
               size="sm"
               icon="delete"
               icon-only
+              :disabled="!isBudgetEditable"
+              :title="blockHint"
               @click="handleDeleteTransaction(row)"
             />
           </div>
@@ -612,7 +647,9 @@
               {{
                 selectedTransaction.plannedIncomeId || selectedTransaction.plannedExpenseId
                   ? 'Planificada'
-                  : 'No planificada'
+                  : selectedTransaction.type === 'income'
+                    ? 'Ingreso adicional'
+                    : 'No planificada'
               }}
             </Text>
           </div>
@@ -633,6 +670,8 @@
             variant="primary"
             size="sm"
             icon="edit"
+            :disabled="!isBudgetEditable"
+            :title="blockHint"
             @click="handleEditFromDetails(selectedTransaction)"
           >
             Editar
@@ -649,7 +688,7 @@
   }
 
   .transactions-page__header {
-    @apply flex items-center justify-between;
+    @apply flex flex-wrap items-center justify-between gap-3;
   }
 
   .transactions-page__title-row {
@@ -661,7 +700,7 @@
   }
 
   .transactions-page__header-actions {
-    @apply flex items-center gap-2;
+    @apply flex flex-wrap items-center gap-2;
   }
 
   .transactions-page__empty {
@@ -693,11 +732,11 @@
   }
 
   .transactions-page__endpoint-detail {
-    @apply max-w-36 truncate text-xs text-slate-500 dark:text-neutral-400;
+    @apply max-w-36 truncate text-xs text-slate-600 dark:text-neutral-400;
   }
 
   .transactions-page__flow-icon {
-    @apply text-base text-slate-400 dark:text-neutral-500;
+    @apply text-base text-slate-600 dark:text-neutral-400;
   }
 
   .transactions-page__footer {
@@ -733,7 +772,7 @@
   }
 
   .transaction-detail__flow-icon {
-    @apply text-xl text-slate-400 dark:text-neutral-500;
+    @apply text-xl text-slate-600 dark:text-neutral-400;
   }
 
   .transaction-detail__grid {

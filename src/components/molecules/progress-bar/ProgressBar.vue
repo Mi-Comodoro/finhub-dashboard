@@ -96,11 +96,11 @@
   <div class="progress-bar-container" :class="sizeClasses">
     <!-- Header Row: Step Counter and Percentage -->
     <div class="progress-header">
-      <div class="flex items-center gap-2">
+      <div class="progress-bar__heading-group">
         <div v-if="currentStep && totalSteps" class="step-counter">
           paso {{ currentStep }} de {{ totalSteps }}
         </div>
-        <Heading v-else color="muted" class="font-semibold uppercase">{{ displayTitle }}</Heading>
+        <Heading v-else color="muted" class="progress-bar__title">{{ displayTitle }}</Heading>
         <p class="step-name">{{ currentStepName }}</p>
       </div>
 
@@ -118,7 +118,15 @@
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="postcss">
+  .progress-bar__heading-group {
+    @apply flex items-center gap-2;
+  }
+
+  .progress-bar__title {
+    @apply font-semibold uppercase;
+  }
+
   .progress-bar-container {
     @apply relative my-2 w-full;
   }
@@ -129,11 +137,11 @@
   }
 
   .step-counter {
-    @apply text-sm font-semibold uppercase text-neutral-500 dark:text-neutral-400;
+    @apply text-sm font-semibold uppercase text-neutral-600 dark:text-neutral-400;
   }
 
   .percentage-label {
-    @apply text-sm font-medium text-neutral-500 dark:text-neutral-400;
+    @apply text-sm font-medium text-neutral-600 dark:text-neutral-400;
   }
 
   /* Progress Bar Track */
@@ -179,7 +187,7 @@
 
   /* Step Name */
   .step-name {
-    @apply text-sm font-semibold uppercase text-neutral-500;
+    @apply text-sm font-semibold uppercase text-neutral-600 dark:text-neutral-400;
   }
 
   /*   .progress-bar--sm .step-name {

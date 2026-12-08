@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onMounted, ref } from 'vue'
 
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import { useAccountApi } from '@/composables/api/useAccountApi'
   import type { AccountRateHistory } from '@/types/api'
 
@@ -72,9 +73,12 @@
       <Text size="xs" color="muted">Cargando historial...</Text>
     </div>
 
-    <div v-else-if="history.length === 0" class="rate-timeline__empty">
-      <Text size="xs" color="muted">Sin cambios registrados</Text>
-    </div>
+    <EmptyState
+      v-else-if="history.length === 0"
+      size="sm"
+      title="Sin cambios registrados"
+      description="Aquí verás el historial de cambios de la tasa."
+    />
 
     <div v-else class="rate-timeline__list">
       <div v-for="entry in visibleHistory" :key="entry.id" class="rate-timeline__entry">
@@ -113,10 +117,6 @@
     @apply py-2;
   }
 
-  .rate-timeline__empty {
-    @apply py-2;
-  }
-
   .rate-timeline__list {
     @apply flex flex-col gap-1;
   }
@@ -134,7 +134,7 @@
   }
 
   .rate-timeline__change--up {
-    @apply text-success-600 dark:text-success-400;
+    @apply text-success-700 dark:text-success-400;
   }
 
   .rate-timeline__change--down {

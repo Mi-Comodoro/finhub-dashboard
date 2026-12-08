@@ -11,6 +11,7 @@
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import { useAccountsPayableApplication } from '@/composables/application/useAccountsPayableApplication'
   import { useAccountsReceivableApplication } from '@/composables/application/useAccountsReceivableApplication'
+  import { useAnalyticsApplication } from '@/composables/application/useAnalyticsApplication'
   import { useBudgetActions } from '@/composables/application/useBudgetActions'
   import { useFeedback } from '@/composables/useFeedBack'
   import { useTheme } from '@/composables/useTheme'
@@ -208,12 +209,21 @@
     loadingAccounts: isLoadingPayable,
     loadingSummary: isLoadingPayableSummary,
     currency: payableCurrency,
-    ratioStatus,
     byTypeChartData,
     createAccount: createPayable,
     updateAccount: updatePayable,
     deleteAccount: deletePayable
   } = useAccountsPayableApplication()
+
+  // La carga de deuda sale del puntaje de salud financiera: una sola medida en toda la app
+  const { healthScore, healthScorePending } = useAnalyticsApplication()
+  const debtBurden = computed(() => healthScore.value?.debtRatio ?? null)
+  const debtBurdenColor = computed<'default' | 'primary' | 'warning' | 'danger'>(() => {
+    const badge = debtBurden.value?.badge
+    if (badge === 'success' || badge === 'primary') return 'primary'
+    if (badge === 'warning' || badge === 'danger') return badge
+    return 'default'
+  })
 
   const showPayableForm = ref(false)
   const isPayableFormLoading = ref(false)
@@ -239,6 +249,7 @@
   }
 
   const handlePayableFormSuccess = async (dto: CreateAccountPayableDto) => {
+    if (isPayableFormLoading.value) return
     isPayableFormLoading.value = true
     try {
       if (selectedPayable.value) {
@@ -247,6 +258,8 @@
         await createPayable(dto)
       }
       showPayableForm.value = false
+    } catch {
+      errorToast('No se pudo guardar la deuda', 'Revisa los datos e inténtalo de nuevo.')
     } finally {
       isPayableFormLoading.value = false
     }
@@ -523,7 +536,11 @@
           title="Sin cobros registrados"
           description="Registra el dinero que te deben para hacer seguimiento."
           illustration="no-transactions"
-        />
+        >
+          <Button variant="primary" size="sm" icon="add" @click="openCreateReceivable">
+            Agregar cobro
+          </Button>
+        </EmptyState>
       </div>
     </section>
 
@@ -557,14 +574,18 @@
           </Heading>
         </div>
 
-        <div class="accounts-page__kpi-box" :class="`accounts-page__kpi-box--${ratioStatus.color}`">
-          <Text size="xs" color="muted">Ratio deuda/ingreso</Text>
-          <div v-if="isLoadingPayableSummary" class="accounts-page__kpi-skeleton" />
+        <div class="accounts-page__kpi-box" :class="`accounts-page__kpi-box--${debtBurdenColor}`">
+          <Text size="xs" color="muted">Carga de deuda</Text>
+          <div v-if="healthScorePending" class="accounts-page__kpi-skeleton" />
+          <template v-else-if="debtBurden?.paymentsRegistered === false">
+            <Heading level="h2" size="xl" weight="extrabold">—</Heading>
+            <Badge variant="warning">Faltan las cuotas</Badge>
+          </template>
           <template v-else>
             <Heading level="h2" size="xl" weight="extrabold">
-              {{ ((payableSummary?.debtToIncomeRatio ?? 0) * 100).toFixed(1) }}%
+              {{ (debtBurden?.ratio ?? 0).toFixed(1) }}%
             </Heading>
-            <Badge :variant="ratioStatus.color">{{ ratioStatus.label }}</Badge>
+            <Badge :variant="debtBurdenColor">{{ debtBurden?.label ?? 'Neutro' }}</Badge>
           </template>
         </div>
 
@@ -609,7 +630,11 @@
           title="Sin deudas registradas"
           description="Agrega tus préstamos, tarjetas y otros compromisos."
           illustration="no-transactions"
-        />
+        >
+          <Button variant="primary" size="sm" icon="add" @click="openCreatePayable">
+            Agregar deuda
+          </Button>
+        </EmptyState>
 
         <template v-else>
           <div
@@ -803,11 +828,11 @@
   }
 
   .accounts-page__kpi-icon {
-    @apply text-2xl text-primary-600;
+    @apply text-2xl text-primary-700 dark:text-primary-400;
   }
 
   .accounts-page__kpi-icon--warning {
-    @apply text-2xl text-warning-600 dark:text-warning-400;
+    @apply text-2xl text-warning-700 dark:text-warning-400;
   }
 
   .accounts-page__kpi-icon--danger {

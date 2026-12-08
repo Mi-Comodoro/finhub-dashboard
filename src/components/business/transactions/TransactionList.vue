@@ -2,7 +2,7 @@
   import { computed, onMounted, watch } from 'vue'
 
   import Card from '@/components/atoms/card/Card.vue'
-  import Icon from '@/components/atoms/icons/Icon.vue'
+  import EmptyState from '@/components/atoms/empty-state/EmptyState.vue'
   import Heading from '@/components/atoms/typography/Heading.vue'
   import Text from '@/components/atoms/typography/Text.vue'
   import { useTransactionApplication } from '@/composables/application/useTransactionApplication'
@@ -77,7 +77,7 @@
 </script>
 
 <template>
-  <SectionCard icon="swap_vertical_circle" icon-variant="primary" title="Ultimas Transacciones">
+  <SectionCard icon="swap_vertical_circle" icon-variant="primary" title="Últimas Transacciones">
     <template v-if="isLoading">
       <div class="transaction-list__loading">
         <div v-for="index in 4" :key="index" class="transaction-list__skeleton">
@@ -88,13 +88,12 @@
       </div>
     </template>
 
-    <div v-else-if="items.length === 0" class="transaction-list__empty">
-      <Icon name="receipt_long" size="2xl" class="transaction-list__empty-icon" />
-      <Heading level="h3" size="lg" color="muted">No hay transacciones</Heading>
-      <Text size="sm" color="muted">
-        Las transacciones asociadas a este presupuesto aparecerán en esta lista.
-      </Text>
-    </div>
+    <EmptyState
+      v-else-if="items.length === 0"
+      size="sm"
+      title="Sin transacciones"
+      description="Las transacciones asociadas a este presupuesto aparecerán en esta lista."
+    />
 
     <div v-else class="transaction-list__items">
       <Card v-for="item in items" :key="item.id" class-name="!p-3" class="transaction-list__card">
@@ -119,9 +118,6 @@
               :class="getFormattedAmount(item).colorClass"
             >
               {{ getFormattedAmount(item).text }}
-              <span class="transaction-list__currency" :class="getFormattedAmount(item).colorClass">
-                {{ currency }}
-              </span>
             </Text>
           </div>
         </div>
@@ -151,14 +147,6 @@
 
   .transaction-list__skeleton-text {
     @apply h-3 w-24 rounded bg-slate-200;
-  }
-
-  .transaction-list__empty {
-    @apply flex flex-col items-center gap-3 py-10 text-center;
-  }
-
-  .transaction-list__empty-icon {
-    @apply text-slate-300;
   }
 
   .transaction-list__items {
@@ -191,9 +179,5 @@
 
   .transaction-list__amount-text {
     @apply whitespace-nowrap;
-  }
-
-  .transaction-list__currency {
-    @apply text-xs uppercase;
   }
 </style>

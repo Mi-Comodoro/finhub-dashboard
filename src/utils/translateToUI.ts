@@ -8,6 +8,6 @@ export const translate: Record<string, string> = {
   expense: 'Gasto',
   income: 'Ingreso',
   savings: 'Ahorro',
-  interest: 'Interés',
+  interest: 'Rendimiento',
   paid: 'Pagado'
 }

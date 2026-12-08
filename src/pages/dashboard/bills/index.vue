@@ -128,7 +128,9 @@
         title="Sin facturas"
         description="Agrega tus facturas recurrentes para mantener un control de tus compromisos fijos."
         illustration="no-transactions"
-      />
+      >
+        <Button variant="primary" size="sm" icon="add" @click="openCreate">Nueva Factura</Button>
+      </EmptyState>
     </div>
 
     <!-- BILL LIST -->
@@ -139,7 +141,7 @@
             <span class="material-symbols-outlined">receipt_long</span>
           </div>
           <div class="bill-card__info">
-            <span class="bill-card__name">{{ bill.name }}</span>
+            <span class="bill-card__name" :title="bill.name">{{ bill.name }}</span>
             <div class="bill-card__meta">
               <Badge variant="default" size="xs">{{ FREQUENCY_LABELS[bill.frequency] }}</Badge>
               <Text size="xs" color="muted">Día {{ bill.billingDay }}</Text>
@@ -233,12 +235,12 @@
   }
 
   .bills-page__tab {
-    @apply px-4 py-2 text-sm font-medium text-neutral-500 transition-colors hover:text-neutral-900;
+    @apply px-4 py-2 text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400;
     @apply dark:text-neutral-400 dark:hover:text-white;
   }
 
   .bills-page__tab--active {
-    @apply border-b-2 border-primary-600 text-primary-600 dark:text-primary-400;
+    @apply border-b-2 border-primary-600 text-primary-700 dark:text-primary-400;
   }
 
   .bills-page__loading {
@@ -264,20 +266,20 @@
   }
 
   .bill-card__main {
-    @apply flex items-center gap-3;
+    @apply flex min-w-0 items-center gap-3;
   }
 
   .bill-card__icon {
-    @apply flex h-10 w-10 items-center justify-center rounded-full bg-primary-50 text-primary-600;
+    @apply flex h-10 w-10 items-center justify-center rounded-full bg-primary-50 text-primary-700 dark:text-primary-400;
     @apply dark:bg-primary-900/20 dark:text-primary-400;
   }
 
   .bill-card__info {
-    @apply flex flex-col gap-1;
+    @apply flex min-w-0 flex-col gap-1;
   }
 
   .bill-card__name {
-    @apply text-sm font-semibold text-neutral-900 dark:text-white;
+    @apply truncate text-sm font-semibold text-neutral-900 dark:text-white;
   }
 
   .bill-card__meta {
@@ -285,7 +287,7 @@
   }
 
   .bill-card__right {
-    @apply flex items-center gap-3;
+    @apply flex shrink-0 items-center gap-3;
   }
 
   .bill-card__amount {

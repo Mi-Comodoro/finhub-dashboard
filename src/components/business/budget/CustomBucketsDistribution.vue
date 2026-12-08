@@ -31,14 +31,14 @@
 
   const isValid = computed(() => total.value === 100)
 
-  const CUSTOM_BUCKET_COLORS = ['#a78bfa', '#fb923c', '#f472b6', '#22d3ee', '#4ade80', '#facc15']
+  const CUSTOM_BUCKET_COLORS = ['#0891b2', '#ea580c', '#65a30d', '#475569', '#16a34a', '#ca8a04']
   const getBucketColor = (index: number) =>
     CUSTOM_BUCKET_COLORS[index % CUSTOM_BUCKET_COLORS.length]!
 
   const statusLabel = computed(() => {
-    if (isValid.value) return '100% ✅'
-    if (total.value < 100) return `⚠️ Faltan ${100 - total.value}%`
-    return `⚠️ Te pasaste ${total.value - 100}%`
+    if (isValid.value) return '100% asignado'
+    if (total.value < 100) return `Faltan ${100 - total.value}% por asignar`
+    return `Quita ${total.value - 100}% para llegar a 100%`
   })
 
   const handleAddBucket = (bucket: Omit<CustomBucket, 'id'>) => {
@@ -241,10 +241,10 @@
     @apply w-16 rounded border border-neutral-200 px-2 py-1 text-right text-sm outline-none focus:border-primary-400 focus:ring-1 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-800;
   }
   .custom-dist__pct {
-    @apply text-sm text-neutral-500;
+    @apply text-sm text-neutral-600 dark:text-neutral-400;
   }
   .custom-dist__delete {
-    @apply flex h-6 w-6 items-center justify-center rounded-full text-neutral-400 transition hover:bg-danger-50 hover:text-danger-500;
+    @apply flex h-6 w-6 items-center justify-center rounded-full text-neutral-600 transition hover:bg-danger-50 hover:text-danger-500 dark:text-neutral-400;
   }
   .custom-dist__separator {
     @apply border-t border-neutral-200 dark:border-neutral-700;
@@ -253,7 +253,7 @@
     @apply text-right text-sm font-semibold;
   }
   .custom-dist__total--valid {
-    @apply text-success-600;
+    @apply text-success-700 dark:text-success-400;
   }
   .custom-dist__total--invalid {
     @apply text-danger-600;

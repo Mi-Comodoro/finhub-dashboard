@@ -7,11 +7,10 @@
   import CardInfo from '@/components/molecules/card-info/CardInfo.vue'
   import SidebarPage from '@/components/templates/SidebarPage.vue'
   import type { AccountData, GoalHistory, GoalsData } from '@/types/api'
-  import { formatCurrency } from '@/utils/currency'
+  import { type Currency, formatCurrency } from '@/utils/currency'
   import DateUtils from '@/utils/date'
   import { getEffectiveGoalStatus, hasTargetAmount } from '@/utils/goal-formatters'
   import { GOAL_STATUS_LABELS, type GoalStatus } from '@/utils/goals.utils'
-  import type { Currency } from '~/components/organisms/forms/types'
 
   interface GoalSidebarPanelProps {
     goal?: GoalsData
@@ -175,7 +174,14 @@
         </div>
         <div class="goal-sidebar-panel__row">
           <Text size="xs" class="goal-sidebar-panel__label">Total Intereses</Text>
-          <Text size="xs" weight="medium" class="goal-sidebar-panel__interest">
+          <Text
+            size="xs"
+            weight="medium"
+            :class="[
+              'goal-sidebar-panel__interest',
+              { 'goal-sidebar-panel__interest--zero': !totalInterest }
+            ]"
+          >
             {{ formatCurrency(totalInterest, currency as Currency) }}
           </Text>
         </div>
@@ -246,7 +252,7 @@
   }
 
   .goal-sidebar-panel__label {
-    @apply text-neutral-500;
+    @apply text-neutral-600;
     @apply dark:text-neutral-400;
   }
 
@@ -256,7 +262,12 @@
   }
 
   .goal-sidebar-panel__interest {
-    @apply text-warning-600 dark:text-warning-400;
+    @apply text-warning-700 dark:text-warning-400;
+  }
+
+  /* Sin intereses todavía: el valor no se resalta */
+  .goal-sidebar-panel__interest--zero {
+    @apply text-neutral-600 dark:text-neutral-400;
   }
 
   .goal-sidebar-panel__row--highlight {
@@ -281,7 +292,7 @@
   }
 
   .goal-sidebar-panel__history-date {
-    @apply text-[10px] text-neutral-400 dark:text-neutral-500;
+    @apply text-xs text-neutral-600 dark:text-neutral-400;
   }
 
   .goal-sidebar-panel__history-text {

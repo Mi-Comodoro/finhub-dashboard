@@ -11,10 +11,15 @@
   import GoalSidebarPanel from '@/components/business/savings/GoalSidebarPanel.vue'
   import GoalStatusStepper from '@/components/business/savings/GoalStatusStepper.vue'
   import GoalDetailInsights from '@/components/business/savings/insight/GoalDetailInsights.vue'
+  import LateSavings from '@/components/business/savings/LateSavings.vue'
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import { useToast } from '@/components/organisms/toast/useToast'
   import { useActiveBudgetApplication } from '@/composables/application/useActiveBudgetApplication'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
+  import {
+    type LateSaving,
+    useLateContributionApplication
+  } from '@/composables/application/useLateContributionApplication'
   import { usePlannedSavingApplication } from '@/composables/application/usePlannedSavingApplication'
   import { useGoalDetailPresenter } from '@/composables/presenters/useGoalDetailPresenter'
   import { useTimezone } from '@/composables/useTimezone'
@@ -149,6 +154,22 @@
     }
   }
 
+  const { findLateSavings } = useLateContributionApplication()
+  const lateSavings = ref<LateSaving[]>([])
+
+  const loadLateSavings = async () => {
+    const { result } = await findLateSavings(
+      goal.value?.plannedSavings ?? [],
+      currentBudgetPlan.value?.status === 'ACTIVE'
+    )
+    lateSavings.value = result
+  }
+
+  const handleLateContribution = async () => {
+    await Promise.all([loadGoalDetail(), loadContributions(), loadSummary()])
+    await loadLateSavings()
+  }
+
   const handleContributionSuccess = async () => {
     closeContributionModal()
     await Promise.all([loadGoalDetail(), loadContributions(), loadSummary()])
@@ -166,6 +187,7 @@
       await fetchPlannedSavings(currentBudgetId)
     }
 
+    await loadLateSavings()
     await tryAutoRegisterInterest()
   })
 
@@ -608,7 +630,13 @@
 
     <!-- Header -->
     <div v-else-if="goal" class="goal-detail__header">
-      <Heading level="h1" size="2xl" weight="extrabold" class="goal-detail__header-name">
+      <Heading
+        level="h1"
+        size="2xl"
+        weight="extrabold"
+        class="goal-detail__header-name"
+        :title="goal.name"
+      >
         {{ goal.name }}
       </Heading>
 
@@ -664,6 +692,13 @@
               Aportar {{ formatCurrency(monthlyDueAmount, currency) }}
             </Button>
           </div>
+
+          <LateSavings
+            v-if="lateSavings.length"
+            :savings="lateSavings"
+            :currency="currency"
+            @done="handleLateContribution"
+          />
 
           <GoalInfoCarousel />
 
@@ -804,7 +839,7 @@
   }
 
   .goal-detail__header-name {
-    @apply leading-tight text-neutral-900 dark:text-white;
+    @apply line-clamp-2 min-w-0 break-words leading-tight text-neutral-900 dark:text-white;
   }
 
   .goal-detail__header-actions {
@@ -830,7 +865,7 @@
   }
 
   .goal-detail__deadline-banner-icon {
-    @apply mt-0.5 shrink-0 text-warning-600 dark:text-warning-400;
+    @apply mt-0.5 shrink-0 text-warning-700 dark:text-warning-400;
   }
 
   .goal-detail__deadline-banner-title {
@@ -852,7 +887,7 @@
   }
 
   .goal-detail__due-icon {
-    @apply text-primary-600 dark:text-primary-400;
+    @apply text-primary-700 dark:text-primary-400;
   }
 
   /* Interest banner */
@@ -903,7 +938,7 @@
 
   .goal-detail__horizon-btn--active {
     @apply bg-primary-900 text-white hover:bg-primary-900 focus:ring-primary-500;
-    @apply dark:bg-primary-600 dark:hover:bg-primary-600;
+    @apply dark:bg-primary-700 dark:text-white dark:hover:bg-primary-700;
   }
 
   /* Skeleton */

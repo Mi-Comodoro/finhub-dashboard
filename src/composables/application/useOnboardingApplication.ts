@@ -10,6 +10,7 @@ export const useOnboardingApplication = () => {
 
   const completeOnboarding = async (data: OnboardingFormData): Promise<boolean> => {
     try {
+      error.value = null
       isLoading.value = true
       const onboardingData = {
         ...data
@@ -27,7 +28,8 @@ export const useOnboardingApplication = () => {
     } catch (err) {
       console.error('❌ Error completing onboarding:', err)
       isLoading.value = false
-      error.value = 'Failed to complete onboarding. Please try again.'
+      const data = (err as { data?: { message?: string } }).data
+      error.value = data?.message || 'No pudimos completar la configuración. Inténtalo de nuevo.'
       return false
     }
   }

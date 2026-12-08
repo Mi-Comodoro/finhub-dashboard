@@ -1,4 +1,4 @@
-import type { BudgetAllocation } from '../../index'
+import type { BudgetAllocation } from '../../charts/types/stacked.types'
 
 export type BudgetStrategyCardProps = {
   title: string

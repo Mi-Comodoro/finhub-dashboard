@@ -63,6 +63,12 @@ export interface AdminUserDetail extends AdminUser {
   accountType: string
 }
 
+export interface AdminUsersExportFilters {
+  search?: string
+  role?: UserRole
+  status?: 'active' | 'inactive'
+}
+
 export interface AdminPagination {
   total: number
   page: number
@@ -75,11 +81,45 @@ export interface AdminUsersResult {
   pagination: AdminPagination
 }
 
+export type SystemConfigType = 'string' | 'number' | 'boolean' | 'json'
+
 export interface SystemConfigItem {
   key: string
   value: string
+  type: SystemConfigType
+  typedValue: string | number | boolean | object | null
+  protected: boolean
   description: string | null
   updatedAt: string
+  updatedBy?: string | null
+}
+
+export interface SystemConfigCreatePayload {
+  key: string
+  type: SystemConfigType
+  value: string
+  description?: string
+}
+
+export type SystemConfigChangeType = 'created' | 'updated' | 'deleted'
+
+export interface SystemConfigHistoryEntry {
+  id: string
+  key: string
+  changeType: SystemConfigChangeType
+  oldValue: string | null
+  newValue: string | null
+  oldType: SystemConfigType | null
+  newType: SystemConfigType | null
+  changedBy: string | null
+  changedAt: string
+}
+
+export interface SystemConfigHistoryResult {
+  data: SystemConfigHistoryEntry[]
+  total: number
+  page: number
+  limit: number
 }
 
 export type AnnouncementSegment = 'all' | 'free' | 'trial' | 'plus' | 'pro' | 'partner'
@@ -137,6 +177,7 @@ export interface AuditLogResult {
 export interface AuditLogFilters {
   action?: string
   targetType?: string
+  userId?: string
   from?: string
   to?: string
   page?: number

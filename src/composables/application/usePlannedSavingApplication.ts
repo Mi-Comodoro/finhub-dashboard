@@ -1,7 +1,9 @@
+import { useBudgetNotActiveModal } from '@/composables/application/useBudgetNotActiveModal'
 import { usePlannedSavingStore } from '@/stores/planned-saving.store'
 
 export function usePlannedSavingApplication() {
   const plannedSavingStore = usePlannedSavingStore()
+  const { guardBudget, open: openBudgetNotActive } = useBudgetNotActiveModal()
 
   const fetchByBudget = async (budgetId: string) => {
     await plannedSavingStore.fetchByBudget(budgetId)
@@ -9,7 +11,9 @@ export function usePlannedSavingApplication() {
   }
 
   const markAsCompleted = async (itemId: string) => {
-    const { success } = await plannedSavingStore.markAsCompleted(itemId)
+    if (guardBudget(plannedSavingStore.budgetId)) return { success: false, budgetNotActive: true }
+    const { success, budgetNotActive } = await plannedSavingStore.markAsCompleted(itemId)
+    if (budgetNotActive) openBudgetNotActive()
 
     // Refresh transactions after marking as completed
     if (success && plannedSavingStore.budgetId) {
@@ -22,7 +26,7 @@ export function usePlannedSavingApplication() {
       ])
     }
 
-    return { success }
+    return { success, budgetNotActive }
   }
 
   const assignGoal = async (itemId: string, savingGoalId: string) => {

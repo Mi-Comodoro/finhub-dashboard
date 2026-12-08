@@ -39,6 +39,9 @@ jobs:
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
 
+      - name: Verificar agentes
+        run: pnpm agents:check
+
       - name: Lint
         run: pnpm exec eslint .
 
@@ -57,3 +60,7 @@ jobs:
           FB_MEASUREMENT_ID: ci
           NITRO_PRESET: node-server
         run: pnpm build
+
+      # Necesita los tipos que genera la compilación. Falla ante cualquier error que no esté en scripts/typecheck-baseline.txt.
+      - name: Comprobar tipos
+        run: pnpm typecheck

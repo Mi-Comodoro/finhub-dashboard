@@ -1,3 +1,4 @@
+import { TEXT_LIMITS } from '@/utils/text-limits'
 import type { FormSchema } from '~/components/organisms/forms/Form.vue'
 
 export const accountFieldsSchema = (): FormSchema => {
@@ -5,6 +6,7 @@ export const accountFieldsSchema = (): FormSchema => {
     fields: {
       name: {
         type: 'text',
+        maxlength: TEXT_LIMITS.name,
         label: 'Nombre de Cuenta',
         placeholder: 'Bancolombia',
         required: true
@@ -33,7 +35,8 @@ export const accountFieldsSchema = (): FormSchema => {
       },
       description: {
         type: 'textarea',
-        label: 'Descripcion',
+        maxlength: TEXT_LIMITS.notes,
+        label: 'Descripción',
         placeholder: 'Detalles sobre el destino que le daras a la cuenta...'
       }
     },

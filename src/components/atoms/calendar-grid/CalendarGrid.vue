@@ -46,7 +46,7 @@
     @apply mb-2 grid grid-cols-7;
   }
   .calendar-grid__weekday {
-    @apply text-center text-xs text-slate-400 dark:text-neutral-500;
+    @apply text-center text-xs text-slate-600 dark:text-neutral-400;
   }
   .calendar-grid__body {
     @apply grid grid-cols-7 gap-1;

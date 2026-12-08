@@ -1,9 +1,14 @@
 name: Deploy Nuxt SSR — Production
 
+# Hoy no hay entorno productivo: un push a master NO despliega. El flujo queda solo manual
+# (Actions > Deploy Nuxt SSR — Production > Run workflow) para cuando exista. Para volver a desplegar
+# con cada push a master, restaurar el bloque `push` con `branches: [master]`.
 on:
-  push:
-    branches:
-      - master
+  workflow_dispatch:
+
+# El despliegue solo necesita leer el código: sin esto el token hereda los permisos por defecto
+permissions:
+  contents: read
 
 jobs:
   build-and-deploy:
@@ -36,6 +41,12 @@ jobs:
           FB_MESSAGING_SENDER_ID: ${{ secrets.FB_MESSAGING_SENDER_ID }}
           FB_APP_ID: ${{ secrets.FB_APP_ID }}
           FB_MEASUREMENT_ID: ${{ secrets.FB_MEASUREMENT_ID }}
+          # Con APP_ENV=production el build falla si faltan las variables legales o el responsable es el provisional
+          APP_ENV: production
+          NUXT_PUBLIC_LEGAL_CONTROLLER_NAME: ${{ vars.NUXT_PUBLIC_LEGAL_CONTROLLER_NAME || '' }}
+          NUXT_PUBLIC_LEGAL_CONTACT_EMAIL: ${{ vars.NUXT_PUBLIC_LEGAL_CONTACT_EMAIL || '' }}
+          NUXT_PUBLIC_LEGAL_PRIVACY_URL: ${{ vars.NUXT_PUBLIC_LEGAL_PRIVACY_URL || '' }}
+          NUXT_PUBLIC_LEGAL_TERMS_URL: ${{ vars.NUXT_PUBLIC_LEGAL_TERMS_URL || '' }}
         run: pnpm build
 
       - name: Crear directorio destino

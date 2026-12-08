@@ -16,17 +16,17 @@ export const useBudgetClose = () => {
   const surplus = ref(0)
   const isClosing = ref(false)
 
-  const initiateClosure = async (budget: { id: string }, libresincomprometer: number) => {
+  const initiateClosure = async (budget: { id: string }, surplusAmount: number) => {
     pendingClose.value = budget.id
 
-    if (libresincomprometer > 0) {
-      surplus.value = libresincomprometer
+    if (surplusAmount > 0) {
+      surplus.value = surplusAmount
       showSurplusModal.value = true
       return
     }
 
-    if (libresincomprometer < 0) {
-      surplus.value = libresincomprometer
+    if (surplusAmount < 0) {
+      surplus.value = surplusAmount
       showDeficitModal.value = true
       return
     }

@@ -6,11 +6,18 @@
 
 import { defineStore } from 'pinia'
 
-import type { AccountType, AuthSession, AuthState, OnboardingStatus } from '~/types/domain'
+import type {
+  AccountType,
+  AuthSession,
+  AuthState,
+  OnboardingStatus,
+  SessionAlert
+} from '~/types/domain'
 
 export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
     session: null,
+    sessionAlert: null,
     onboarding: null,
     accountType: null,
     isInitialized: false,
@@ -56,6 +63,14 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
+    setSessionExpiresAt(expiresAt: Date) {
+      if (this.session) this.session = { ...this.session, sessionExpiresAt: expiresAt }
+    },
+
+    setSessionAlert(alert: SessionAlert | null) {
+      this.sessionAlert = alert
+    },
+
     setVerified(verified: boolean) {
       this.isVerified = verified
     },
@@ -83,6 +98,7 @@ export const useAuthStore = defineStore('auth', {
 
     clearAuth() {
       this.session = null
+      this.sessionAlert = null
       this.onboarding = null
       this.accountType = null
       this.error = null

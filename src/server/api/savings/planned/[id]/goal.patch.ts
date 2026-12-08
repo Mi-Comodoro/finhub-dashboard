@@ -25,7 +25,11 @@ export default defineEventHandler(async event => {
       body,
       onResponseError: ({ response }) => {
         console.error('🔥 BACKEND ERROR:', response.status, response._data)
-        validateError(event, response.status)
+        validateError(
+          event,
+          response.status,
+          (response._data as { message?: string | string[] } | null)?.message
+        )
       }
     }
   )

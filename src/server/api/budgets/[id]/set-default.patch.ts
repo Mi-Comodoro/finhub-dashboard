@@ -22,7 +22,11 @@ export default defineEventHandler(async event => {
       headers: { authorization: `Bearer ${token}` },
       method: 'PATCH',
       onResponseError: ({ response }) => {
-        validateError(event, response.status)
+        validateError(
+          event,
+          response.status,
+          (response._data as { message?: string | string[] } | null)?.message
+        )
       }
     }
   )

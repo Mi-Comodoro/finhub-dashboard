@@ -19,12 +19,15 @@ export const useDashboardApplication = () => {
       expensesStore.setBudget(budgetId)
       const { useExpenseApplication } = await import('./useExpenseApplication')
       const { useTransactionApplication } = await import('./useTransactionApplication')
+      const { useCategoryApplication } = await import('./useCategoryApplication')
       const { fetchExpenses } = useExpenseApplication()
+      const { fetchCategories } = useCategoryApplication()
       const { fetchByBudget, fetchTotals } = useTransactionApplication()
       await Promise.all([
         fetchByBudget(budgetId, { limit: 100 }),
         fetchTotals(budgetId),
         fetchExpenses(),
+        fetchCategories(),
         plannedSavingStore.fetchByBudget(budgetId)
       ])
 

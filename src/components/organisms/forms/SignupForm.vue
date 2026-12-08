@@ -1,14 +1,16 @@
 <script setup lang="ts">
-  import { ref, watch } from 'vue'
+  import { parsePhoneNumberFromString } from 'libphonenumber-js'
+  import { computed, ref, watch } from 'vue'
 
   import Button from '@/components/atoms/button/Button.vue'
   import Label from '@/components/atoms/typography/Label.vue'
   import Text from '@/components/atoms/typography/Text.vue'
-  import ConsentCheckbox from '@/components/business/legal/ConsentCheckbox.vue'
+  import SignupConsents from '@/components/business/legal/SignupConsents.vue'
   import CardInfo from '@/components/molecules/card-info/CardInfo.vue'
   import Input from '@/components/molecules/input/Input.vue'
   import PasswordInput from '@/components/molecules/input/PasswordInput.vue'
   import Select from '@/components/molecules/select/Select.vue'
+  import { useBetaInvitation } from '@/composables/application/useBetaInvitation'
   import { useLegalApplication } from '@/composables/application/useLegalApplication'
   import { useAuth } from '@/composables/useAuth'
   import { DIAL_CODE_OPTIONS } from '~/common/constants'
@@ -29,10 +31,23 @@
 
   const { signup, error: authError } = useAuth()
 
-  // Data-policy authorization (Ley 1581): the checkbox only appears when the server makes it mandatory
-  const { consentRequired, policyVersion, loadVersions } = useLegalApplication()
-  const consentAccepted = ref(false)
-  const showConsentInvalid = ref(false)
+  // Sign-up acceptances (Ley 1581 + adult and terms): two unchecked boxes, nothing is remembered
+  const { signupConsentsReady, buildSignupConsents, loadVersions } = useLegalApplication()
+  const acceptedDataProcessing = ref(false)
+  const acceptedAdultAndTerms = ref(false)
+  const consentsComplete = computed(
+    () => signupConsentsReady.value && acceptedDataProcessing.value && acceptedAdultAndTerms.value
+  )
+
+  // Closed beta: when the person arrived with an invitation, the email is the invited one
+  const { invitedEmail } = useBetaInvitation()
+  watch(
+    invitedEmail,
+    invited => {
+      if (invited) email.value = invited
+    },
+    { immediate: true }
+  )
 
   onMounted(() => {
     loadVersions()
@@ -112,8 +127,8 @@
     if (!/^\d+$/.test(phoneNumber.value)) {
       return 'El teléfono solo debe contener números'
     }
-    if (phoneNumber.value.length < 7) {
-      return 'El teléfono debe tener al menos 7 dígitos'
+    if (!parsePhoneNumberFromString(`${dialCode.value}${phoneNumber.value}`)?.isValid()) {
+      return 'El teléfono no es válido para el indicativo seleccionado'
     }
     if (!password.value || password.value.length < 8) {
       return 'La contraseña debe tener al menos 8 caracteres'
@@ -121,9 +136,8 @@
     if (password.value !== confirmPassword.value) {
       return 'Las contraseñas no coinciden'
     }
-    if (consentRequired.value && !consentAccepted.value) {
-      showConsentInvalid.value = true
-      return 'Debes autorizar el tratamiento de tus datos personales para crear tu cuenta'
+    if (!consentsComplete.value) {
+      return 'Debes marcar las dos casillas para crear tu cuenta'
     }
     return null
   }
@@ -138,18 +152,24 @@
     isLoading.value = true
     error.value = null
 
-    const { success } = await signup({
+    const { success, consentOutdated } = await signup({
       email: email.value,
       password: password.value,
       name: name.value,
       displayName: name.value,
       handle: handleValue.value,
       phone: `${dialCode.value}${phoneNumber.value}`,
-      ...(consentRequired.value ? { acceptedPolicyVersion: policyVersion.value } : {})
+      ...buildSignupConsents()
     })
 
     if (!success) {
       error.value = authError.value || 'Error desconocido al crear la cuenta'
+      if (consentOutdated) {
+        // The texts changed: reload them and ask again (the boxes must be checked again)
+        acceptedDataProcessing.value = false
+        acceptedAdultAndTerms.value = false
+        await loadVersions()
+      }
     } else {
       await navigateTo('/dashboard')
     }
@@ -173,6 +193,11 @@
           sub-title-color="muted"
         />
       </div>
+
+      <AlertBanner v-if="invitedEmail" variant="success" title="Tienes una invitación a la beta">
+        Crea tu cuenta con
+        <strong>{{ invitedEmail }}.</strong>
+      </AlertBanner>
 
       <div v-if="error" class="signup-form__error">
         <div class="signup-form__error-inner">
@@ -212,6 +237,7 @@
           name="email"
           label="Correo electrónico"
           required
+          :readonly="!!invitedEmail"
           placeholder="nombre@empresa.com"
           error-message="Correo inválido"
         />
@@ -261,12 +287,10 @@
           error-message="Las contraseñas no coinciden"
         />
 
-        <ConsentCheckbox
-          v-if="consentRequired"
-          id="signup-consent"
-          v-model="consentAccepted"
-          :policy-version="policyVersion"
-          :invalid="showConsentInvalid && !consentAccepted"
+        <SignupConsents
+          id="signup-consents"
+          v-model:data-processing="acceptedDataProcessing"
+          v-model:adult-and-terms="acceptedAdultAndTerms"
         />
 
         <Button
@@ -275,7 +299,7 @@
           variant="primary"
           size="sm"
           :loading="isLoading"
-          :disabled="isLoading"
+          :disabled="isLoading || !consentsComplete"
         >
           Crear cuenta
         </Button>
@@ -344,7 +368,7 @@
   }
 
   .signup-form__login-link {
-    @apply font-semibold text-teal-600 transition-colors duration-200;
+    @apply font-semibold text-primary-700 transition-colors duration-200 dark:text-primary-400;
     @apply hover:text-teal-700;
     @apply dark:text-teal-400 dark:hover:text-teal-300;
   }

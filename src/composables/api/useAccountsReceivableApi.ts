@@ -5,25 +5,45 @@ import type {
   RegisterCollectionDto
 } from '~/types/accounts-receivable.types'
 
+// The API calls the free text `description`; the screens call it `notes`
+const toBody = <T extends { notes?: string }>({ notes, ...rest }: T) => ({
+  ...rest,
+  ...(notes !== undefined ? { description: notes } : {})
+})
+
+const fromApi = (account: AccountReceivable & { description?: string }): AccountReceivable => ({
+  ...account,
+  notes: account.notes ?? account.description
+})
+
 export function useAccountsReceivableApi() {
-  const getAll = () => $fetch<{ success: boolean; result: AccountReceivable[] }>('/api/receivables')
+  const getAll = async () => {
+    const { success, result } = await $fetch<{ success: boolean; result: AccountReceivable[] }>(
+      '/api/receivables'
+    )
+    return { success, result: result?.map(fromApi) ?? [] }
+  }
 
   const getSummary = () =>
     $fetch<{ success: boolean; result: AccountReceivableSummary }>('/api/receivables/summary')
 
-  const getById = (id: string) =>
-    $fetch<{ success: boolean; result: AccountReceivable }>(`/api/receivables/${id}`)
+  const getById = async (id: string) => {
+    const { success, result } = await $fetch<{ success: boolean; result: AccountReceivable }>(
+      `/api/receivables/${id}`
+    )
+    return { success, result: result && fromApi(result) }
+  }
 
   const create = (dto: CreateAccountReceivableDto) =>
     $fetch<{ success: boolean; result: AccountReceivable }>('/api/receivables', {
       method: 'POST',
-      body: dto
+      body: toBody(dto)
     })
 
   const update = (id: string, dto: Partial<CreateAccountReceivableDto>) =>
     $fetch<{ success: boolean; result: AccountReceivable }>(`/api/receivables/${id}`, {
       method: 'PATCH',
-      body: dto
+      body: toBody(dto)
     })
 
   const remove = (id: string) =>

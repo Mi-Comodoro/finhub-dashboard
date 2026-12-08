@@ -1,5 +1,9 @@
+import type { FetchError } from 'ofetch'
+
+import { useAnalyticsApi } from '@/composables/api/useAnalyticsApi'
 import { useCategoryApi } from '@/composables/api/useCategoryApi'
 import { useTransactionApi } from '@/composables/api/useTransactionApi'
+import { useAnalyticsExpensesStore } from '@/stores/analytics-expenses.store'
 import { useBudgetStore } from '@/stores/budget.store'
 import { useCategoryStore } from '@/stores/categories.store'
 import { useFinancesStore } from '@/stores/finances.store'
@@ -26,6 +30,8 @@ const MONTH_NAMES = [
 ]
 
 export function useAnalyticsExpensesApplication() {
+  const analyticsApi = useAnalyticsApi()
+  const analyticsExpensesStore = useAnalyticsExpensesStore()
   const transactionApi = useTransactionApi()
   const categoryApi = useCategoryApi()
   const budgetStore = useBudgetStore()
@@ -48,13 +54,40 @@ export function useAnalyticsExpensesApplication() {
     }
   }
 
+  const findBudget = (year: number, month: number) =>
+    budgetStore.budgetPlans.find(b => b.month === MONTH_NAMES[month - 1] && b.year === year)
+
+  /** Gastos del periodo agrupados por el servidor: tipo > categoría > subcategoría */
+  const fetchExpensesByCategory = async (year: number, month: number) => {
+    try {
+      await ensureBudgetsLoaded(year)
+      const budget = findBudget(year, month)
+
+      // Sin presupuesto en ese mes no hay gastos que agrupar
+      if (!budget) {
+        analyticsExpensesStore.setBreakdown(null)
+        return { success: true as const, breakdown: null }
+      }
+
+      const { result } = await analyticsApi.getExpensesByCategory(budget.id, year, month)
+      analyticsExpensesStore.setBreakdown(result)
+      return { success: true as const, breakdown: result }
+    } catch (err) {
+      const message =
+        (err as FetchError).data?.message ??
+        (err as FetchError).statusMessage ??
+        'No se pudieron cargar los gastos.'
+      analyticsExpensesStore.setBreakdown(null)
+      analyticsExpensesStore.setError(message)
+      return { success: false as const, message: message as string }
+    }
+  }
+
   const fetchExpensesByPeriod = async (year: number, month: number): Promise<ExpenseItem[]> => {
     await ensureBudgetsLoaded(year)
     await ensureCategoriesLoaded()
 
-    const budget = budgetStore.budgetPlans.find(
-      b => b.month === MONTH_NAMES[month - 1] && b.year === year
-    )
+    const budget = findBudget(year, month)
 
     if (!budget) return []
 
@@ -73,5 +106,8 @@ export function useAnalyticsExpensesApplication() {
 
   const currency = computed(() => financesStore.defaultCurrency as Currency)
 
-  return { fetchExpensesByPeriod, currency }
+  const breakdown = computed(() => analyticsExpensesStore.breakdown)
+  const breakdownError = computed(() => analyticsExpensesStore.error)
+
+  return { fetchExpensesByPeriod, fetchExpensesByCategory, breakdown, breakdownError, currency }
 }

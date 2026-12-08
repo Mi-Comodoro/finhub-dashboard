@@ -25,7 +25,8 @@ export const usePlansStore = defineStore('plans', {
 
     updatePlanData(id: string, data: Partial<PlanData>) {
       const i = this.plans.findIndex(p => p.id === id)
-      if (i !== -1) this.plans[i] = { ...this.plans[i], ...data }
+      const current = this.plans[i]
+      if (current) this.plans[i] = { ...current, ...data }
     },
 
     removePlan(id: string) {

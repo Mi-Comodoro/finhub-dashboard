@@ -1,15 +1,18 @@
+import { TEXT_LIMITS } from '@/utils/text-limits'
 import type { FormSchema } from '~/components/organisms/forms/Form.vue'
 
 export const accountReceivableFieldsSchema = (): FormSchema => ({
   fields: {
     name: {
       type: 'text',
+      maxlength: TEXT_LIMITS.name,
       label: 'Nombre del cobro',
       placeholder: 'Ej: Préstamo a Juan, Factura cliente',
       required: true
     },
     debtor: {
       type: 'text',
+      maxlength: TEXT_LIMITS.name,
       label: 'Deudor (opcional)',
       placeholder: 'Nombre de quien debe'
     },
@@ -25,6 +28,7 @@ export const accountReceivableFieldsSchema = (): FormSchema => ({
     },
     notes: {
       type: 'textarea',
+      maxlength: TEXT_LIMITS.notes,
       label: 'Notas (opcional)',
       placeholder: 'Detalles adicionales...'
     }

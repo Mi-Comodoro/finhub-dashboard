@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Form from '@/components/organisms/forms/Form.vue'
+  import DateUtils from '@/utils/date'
   import type { AccountPayable, CreateAccountPayableDto } from '~/types/accounts-payable.types'
 
   import { accountPayableFieldsSchema } from './schema/account-payable.fields.schema'
@@ -35,7 +36,7 @@
         nextPaymentDate: props.initialData.nextPaymentDate
           ? new Date(props.initialData.nextPaymentDate)
           : null,
-        notes: ''
+        notes: props.initialData.notes ?? ''
       }
     }
     return {
@@ -57,7 +58,7 @@
       minimumPayment: (data.minimumPayment as number) || undefined,
       interestRate: data.interestRate ? Number(data.interestRate) : undefined,
       nextPaymentDate: data.nextPaymentDate
-        ? new Date(data.nextPaymentDate as string).toISOString().split('T')[0]
+        ? DateUtils.toDateOnly(data.nextPaymentDate as Date | string)
         : undefined,
       notes: (data.notes as string) || undefined
     }
