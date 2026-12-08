@@ -11,10 +11,15 @@
   import GoalSidebarPanel from '@/components/business/savings/GoalSidebarPanel.vue'
   import GoalStatusStepper from '@/components/business/savings/GoalStatusStepper.vue'
   import GoalDetailInsights from '@/components/business/savings/insight/GoalDetailInsights.vue'
+  import LateSavings from '@/components/business/savings/LateSavings.vue'
   import ModalWizard from '@/components/organisms/modal-wizard/ModalWizard.vue'
   import { useToast } from '@/components/organisms/toast/useToast'
   import { useActiveBudgetApplication } from '@/composables/application/useActiveBudgetApplication'
   import { useGoalsApplication } from '@/composables/application/useGoalsApplication'
+  import {
+    type LateSaving,
+    useLateContributionApplication
+  } from '@/composables/application/useLateContributionApplication'
   import { usePlannedSavingApplication } from '@/composables/application/usePlannedSavingApplication'
   import { useGoalDetailPresenter } from '@/composables/presenters/useGoalDetailPresenter'
   import { useTimezone } from '@/composables/useTimezone'
@@ -149,6 +154,19 @@
     }
   }
 
+  const { findLateSavings } = useLateContributionApplication()
+  const lateSavings = ref<LateSaving[]>([])
+
+  const loadLateSavings = async () => {
+    const { result } = await findLateSavings(goal.value?.plannedSavings ?? [])
+    lateSavings.value = result
+  }
+
+  const handleLateContribution = async () => {
+    await Promise.all([loadGoalDetail(), loadContributions(), loadSummary()])
+    await loadLateSavings()
+  }
+
   const handleContributionSuccess = async () => {
     closeContributionModal()
     await Promise.all([loadGoalDetail(), loadContributions(), loadSummary()])
@@ -166,6 +184,7 @@
       await fetchPlannedSavings(currentBudgetId)
     }
 
+    await loadLateSavings()
     await tryAutoRegisterInterest()
   })
 
@@ -670,6 +689,13 @@
               Aportar {{ formatCurrency(monthlyDueAmount, currency) }}
             </Button>
           </div>
+
+          <LateSavings
+            v-if="lateSavings.length"
+            :savings="lateSavings"
+            :currency="currency"
+            @done="handleLateContribution"
+          />
 
           <GoalInfoCarousel />
 
