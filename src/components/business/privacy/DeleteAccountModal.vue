@@ -72,7 +72,7 @@
       <template v-if="!requested">
         <CardInfo
           title="Eliminar mi cuenta"
-          sub-title="Léelo con calma: tú decides y puedes arrepentirte durante 90 días"
+          sub-title="Léelo con calma: tienes 30 días para arrepentirte"
           icon="delete_forever"
           title-size="xl"
           weight="extrabold"
@@ -88,7 +88,7 @@
         <ul class="delete-account__list">
           <li>
             Tu cuenta queda
-            <strong>programada para eliminarse en 90 días.</strong>
+            <strong>programada para eliminarse en 30 días.</strong>
             Hasta entonces tus datos siguen guardados.
           </li>
           <li>
