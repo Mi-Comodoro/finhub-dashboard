@@ -60,7 +60,7 @@
         />
         <p class="late-savings__hint">
           Vas a registrar {{ formatCurrency(selected.amount, currency) }} de
-          {{ selected.month.toLowerCase() }} con fecha de hoy. No cambia tu Disponible de este mes.
+          {{ selected.month.toLowerCase() }} con fecha de hoy. Tu Disponible de este mes no cambia.
         </p>
         <div class="late-savings__actions">
           <Button type="button" variant="ghost" size="sm" @click="selected = null">Cancelar</Button>
